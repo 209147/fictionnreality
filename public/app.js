@@ -22,7 +22,7 @@ const PAGE_SIZE=18;
 const PHOTO_KINDS=new Set(["characters","scenes","cg"]);
 const $=s=>document.querySelector(s);
 let symbolController=null;
-let cgWorks=[],cgWorkFilter="all",workDialogBusy=false;
+let cgWorks=[],workDialogBusy=false;
 const CG_CATEGORIES=["劇情CG","人物CG","互動CG","特別CG"];
 let records=[],authorized=false,configured=false,loaded=false,loadError="",kind="home",query="",page=1,detailId="",navStack=[],editing=null,editPhotos=[],editLinks=new Set(),busy=false,dirty=false,viewerPhotos=[],viewerIndex=0,viewerTitle="",touchStart=null;
 const content=$("#content");
@@ -33,7 +33,7 @@ function titleFor(r){return CATEGORIES[r.kind]?.label||r.kind;}
 function displayTitle(r){return r?.title||(r?.kind==="cg"?"未命名 CG":"");}
 function workTitle(r){return r.kind==="cg"?(cgWorks.find(w=>w.id===r.workId)?.title||""):"";}
 function options(select,values,selected){select.replaceChildren();for(const [value,label] of values){const option=make("option","",label);option.value=value;select.append(option);}select.value=selected;}
-function workOptions(select,selected,filter=false){options(select,[[filter?"all":"",filter?"全部作品":"選擇作品（選填）"],...(filter?[["","未分類作品"]]:[]),...cgWorks.map(w=>[w.id,w.title])],selected);}
+function workOptions(select,selected){options(select,[["","選擇作品（選填）"],...cgWorks.map(w=>[w.id,w.title])],selected);}
 
 async function api(path,method="GET",data){
   const headers={};
@@ -129,7 +129,7 @@ function cover(photo,glyph){const d=make("div","cover");
  if(photo){const img=make("img");img.src=photo.url;img.alt=photo.caption||"";img.loading="lazy";img.style.setProperty("--x",(photo.frameX??50)+"%");img.style.setProperty("--y",(photo.frameY??50)+"%");img.style.setProperty("--zoom",(photo.frameZoom??100)/100);d.append(img);}
  else d.append(make("span","cover-placeholder",glyph));return d;
 }
-function filtered(k){const q=query.trim().toLocaleLowerCase();let out=records.filter(r=>(k==="home"||r.kind===k)&&(k!=="cg"||cgWorkFilter==="all"||r.workId===cgWorkFilter)&&(!q||[displayTitle(r),titleFor(r),workTitle(r),...CATEGORIES[r.kind].fields.map(([key])=>r.fields[key]),...r.photos.map(p=>p.caption)].some(x=>String(x||"").toLocaleLowerCase().includes(q))));
+function filtered(k){const q=query.trim().toLocaleLowerCase();let out=records.filter(r=>(k==="home"||r.kind===k)&&(!q||[displayTitle(r),titleFor(r),workTitle(r),...CATEGORIES[r.kind].fields.map(([key])=>r.fields[key]),...r.photos.map(p=>p.caption)].some(x=>String(x||"").toLocaleLowerCase().includes(q))));
  return out;
 }
 function addButton(fn){const b=button("+","primary add-record",fn);b.setAttribute("aria-label","新增資料");return b;}
@@ -163,7 +163,6 @@ function directory(){
  text.append(make("h1","",label));header.append(text);
  const actions=make("div","page-actions");
  if(kind==="cg"){
-  const scope=make("select","cg-work-filter");scope.setAttribute("aria-label","依所屬作品篩選");workOptions(scope,cgWorkFilter,true);scope.onchange=()=>{cgWorkFilter=scope.value;page=1;render();};actions.append(scope);enhanceSelect(scope);
   if(authorized)actions.append(button("新增作品","subtle",()=>openWorkDialog()));
  }
  if(authorized&&!searchAll)actions.append(addButton(()=>editor(kind)));header.append(actions);content.append(header);
@@ -225,7 +224,7 @@ $("#cg-work-form").onsubmit=async e=>{
  e.preventDefault();if(workDialogBusy)return;const submit=e.target.querySelector("[type=submit]");workDialogBusy=true;submit.disabled=true;$("#cg-work-error").textContent="";
  try{
   const work=await api("/api/cg-works","POST",{title:new FormData(e.target).get("title")});cgWorks.push(work);
-  if(workDialogTarget?.isConnected){workOptions(workDialogTarget,work.id);workDialogTarget.dispatchEvent(new Event("input",{bubbles:true}));}else{cgWorkFilter=work.id;page=1;render();}
+  if(workDialogTarget?.isConnected){workOptions(workDialogTarget,work.id);workDialogTarget.dispatchEvent(new Event("input",{bubbles:true}));}else{page=1;render();}
   $("#cg-work-dialog").close();if(!workDialogTarget)notify("作品已建立。");
  }catch(err){$("#cg-work-error").textContent=err.message;}finally{workDialogBusy=false;submit.disabled=false;}
 };
@@ -237,7 +236,7 @@ function editor(k,r=null){
  $("#editor-title").textContent=(r?"編輯":"新增")+CATEGORIES[k].label;
  const fields=$("#fields");fields.replaceChildren();const title=k==="cg"?cgField("CG 名稱（選填）","title",r?.title,false,symbolControls,symbolController.signal):field(k==="characters"?"姓名":"名稱","title",r?.title);title.querySelector("input").required=k!=="cg";
  const grid=make("div","field-grid"),longFields=[];
- if(k==="characters")grid.append(title);else if(k!=="cg")fields.append(title);else grid.append(cgWorkField(r?.workId??(cgWorkFilter==="all"?"":cgWorkFilter)));
+ if(k==="characters")grid.append(title);else if(k!=="cg")fields.append(title);else grid.append(cgWorkField(r?.workId??""));
  for(const [key,label,long] of CATEGORIES[k].fields){
   const multi=k==="characters"&&(key==="alias"||key==="role");
   const wrapper=k==="cg"?(long?cgField("圖片說明（選填）",key,r?.fields[key],true,symbolControls,symbolController.signal):cgCategoryField(r?.fields[key])):multi?characterMultiField(document,key,label,r?.fields[key]):field(label,key,r?.fields[key],!!long);

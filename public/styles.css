@@ -399,25 +399,25 @@ html,body,*{scrollbar-width:none!important}
  .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr)}
  .character-detail .detail-hero>.detail-photo{justify-self:start}
 }
-/* Same palette as Two Cities, with a darker warm gold for this light theme.
-   Color only: text, selection and caret share the same layout and font metrics. */
-.cg-symbol-field{--cg-gold:#987026;position:relative;min-width:0}
-.cg-text-symbol{color:#987026;font-variant-emoji:text;-webkit-text-fill-color:currentColor}
+/* Muted plum matches this archive. Color changes do not affect text or caret metrics. */
+:root{--cg-symbol-color:#79568e;--cg-symbol-hover:#eee6f3;--cg-symbol-border:#bba6cd}
+.cg-symbol-field{position:relative;min-width:0}
+.cg-text-symbol{color:var(--cg-symbol-color);font-variant-emoji:text;-webkit-text-fill-color:currentColor}
 .cg-symbol-input-wrap{position:relative;min-width:0}
 .cg-symbol-editor{padding-right:46px}
 .cg-symbol-editor .cg-text-symbol{font:inherit;letter-spacing:inherit;line-height:inherit}
 .cg-symbol-single{height:47px;min-height:47px;max-height:47px;resize:none;white-space:pre;overflow-x:auto;overflow-y:hidden;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
 .cg-symbol-single .markdown-editor-line{white-space:pre;overflow-wrap:normal}
 .cg-symbol-single[data-empty="true"]::before{top:10px}
-.cg-symbol-toggle{position:absolute;right:8px;top:8px;width:32px;height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--cg-gold);font-size:18px;line-height:1}
-.cg-symbol-toggle[aria-expanded=true]{background:#f7eddb;border-color:#c5a66b}
+.cg-symbol-toggle{position:absolute;right:8px;top:8px;width:32px;height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--cg-symbol-color);font-size:18px;line-height:1}
+.cg-symbol-toggle[aria-expanded=true]{background:var(--cg-symbol-hover);border-color:var(--cg-symbol-border)}
 .cg-symbol-picker{display:flex;flex-direction:column;gap:8px;padding:9px;margin-top:2px;border:1px solid var(--line);border-radius:8px;background:#fdfbfe;max-height:min(260px,40dvh);overflow:hidden;box-shadow:0 6px 16px #59476b12}
 .cg-symbol-tabs{display:flex;gap:4px;overflow-x:auto;flex:0 0 auto;scrollbar-width:thin}
 .cg-symbol-tab{flex:1 0 auto;padding:7px 9px;min-height:34px;border:1px solid transparent;border-radius:5px;font-size:13px;color:var(--sub);white-space:nowrap}
 .cg-symbol-tab[aria-selected=true]{background:#e6dced;border-color:#d4c4e3;color:var(--ink);font-weight:600}
 .cg-symbol-grid{min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px}
-.cg-symbol-option{font-family:system-ui,"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-variant-emoji:text;min-height:33px;min-width:34px;padding:5px 8px;border:1px solid #e4dbe8;border-radius:5px;background:#fff;color:var(--cg-gold);font-size:16px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
-.cg-symbol-option:hover,.cg-symbol-option:focus-visible{background:#f9f0df;border-color:#c5a66b}
+.cg-symbol-option{font-family:system-ui,"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-variant-emoji:text;min-height:33px;min-width:34px;padding:5px 8px;border:1px solid #e4dbe8;border-radius:5px;background:#fff;color:var(--cg-symbol-color);font-size:16px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.cg-symbol-option:hover,.cg-symbol-option:focus-visible{background:var(--cg-symbol-hover);border-color:var(--cg-symbol-border)}
 .cg-symbol-status{margin:0;color:#9d435f;font-size:12px}
 .cg-symbol-status:empty{display:none}
 
@@ -441,7 +441,6 @@ html,body,*{scrollbar-width:none!important}
 .cg-work-select-row{display:flex;align-items:stretch;gap:6px;min-width:0}
 .cg-work-select-row select{flex:1;min-width:0}
 .cg-work-add{width:44px;flex:none;justify-content:center;font-size:21px;padding:0}
-.cg-work-filter{width:auto;max-width:min(240px,100%);min-width:0}
 #cg-work-dialog .page-actions{margin-top:14px}
 #cg-work-dialog .form-error:empty{display:none}
 #fields .cg-symbol-field .cg-symbol-editor:not(.cg-symbol-single){height:118px;min-height:100px}
@@ -457,7 +456,6 @@ html,body,*{scrollbar-width:none!important}
 .floating-menu{position:fixed!important;inset:auto;margin:0!important;box-sizing:border-box;z-index:1200;overscroll-behavior:contain;color:var(--ink);font:inherit}
 .archive-select{width:100%;min-width:0;position:relative}
 .cg-work-select-row .archive-select{flex:1;min-width:0}
-.archive-select.cg-work-filter{width:clamp(136px,17vw,240px);max-width:100%}
 .archive-select-trigger{width:100%;min-width:0;min-height:47px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff9;color:var(--ink);line-height:1.7}
 .archive-select-trigger::after{content:"";width:7px;height:7px;flex:none;border-right:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(45deg) translateY(-2px);transition:transform .16s}
 .archive-select-trigger[aria-expanded=true]{border-color:#b6a4ca;box-shadow:0 0 0 2px #b7a7cd45}
