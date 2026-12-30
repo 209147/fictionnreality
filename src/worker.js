@@ -21,23 +21,42 @@ function photoMeta(p){
 async function list(db){
   const [records,photos]=await Promise.all([
     db.prepare("SELECT * FROM fiction_records WHERE kind IN ('characters','world','script','timeline','scenes','cg') ORDER BY position,created_at,id").all(),
-    db.prepare("SELECT p.id,p.record_id,p.mime,p.caption,p.x,p.y,p.zoom,g.x AS gx,g.y AS gy,g.zoom AS gz FROM fiction_photos p LEFT JOIN fiction_gallery_frames g ON p.id=g.photo_id WHERE p.record_id IS NOT NULL ORDER BY p.position,p.id").all()
+    db.prepare("SELECT p.id,p.record_id,p.mime,p.caption,p.x,p.y,p.zoom,g.x AS gx,g.y AS gy,g.zoom AS gz FROM fiction_photos p LEFT JOIN fiction_gallery_frames g ON p.id=g.photo_id WHERE p.record_id IS NOT NULL AND p.position>=0 ORDER BY p.position,p.id").all()
   ]);
   const out=records.results.map(serialize), byId=new Map(out.map(r=>[r.id,r]));
   for(const p of photos.results)byId.get(p.record_id)?.photos.push(photoMeta(p));
   return json({records:out});
 }
+// A negative position is reserved for standalone work covers, not CG photos.
+const CG_WORK_FILTER="(w.kind='cg-work' OR (w.kind='works' AND EXISTS(SELECT 1 FROM fiction_records c WHERE c.kind='cg' AND c.work_id=w.id)))";
 async function listCGWorks(db){
-  const rows=await db.prepare("SELECT w.id,w.title FROM fiction_records w WHERE w.kind='cg-work' OR (w.kind='works' AND EXISTS(SELECT 1 FROM fiction_records c WHERE c.kind='cg' AND c.work_id=w.id)) ORDER BY w.title,w.id").all();
-  return json({works:rows.results});
+  const rows=await db.prepare("SELECT w.id,w.title,p.id AS cover_id,p.mime FROM fiction_records w LEFT JOIN fiction_photos p ON p.record_id=w.id AND p.position=-1 WHERE "+CG_WORK_FILTER+" ORDER BY w.title,w.id").all();
+  return json({works:rows.results.map(({id,title,cover_id,mime})=>({id,title,...(cover_id?{cover:{id:cover_id,url:"/api/photos/"+cover_id,mime}}:{})}))});
+}
+function workCoverStatement(db,rid,cover,now){
+  const photo=validatePhoto(cover,{allowOriginal:true});
+  if(!photo.data)fail(400,"請選擇封面圖片。");
+  return db.prepare("INSERT INTO fiction_photos(id,record_id,mime,payload,position,created_at) VALUES(?,?,?,?,-1,?)").bind(photo.id,rid,photo.mime,photo.data,now);
 }
 async function createCGWork(db,body){
   const title=text(body?.title,160);if(!title)fail(400,"請輸入作品名稱。");
-  const existing=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.title=? AND (w.kind='cg-work' OR (w.kind='works' AND EXISTS(SELECT 1 FROM fiction_records c WHERE c.kind='cg' AND c.work_id=w.id)))").bind(title).first();
+  const existing=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.title=? AND "+CG_WORK_FILTER).bind(title).first();
   if(existing)fail(409,"已有同名作品。");
   const rid=crypto.randomUUID(),now=new Date().toISOString();
-  await db.prepare("INSERT INTO fiction_records(id,kind,title,created_at,updated_at) VALUES(?,?,?,?,?)").bind(rid,"cg-work",title,now,now).run();
+  const statements=[db.prepare("INSERT INTO fiction_records(id,kind,title,created_at,updated_at) VALUES(?,?,?,?,?)").bind(rid,"cg-work",title,now,now)];
+  if(body.cover!=null)statements.push(workCoverStatement(db,rid,body.cover,now));
+  await db.batch(statements);
   return json({id:rid,title},201);
+}
+async function setCGCover(db,rid,body){
+  const work=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.id=? AND "+CG_WORK_FILTER).bind(id(rid)).first();
+  if(!work)fail(404,"找不到作品。");
+  if(!body||!Object.hasOwn(body,"cover"))fail(400,"封面資料不正確。");
+  const now=new Date().toISOString();
+  const statements=[db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND position=-1").bind(rid)];
+  if(body.cover!==null)statements.push(workCoverStatement(db,rid,body.cover,now));
+  await db.batch(statements);
+  return json({success:true});
 }
 function readFrame(p){
   const frame=(v,min,max,def)=>v===undefined?def:typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max?v:fail(400,"圖片取景無效。");
@@ -146,6 +165,8 @@ async function api(req,env,path){
   if(!await validSession(req,env))fail(401,"請先登入管理。");
   if(m==="POST"&&path==="/api/records")return save(env.DB,null,await parseJson(req));
   if(m==="POST"&&path==="/api/cg-works")return createCGWork(env.DB,await parseJson(req));
+  const coverRoute=path.match(/^\/api\/cg-works\/([^/]+)\/cover$/);
+  if(m==="PUT"&&coverRoute)return setCGCover(env.DB,coverRoute[1],await parseJson(req));
   if(m==="POST"&&path==="/api/photos")return upload(env.DB,await parseJson(req));
   if(m==="POST"&&path==="/api/order")return reorder(env.DB,await parseJson(req));
   if(path.startsWith("/api/records/")){

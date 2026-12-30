@@ -165,3 +165,32 @@ test("new CG records accept one image, replacements work, and older multi-image 
  r=(await (await req("/api/records")).json()).records.find(x=>x.id===id);assert.deepEqual(r.photos.map(p=>p.id),[b.id,c.id]);
  const d=await upload();assert.equal((await req("/api/records/"+id,"PUT",payload("cg","不能增加舊多張CG",[...r.photos,d],{updatedAt:r.updatedAt}))).status,400);
 });
+
+test("standalone CG covers can be changed and reset without touching CG photos",async()=>{
+ const {req}=setup();
+ const cover={mime:"image/png",data:"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII="};
+ await req("/api/login","POST",{password:"independent-password"});
+ const works=async()=>(await (await req("/api/cg-works")).json()).works;
+ assert.equal((await req("/api/cg-works","POST",{title:"不正確",cover:{id:crypto.randomUUID()}})).status,400);
+ assert.deepEqual(await works(),[]);
+ const created=await req("/api/cg-works","POST",{title:"作品甲",cover});
+ assert.equal(created.status,201);
+ const {id}=await created.json(),route="/api/cg-works/"+id+"/cover";
+ const first=(await works())[0].cover;
+ assert.equal((await req(first.url,"GET",undefined,false)).status,200);
+ const image=await (await req("/api/photos","POST",cover)).json();
+ const cg=await (await req("/api/records","POST",payload("cg","CG 甲",[image],{workId:id}))).json();
+ assert.equal((await req(route,"PUT",{cover},false)).status,401);
+ assert.equal((await req(route,"PUT",{cover:{id:image.id}})).status,400);
+ assert.equal((await req("/api/cg-works/"+cg.id+"/cover","PUT",{cover})).status,404);
+ assert.deepEqual((await works())[0].cover,first);
+ assert.equal((await req(route,"PUT",{cover})).status,200);
+ const next=(await works())[0].cover;
+ assert.notEqual(next.id,first.id);
+ assert.equal((await req(first.url)).status,404);
+ assert.equal((await req(route,"PUT",{cover:null})).status,200);
+ assert.deepEqual(await works(),[{id,title:"作品甲"}]);
+ const list=(await (await req("/api/records")).json()).records;
+ assert.equal(list.length,1);assert.equal(list[0].photos[0].id,image.id);
+ assert.equal((await req(image.url)).status,200);
+});

@@ -8,7 +8,7 @@
 <style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100vh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
 <link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間 Between Fiction &amp; Reality</title>
-<link rel="stylesheet" href="/styles.css?v=field-grid-44">
+<link rel="stylesheet" href="/styles.css?v=works-45">
 </head>
 <body>
 <div class="archive-shell is-welcome">
@@ -19,7 +19,6 @@
   </aside>
   <main>
     <header class="toolbar">
-      <div class="crumb" id="crumb">首頁</div>
       <div class="toolbar-actions">
         <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋圖鑑" aria-label="搜尋圖鑑"></label>
       </div>
@@ -29,7 +28,10 @@
     <footer>虛實之間 Between Fiction &amp; Reality</footer>
   </main>
 </div>
-<button id="top-button" aria-label="回到最上方" hidden>↑</button>
+<div class="page-scroll-controls">
+ <button type="button" id="top-button" aria-label="回到最上方" aria-hidden="true" tabindex="-1"><span aria-hidden="true"></span></button>
+ <button type="button" id="bottom-button" aria-label="回到最下方" aria-hidden="true" tabindex="-1"><span aria-hidden="true"></span></button>
+</div>
 <dialog id="login-dialog">
  <form id="login-form">
   <div class="dialog-head"><h2>圖鑑管理</h2><button type="button" class="close" data-close aria-label="關閉">×</button></div>
@@ -46,7 +48,6 @@
   <div id="fields"></div>
   <section class="edit-section" id="editor-photos">
    <div class="section-head"><h3 id="editor-photos-heading">圖片</h3><label id="photo-upload" class="button subtle"><span id="photo-input-label">加入圖片</span><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>
-   <p class="muted" id="photo-help">最多 20 張，第一張為封面；照片內拖曳取景、滾輪縮放，點選兩張交換或拖曳卡片外框排序。</p>
    <div id="photo-list"></div>
   </section>
   </div>
@@ -56,10 +57,12 @@
 </dialog>
 <dialog id="cg-work-dialog">
  <form id="cg-work-form">
-  <div class="dialog-head"><h2>新增 CG 作品</h2><button type="button" class="close" data-close aria-label="關閉">×</button></div>
-  <label class="field"><span>作品名稱</span><input name="title" maxlength="160" required autocomplete="off"></label>
+  <div class="dialog-head"><h2 id="cg-work-title">新增 CG 作品</h2><button type="button" class="close" data-close aria-label="關閉">×</button></div>
+  <label class="field" id="cg-work-name"><span>作品名稱</span><input name="title" maxlength="160" required autocomplete="off"></label>
+  <div id="cg-work-preview" hidden></div>
+  <label class="button subtle" id="cg-work-upload">選擇封面<input id="cg-work-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
   <p id="cg-work-error" class="form-error" role="alert"></p>
-  <div class="page-actions"><button type="submit" class="primary">建立作品</button><button type="button" class="subtle" data-close>取消</button></div>
+  <div class="page-actions"><button type="submit" class="subtle" id="cg-work-reset" hidden>使用預設</button><button type="submit" class="primary" id="cg-work-save">建立作品</button><button type="button" class="subtle" data-close>取消</button></div>
  </form>
 </dialog>
 <dialog id="viewer" class="viewer">
@@ -68,6 +71,6 @@
  <div id="viewer-thumbnails" class="viewer-thumbnails" hidden></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
 </dialog>
-<script type="module" src="/app.js?v=portrait-43"></script>
+<script type="module" src="/app.js?v=works-45"></script>
 </body>
 </html>

@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {groupCGWorks,findCGWorks} from "../public/cg-works.js";
+import {scrollButtonVisibility,initScrollButtons} from "../public/page-scroll.js";
+
+test("work covers are independent, with a first available CG fallback and a group for unassigned CGs",()=>{
+ const works=[{id:"a",title:"甲",cover:{id:"cover"}},{id:"b",title:"乙"},{id:"c",title:"空白作品"}];
+ const records=[{id:"1",kind:"cg",workId:"a",photos:[{id:"1p"}]},{id:"2",kind:"cg",workId:"b",photos:[]},
+ {id:"3",kind:"cg",workId:"b",photos:[{id:"3p"}]},{id:"4",kind:"cg",workId:"b",photos:[{id:"4p"}]},
+ {id:"5",kind:"cg",workId:"",photos:[]},{id:"6",kind:"cg",workId:"missing",photos:[{id:"6p"}]},
+ {id:"7",kind:"scenes",workId:"a",photos:[]}];
+ const groups=groupCGWorks(works,records);
+ assert.deepEqual(groups.map(g=>[g.title,g.cover?.id,g.entries.map(e=>e.id)]),[
+ ["甲","cover",["1"]],["乙","3p",["2","3","4"]],["空白作品",undefined,[]],["未分類","6p",["5","6"]]]);
+ assert.equal(works[1].cover,undefined);
+ assert.deepEqual(findCGWorks(groups,[records[2]],"內容"),[groups[1]]);
+ assert.deepEqual(findCGWorks(groups,[],"空白作品"),[groups[2]]);
+ assert.deepEqual(findCGWorks(groups,[],"未分類"),[groups[3]]);
+ assert.deepEqual(findCGWorks(groups,[],""),groups);
+});
+test("scroll controls adapt to short pages, both ends, overscroll and layout changes",()=>{
+ assert.deepEqual(scrollButtonVisibility(0,700,700),{up:false,down:false});
+ assert.deepEqual(scrollButtonVisibility(-20,1200,700),{up:false,down:true});
+ assert.deepEqual(scrollButtonVisibility(80,1200,700),{up:true,down:true});
+ assert.deepEqual(scrollButtonVisibility(511,1200,700),{up:true,down:false});
+ const button=()=>({classList:{toggle(){}},setAttribute(){}}),up=button(),down=button();
+ const doc={scrollingElement:{scrollHeight:2000}},win={scrollY:0,innerHeight:800,events:{},addEventListener(k,fn){this.events[k]=fn},matchMedia(){return {matches:false}},scrollTo(o){this.scrollY=o.top;this.events.scroll()}};
+ initScrollButtons(up,down,win,doc);
+ assert.deepEqual([up.tabIndex,down.tabIndex],[-1,0]);
+ down.onclick();assert.equal(win.scrollY,1200);assert.deepEqual([up.tabIndex,down.tabIndex],[0,-1]);
+ up.onclick();assert.equal(win.scrollY,0);
+ doc.scrollingElement.scrollHeight=780;win.events.resize();assert.deepEqual([up.tabIndex,down.tabIndex],[-1,-1]);
+});
