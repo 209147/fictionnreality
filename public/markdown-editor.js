@@ -1,3 +1,4 @@
+import {cgTextParts,cgSymbolInsertion} from "./cg-symbols.js?v=portrait-cg-27";
 // Preserve the original Markdown in the form textarea while displaying block styles inline.
 export function markdownBlock(line){
   const match=String(line).match(/^(#{1,3}|-#|>|-) +/);
@@ -6,50 +7,53 @@ export function markdownBlock(line){
 // Inline styles retain their original delimiters in the editable source. The
 // delimiters are muted while editing and hidden when the editor loses focus.
 const MARKERS=[["***","strong-em"],["**","strong"],["__","u"],["~~","s"],["*","em"],["_","em"],["`","code"]];
-export function markdownInlineParts(text,depth=0){
+export function markdownInlineParts(text,depth=0,highlight=false){
+ const ranges=new Map();if(highlight){let offset=0;for(const part of cgTextParts(text)){if(part.symbol)ranges.set(offset,offset+part.text.length);offset+=part.text.length;}}
  const out=[];let pos=0,plain="";
  const flush=()=>{if(plain){out.push({type:"text",text:plain});plain="";}};
  while(pos<text.length){
+  if(ranges.has(pos)){flush();const end=ranges.get(pos);out.push({type:"symbol",text:text.slice(pos,end)});pos=end;continue;}
   if(text[pos]==="\\"&&/[\\*_~`]/.test(text[pos+1]||"")){plain+=text.slice(pos,pos+2);pos+=2;continue;}
   let matched=false;
   if(depth<12)for(const [mark,type] of MARKERS){
    if(!text.startsWith(mark,pos)||!text[pos+mark.length]||/\s/.test(text[pos+mark.length]))continue;
    if(mark==="_"&&/[A-Za-z0-9]/.test(text[pos-1]||""))continue;
    let end=text.indexOf(mark,pos+mark.length);
-   while(end!==-1&&(end===pos+mark.length||/\s/.test(text[end-1])||text[end-1]==="\\"))end=text.indexOf(mark,end+mark.length);
+   while(end!==-1&&(end===pos+mark.length||/\s/.test(text[end-1])||text[end-1]==="\\"||[...ranges].some(([a,b])=>a<=end&&end<b)))end=text.indexOf(mark,end+mark.length);
    if(end<0)continue;
    flush();const value=text.slice(pos+mark.length,end);
-   out.push({type,mark,children:type==="code"?[{type:"text",text:value}]:markdownInlineParts(value,depth+1)});
+   out.push({type,mark,children:type==="code"?[{type:"text",text:value}]:markdownInlineParts(value,depth+1,highlight)});
    pos=end+mark.length;matched=true;break;
   }
   if(!matched){plain+=text[pos];pos++;}
  }
  flush();return out;
 }
-export function markdownInlineRaw(parts){return parts.map(part=>part.type==="text"?part.text:part.mark+markdownInlineRaw(part.children)+part.mark).join("");}
+export function markdownInlineRaw(parts){return parts.map(part=>part.type==="text"||part.type==="symbol"?part.text:part.mark+markdownInlineRaw(part.children)+part.mark).join("");}
 function paintInline(doc,target,parts){
  for(const part of parts){
   if(part.type==="text"){target.append(doc.createTextNode(part.text));continue;}
+  if(part.type==="symbol"){const span=doc.createElement("span");span.className="cg-text-symbol";span.textContent=part.text;target.append(span);continue;}
   const start=doc.createElement("span"),end=doc.createElement("span"),formatted=doc.createElement("span");
   start.className=end.className="markdown-editor-marker";start.textContent=end.textContent=part.mark;
   formatted.className="markdown-editor-inline-"+part.type;
   paintInline(doc,formatted,part.children);target.append(start,formatted,end);
  }
 }
-export function createMarkdownEditor(field){
+export function createMarkdownEditor(field,{symbols=false,singleLine=false,signal}={}){
   const doc=field.ownerDocument,view=doc.createElement("div");
-  view.className="markdown-editor";view.dataset.field=field.name;
-  view.contentEditable="plaintext-only";view.setAttribute("role","textbox");view.setAttribute("aria-multiline","true");view.setAttribute("aria-label",field.getAttribute("aria-label")||field.name);
+  view.className="markdown-editor"+(symbols?" cg-symbol-editor":"")+(singleLine?" cg-symbol-single":"");view.dataset.field=field.name;
+  view.contentEditable="plaintext-only";view.setAttribute("role","textbox");view.setAttribute("aria-multiline",String(!singleLine));view.setAttribute("aria-label",field.getAttribute("aria-label")||field.name);
   view.setAttribute("aria-placeholder",field.placeholder||"");view.dataset.placeholder=field.placeholder||"";
-  view.spellcheck=false;field.spellcheck=false;view.style.setProperty("--editor-rows",String(Math.max(1,field.rows)));
+  view.spellcheck=false;field.spellcheck=false;view.style.setProperty("--editor-rows",String(Math.max(1,field.rows||1)));
   field.hidden=true;field.after(view);
   let composing=false,last=field.value,history=[],future=[],restoring=false;
-  const normalized=s=>s.replace(/\r\n?/g,"\n").replace(/\u00a0/g," ");
+  const normalized=s=>{const value=s.replace(/\r\n?/g,"\n").replace(/\u00a0/g,symbols?"\u00a0":" ");return singleLine?value.replace(/\n/g," "):value;};
   const rows=()=>Array.from(view.children);
   function makeRow(line){
-    const block=markdownBlock(line),row=doc.createElement("div");
+    const block=singleLine?{prefix:"",kind:"plain",text:line}:markdownBlock(line),row=doc.createElement("div");
     row.className="markdown-editor-line markdown-editor-"+block.kind;row.dataset.prefix=block.prefix;
-    paintInline(doc,row,markdownInlineParts(block.text));
+    paintInline(doc,row,singleLine?cgTextParts(block.text).map(p=>({text:p.text,type:p.symbol?"symbol":"text"})):markdownInlineParts(block.text,0,symbols));
     if(!block.text)row.append(doc.createElement("br"));
     return row;
   }
@@ -122,11 +126,11 @@ export function createMarkdownEditor(field){
   view.addEventListener("beforeinput",e=>{
     if(composing||e.isComposing||field.disabled||field.readOnly)return;
     const type=e.inputType,pos=selection(),raw=field.value;
-    if(type==="insertParagraph"||type==="insertLineBreak"){e.preventDefault();replace(pos.start,pos.end,"\n");return;}
+    if(type==="insertParagraph"||type==="insertLineBreak"){e.preventDefault();if(!singleLine)replace(pos.start,pos.end,"\n");return;}
     if(type==="deleteContentBackward"||type==="deleteContentForward"){
       if(pos.start!==pos.end&&raw.slice(pos.start,pos.end).includes("\n")){e.preventDefault();replace(pos.start,pos.end,"");return;}
       if(pos.start!==pos.end)return;
-      const lineStart=raw.lastIndexOf("\n",pos.start-1)+1,block=markdownBlock(raw.slice(lineStart).split("\n")[0]);
+      const lineStart=raw.lastIndexOf("\n",pos.start-1)+1,block=singleLine?{prefix:""}:markdownBlock(raw.slice(lineStart).split("\n")[0]);
       if(type==="deleteContentBackward"&&block.prefix&&pos.start===lineStart+block.prefix.length){e.preventDefault();replace(lineStart,pos.start,"");return;}
       if(type==="deleteContentBackward"&&pos.start===lineStart&&lineStart>0){e.preventDefault();replace(lineStart-1,lineStart,"");return;}
       if(type==="deleteContentForward"&&raw[pos.start]==="\n"){const next=markdownBlock(raw.slice(pos.start+1).split("\n")[0]);e.preventDefault();replace(pos.start,pos.start+1+next.prefix.length,"");return;}
@@ -145,6 +149,13 @@ export function createMarkdownEditor(field){
   view.addEventListener("input",()=>view.removeAttribute("aria-invalid"));
   const updateDisabled=()=>{view.contentEditable=field.disabled||field.readOnly?"false":"plaintext-only";view.setAttribute("aria-disabled",String(field.disabled));};
   new MutationObserver(updateDisabled).observe(field,{attributes:true,attributeFilter:["disabled","readonly"]});updateDisabled();
+  let saved={start:last.length,end:last.length};
+  if(symbols)doc.addEventListener("selectionchange",()=>{const sel=doc.getSelection();if(sel?.rangeCount&&view.contains(sel.anchorNode)&&view.contains(sel.focusNode))saved=selection();},{signal});
+  function insertText(text){
+    const sel=doc.getSelection(),pos=sel?.rangeCount&&view.contains(sel.anchorNode)&&view.contains(sel.focusNode)?selection():saved;
+    const result=cgSymbolInsertion(field.value,pos.start,pos.end,text,field.maxLength);if(!result)return false;
+    const left=view.scrollLeft,top=view.scrollTop;view.focus({preventScroll:true});update(result.value,result.caret,result.caret,{force:true});saved={start:result.caret,end:result.caret};view.scrollLeft=left;view.scrollTop=top;return true;
+  }
   render(last);
-  return {view,selection,select(start,end=start){view.focus();setSelection(start,end);},setRaw(raw,caret){view.focus();update(raw,caret,caret,{force:true,emit:false});}};
+  return {view,selection,insertText,select(start,end=start){view.focus();setSelection(start,end);},setRaw(raw,caret){view.focus();update(raw,caret,caret,{force:true,emit:false});}};
 }

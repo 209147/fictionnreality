@@ -35,3 +35,19 @@ test("all long text fields remain mounted while switching tabs",()=>{
  assert.equal(panels[2].hidden,false);assert.equal(doc.activeElement,list.children[2]);
  result.reset();assert.equal(panels[0].hidden,false);
 });
+import {CG_SYMBOL_GROUPS,cgTextParts,cgSymbolInsertion} from "../public/cg-symbols.js";
+test("CG symbols include the current Two Cities palette and preserve the complete source",()=>{
+ const faces=CG_SYMBOL_GROUPS.find(g=>g.name==="顏文字").symbols;
+ for(const face of ["♡(ӦｖӦ｡)","(҂ `з´ )","ଘ(੭ˊᵕˋ)੭","(づ♡ ᵕ ♡)づ","(*´艸`*)"]){
+  assert.ok(faces.includes(face),face);
+  const text="名字 "+face+" 說明",parts=cgTextParts(text);
+  assert.equal(parts.map(x=>x.text).join(""),text);
+  assert.ok(parts.some(x=>x.symbol&&x.text===face),face);
+  const md=markdownInlineParts("**"+text+"**",0,true);
+  assert.equal(markdownInlineRaw(md),"**"+text+"**");
+  assert.equal(md[0].type,"strong");
+  assert.ok(md[0].children.some(x=>x.type==="symbol"&&x.text===face));
+ }
+ assert.deepEqual(cgSymbolInsertion("甲乙",1,1,"♡",5),{value:"甲♡乙",caret:2,start:1,end:1});
+ assert.equal(cgSymbolInsertion("甲乙",1,1,"♡",2),null);
+});

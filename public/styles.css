@@ -378,3 +378,45 @@ html,body,*{scrollbar-width:none!important}
  .character-photo-edit .photo-frame-toolbar .subtle{min-width:28px;height:30px;padding:3px 6px}
  .character-photo-edit .photo-zoom-value{min-width:35px;font-size:12px}
 }
+
+/* Compact portraits in the directory, detail and edit views. */
+.character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),175px));justify-content:start}
+.character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,155px);gap:20px}
+.character-detail .detail-hero>.detail-photo{max-width:155px}
+.character-detail .detail-images{grid-template-columns:repeat(auto-fill,minmax(min(100%,105px),142px));gap:12px;justify-content:start}
+.character-detail .detail-images .detail-photo{max-width:142px;width:100%}
+.photo-edit.character-photo-edit{grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:12px;padding:9px}
+.photo-edit.character-photo-edit .cover{max-width:112px}
+@media(max-width:620px){
+ .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
+ .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,120px);gap:12px}
+ .character-detail .detail-hero>.detail-photo{max-width:120px}
+ .character-detail .detail-images{grid-template-columns:repeat(auto-fill,minmax(min(100%,95px),120px));gap:9px}
+ .photo-edit.character-photo-edit{grid-template-columns:minmax(0,92px) minmax(0,1fr);gap:8px}
+ .photo-edit.character-photo-edit .cover{max-width:92px}
+}
+@container archive-content (max-width:265px){
+ .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr)}
+ .character-detail .detail-hero>.detail-photo{justify-self:start}
+}
+/* Same palette as Two Cities, with a darker warm gold for this light theme.
+   Color only: text, selection and caret share the same layout and font metrics. */
+.cg-symbol-field{--cg-gold:#987026;position:relative;min-width:0}
+.cg-text-symbol{color:#987026;font-variant-emoji:text;-webkit-text-fill-color:currentColor}
+.cg-symbol-input-wrap{position:relative;min-width:0}
+.cg-symbol-editor{padding-right:46px}
+.cg-symbol-editor .cg-text-symbol{font:inherit;letter-spacing:inherit;line-height:inherit}
+.cg-symbol-single{height:47px;min-height:47px;max-height:47px;resize:none;white-space:pre;overflow-x:auto;overflow-y:hidden;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.cg-symbol-single .markdown-editor-line{white-space:pre;overflow-wrap:normal}
+.cg-symbol-single[data-empty="true"]::before{top:10px}
+.cg-symbol-toggle{position:absolute;right:8px;top:8px;width:32px;height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--cg-gold);font-size:18px;line-height:1}
+.cg-symbol-toggle[aria-expanded=true]{background:#f7eddb;border-color:#c5a66b}
+.cg-symbol-picker{display:flex;flex-direction:column;gap:8px;padding:9px;margin-top:2px;border:1px solid var(--line);border-radius:8px;background:#fdfbfe;max-height:min(260px,40dvh);overflow:hidden;box-shadow:0 6px 16px #59476b12}
+.cg-symbol-tabs{display:flex;gap:4px;overflow-x:auto;flex:0 0 auto;scrollbar-width:thin}
+.cg-symbol-tab{flex:1 0 auto;padding:7px 9px;min-height:34px;border:1px solid transparent;border-radius:5px;font-size:13px;color:var(--sub);white-space:nowrap}
+.cg-symbol-tab[aria-selected=true]{background:#e6dced;border-color:#d4c4e3;color:var(--ink);font-weight:600}
+.cg-symbol-grid{min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px}
+.cg-symbol-option{font-family:system-ui,"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-variant-emoji:text;min-height:33px;min-width:34px;padding:5px 8px;border:1px solid #e4dbe8;border-radius:5px;background:#fff;color:var(--cg-gold);font-size:16px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.cg-symbol-option:hover,.cg-symbol-option:focus-visible{background:#f9f0df;border-color:#c5a66b}
+.cg-symbol-status{margin:0;color:#9d435f;font-size:12px}
+.cg-symbol-status:empty{display:none}

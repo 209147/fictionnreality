@@ -3,6 +3,7 @@ import {validatePhoto} from "./photos.js";
 import {ensureSchema} from "./schema.js";
 
 const LIMIT=20;
+const PHOTO_KINDS=new Set(["characters","scenes","cg"]);
 const KINDS=new Set(["characters","world","script","timeline","scenes","cg"]);
 const FIELD_NAMES=new Set(["subtitle","genre","status","age","persona","residence","alias","role","appearance","personality","originalRole","awakening","trigger","originalFate","desire","actualFate","summary","description","rules","original","actual","time","location","relations","notes"]);
 function text(v,max=24000){
@@ -49,14 +50,17 @@ async function save(db,recordId,body){
   if(photos.length){
     const rows=await db.prepare("SELECT id,record_id FROM fiction_photos WHERE id IN ("+photos.map(()=>"?").join(",")+")").bind(...photos.map(p=>p.id)).all();
     if(rows.results.length!==photos.length||rows.results.some(r=>r.record_id!==null&&r.record_id!==recordId))fail(400,"圖片不存在或已被其他資料使用。");
+    if(!PHOTO_KINDS.has(kind)&&rows.results.some(r=>!recordId||r.record_id!==recordId))fail(400,"此分類不支援新增圖片。");
   }
   const rid=recordId||crypto.randomUUID(),now=new Date().toISOString(),stamp=JSON.stringify(fields),rel=JSON.stringify(links);
   const statements=[old?
     db.prepare("UPDATE fiction_records SET title=?,work_id=?,fields=?,links=?,updated_at=? WHERE id=?").bind(title,workId,stamp,rel,now,rid):
     db.prepare("INSERT INTO fiction_records(id,kind,work_id,title,fields,links,position,created_at,updated_at) VALUES(?,?,?,?,?,?,COALESCE((SELECT MAX(position)+1 FROM fiction_records WHERE kind=?),0),?,?)").bind(rid,kind,workId,title,stamp,rel,kind,now,now)];
   const keep=photos.map(p=>p.id);
+  if(PHOTO_KINDS.has(kind)){
   statements.push(keep.length?db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND id NOT IN ("+keep.map(()=>"?").join(",")+")").bind(rid,...keep):db.prepare("DELETE FROM fiction_photos WHERE record_id=?").bind(rid));
   for(const p of photos)statements.push(db.prepare("UPDATE fiction_photos SET record_id=?,caption=?,position=?,x=?,y=?,zoom=? WHERE id=? AND (record_id IS NULL OR record_id=?)").bind(rid,p.caption,p.position,p.x,p.y,p.zoom,p.id,rid));
+  }
   await db.batch(statements);
   return json({id:rid},old?200:201);
 }
