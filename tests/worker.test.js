@@ -20,33 +20,45 @@ function setup(){
  }
  return {req,env};
 }
-const payload=(kind,title,workId="",photos=[],extra={})=>({kind,title,workId,fields:{summary:"測試"},links:[],photos,...extra});
-test("empty database, authentication, separate work, CRUD, photos, links, ordering, cross origin",async()=>{
+const payload=(kind,title,photos=[],extra={})=>({kind,title,fields:{summary:"測試"},links:[],photos,...extra});
+test("direct records without works: authentication, CRUD, photos, links, sorting",async()=>{
  const {req}=setup();
  assert.deepEqual(await (await req("/api/records")).json(),{records:[]});
- assert.equal((await req("/api/records","POST",payload("works","作品甲"),false)).status,401);
+ assert.equal((await req("/api/records","POST",payload("characters","未登入"),false)).status,401);
  assert.equal((await req("/api/login","POST",{password:"wrong"})).status,401);
  assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,200);
- assert.equal((await req("/api/records","POST",payload("works","作品甲"),true,"https://other.example")).status,403);
- const a=await req("/api/records","POST",payload("works","作品甲"));assert.equal(a.status,201);const w=(await a.json()).id;
- const b=await req("/api/records","POST",payload("works","作品乙"));const w2=(await b.json()).id;
- assert.equal((await req("/api/records","POST",payload("characters","未選作品"))).status,400);
+ assert.equal((await req("/api/records","POST",payload("characters","跨站"),true,"https://other.example")).status,403);
+ assert.equal((await req("/api/records","POST",payload("works","作品甲"))).status,400);
+ const linked=await req("/api/records","POST",payload("world","設定甲"));assert.equal(linked.status,201);const wid=(await linked.json()).id;
  const img="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII=";
  const uploaded=await req("/api/photos","POST",{mime:"image/png",data:img});assert.equal(uploaded.status,201);const p=await uploaded.json();
  assert.equal((await req(p.url,"GET",undefined,false)).status,404);
- const c=await req("/api/records","POST",payload("characters","人物甲",w,[p],{links:[w2]}));assert.equal(c.status,201);const cid=(await c.json()).id;
+ const created=await req("/api/records","POST",payload("characters","人物甲",[p],{links:[wid]}));assert.equal(created.status,201);const cid=(await created.json()).id;
+ const second=await req("/api/records","POST",payload("characters","人物乙"));assert.equal(second.status,201);const c2=(await second.json()).id;
  let all=(await (await req("/api/records","GET",undefined,false)).json()).records;
- assert.equal(all.length,3);const ch=all.find(x=>x.id===cid);assert.equal(ch.photos[0].id,p.id);assert.equal(ch.workId,w);assert.deepEqual(ch.links,[w2]);
+ assert.equal(all.length,3);const ch=all.find(x=>x.id===cid);assert.equal(ch.photos[0].id,p.id);assert.equal(ch.workId,"");assert.deepEqual(ch.links,[wid]);
  assert.equal((await req(p.url,"GET",undefined,false)).headers.get("Content-Type"),"image/png");
- assert.equal((await req("/api/records/"+w,"DELETE")).status,409);
- assert.equal((await req("/api/records/"+cid,"PUT",payload("characters","人物改名",w2,[p],{updatedAt:"wrong"}))).status,409);
- assert.equal((await req("/api/records/"+cid,"PUT",payload("characters","人物改名",w2,[{...p,caption:"說明",frameZoom:150}],{updatedAt:ch.updatedAt}))).status,200);
- assert.equal((await req("/api/order","POST",{kind:"works",ids:[w2,w]})).status,200);
- all=(await (await req("/api/records")).json()).records;assert.equal(all.filter(x=>x.kind==="works")[0].id,w2);assert.equal(all.find(x=>x.id===cid).photos[0].frameZoom,150);
- assert.equal((await req("/api/records/"+w,"DELETE")).status,200);
+ assert.equal((await req("/api/records/"+cid,"PUT",payload("characters","人物改名",[p],{updatedAt:"wrong"}))).status,409);
+ assert.equal((await req("/api/records/"+cid,"PUT",payload("characters","人物改名",[{...p,caption:"說明",frameZoom:150}],{updatedAt:ch.updatedAt,links:[wid]}))).status,200);
+ assert.equal((await req("/api/order","POST",{kind:"characters",ids:[c2,cid]})).status,200);
+ all=(await (await req("/api/records")).json()).records;assert.equal(all.filter(x=>x.kind==="characters")[0].id,c2);assert.equal(all.find(x=>x.id===cid).photos[0].frameZoom,150);
  assert.equal((await req("/api/records/"+cid,"DELETE")).status,200);assert.equal((await req(p.url)).status,404);
  assert.equal((await req("/api/logout","POST")).status,200);
- assert.equal((await req("/api/records/"+w2,"DELETE")).status,401);
+ assert.equal((await req("/api/records/"+c2,"DELETE")).status,401);
+});
+test("all six categories can be created directly; legacy works stay archived without data loss",async()=>{
+ const {req,env}=setup();
+ assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,200);
+ const kinds=["characters","world","script","timeline","scenes","cg"];
+ for(const kind of kinds){const response=await req("/api/records","POST",payload(kind,kind));assert.equal(response.status,201,kind);}
+ const wid=crypto.randomUUID(),cid=crypto.randomUUID(),now=new Date().toISOString();
+ await env.DB.prepare("INSERT INTO fiction_records(id,kind,title,created_at,updated_at) VALUES(?,?,?,?,?)").bind(wid,"works","舊作品",now,now).run();
+ await env.DB.prepare("INSERT INTO fiction_records(id,kind,work_id,title,created_at,updated_at) VALUES(?,?,?,?,?,?)").bind(cid,"characters",wid,"舊人物",now,now).run();
+ const all=(await (await req("/api/records")).json()).records;assert.equal(all.length,7);assert.ok(!all.some(r=>r.kind==="works"));assert.equal(all.find(r=>r.id===cid).workId,wid);
+ assert.equal((await req("/api/records/"+cid,"PUT",payload("characters","舊人物新版",[],{updatedAt:now}))).status,200);
+ assert.equal((await env.DB.prepare("SELECT work_id FROM fiction_records WHERE id=?").bind(cid).first()).work_id,wid);
+ assert.equal((await env.DB.prepare("SELECT title FROM fiction_records WHERE id=?").bind(wid).first()).title,"舊作品");
+ assert.equal((await req("/api/records/"+wid,"DELETE")).status,404);
 });
 test("invalid file type, missing secrets, static security headers",async()=>{
  const {req,env}=setup();assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,200);

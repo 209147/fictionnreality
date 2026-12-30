@@ -3,7 +3,7 @@ import {validatePhoto} from "./photos.js";
 import {ensureSchema} from "./schema.js";
 
 const LIMIT=20;
-const KINDS=new Set(["works","characters","world","script","timeline","scenes","cg"]);
+const KINDS=new Set(["characters","world","script","timeline","scenes","cg"]);
 const FIELD_NAMES=new Set(["subtitle","genre","status","age","alias","role","appearance","personality","originalRole","awakening","trigger","originalFate","desire","actualFate","summary","description","rules","original","actual","time","location","relations","notes"]);
 function text(v,max=24000){
   if(typeof v!=="string"||v.length>max)fail(400,"欄位格式或長度不正確。");
@@ -15,7 +15,7 @@ function serialize(r){return {id:r.id,kind:r.kind,workId:r.work_id||"",title:r.t
 function photoMeta(p){return {id:p.id,caption:p.caption,frameX:p.x,frameY:p.y,frameZoom:p.zoom,mime:p.mime,url:"/api/photos/"+p.id};}
 async function list(db){
   const [records,photos]=await Promise.all([
-    db.prepare("SELECT * FROM fiction_records ORDER BY position,created_at,id").all(),
+    db.prepare("SELECT * FROM fiction_records WHERE kind IN ('characters','world','script','timeline','scenes','cg') ORDER BY position,created_at,id").all(),
     db.prepare("SELECT id,record_id,mime,caption,x,y,zoom FROM fiction_photos WHERE record_id IS NOT NULL ORDER BY position,id").all()
   ]);
   const out=records.results.map(serialize), byId=new Map(out.map(r=>[r.id,r]));
@@ -30,8 +30,8 @@ async function save(db,recordId,body){
   if(!KINDS.has(kind)||old&&old.kind!==kind)fail(400,"分類不正確。");
   if(old&&body.updatedAt!==old.updated_at)fail(409,"資料已被更新，請關閉並重新開啟編輯。");
   const title=text(body.title,160);if(!title)fail(400,"請輸入名稱。");
-  const workId=kind==="works"?null:id(body.workId);
-  if(workId&&!await db.prepare("SELECT id FROM fiction_records WHERE id=? AND kind='works'").bind(workId).first())fail(400,"請選擇有效的所屬作品。");
+  // No work is required. Keep existing legacy work IDs on edits to avoid destroying data.
+  const workId=old?.work_id||null;
   if(!body.fields||typeof body.fields!=="object"||Array.isArray(body.fields))fail(400,"欄位格式不正確。");
   const fields={};
   for(const [k,v] of Object.entries(body.fields)){if(!FIELD_NAMES.has(k))fail(400,"未知欄位。");fields[k]=text(v);}
@@ -62,8 +62,7 @@ async function save(db,recordId,body){
 }
 async function del(db,rid){
   const record=await db.prepare("SELECT id,kind FROM fiction_records WHERE id=?").bind(id(rid)).first();
-  if(!record)fail(404,"找不到資料。");
-  if(record.kind==="works"&&await db.prepare("SELECT id FROM fiction_records WHERE work_id=? LIMIT 1").bind(rid).first())fail(409,"此作品仍有收錄資料，請先移除或移至其他作品。");
+  if(!record||!KINDS.has(record.kind))fail(404,"找不到資料。");
   await db.batch([db.prepare("DELETE FROM fiction_photos WHERE record_id=?").bind(rid),db.prepare("DELETE FROM fiction_records WHERE id=?").bind(rid)]);
   return json({success:true});
 }
@@ -92,7 +91,7 @@ async function reorder(db,body){
   return json({success:true});
 }
 async function api(req,env,path){
-  if(!env.DB)fail(503,"作品資料庫尚未綁定。");
+  if(!env.DB)fail(503,"圖鑑資料庫尚未綁定。");
   await ensureSchema(env.DB);
   const m=req.method;
   if(m==="GET"){
