@@ -236,3 +236,8 @@ dialog{--dialog-pad:clamp(14px,3vw,25px);padding:var(--dialog-pad);max-height:ca
  0%{transform:perspective(1800px) rotateY(-12deg);opacity:.68;filter:brightness(.88)}
  100%{transform:perspective(1800px) rotateY(0deg);opacity:1;filter:brightness(1)}
 }
+
+/* Keep the archive scrollable without visible scrollbar tracks. */
+html,body,*{scrollbar-width:none!important}
+*::-webkit-scrollbar{width:0;height:0;display:none}
+.form-actions{padding:15px 0 clamp(16px,2.2svh,22px)}
