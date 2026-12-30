@@ -642,3 +642,17 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .cg-photo-title .cg-text-symbol{color:#e5c8ff}
 .cg-legacy-photo-note{margin:0;font-size:12px}
 @media(max-width:620px){.cg-photo-title{font-size:14px;padding:3px 6px}}
+
+/* Keep the portrait inside the card rather than flush with its outer edge. */
+.character-record .record-open{padding:9px 9px 0}
+.character-record .cover{border-radius:9px}
+.character-record .character-name-strip{min-height:48px;padding:8px 0}
+.character-detail-tabs .editor-text-tablist{flex-wrap:nowrap}
+.character-detail-tabs .editor-text-tablist button{flex:1 1 auto;min-width:0;white-space:nowrap;padding-inline:4px}
+.character-detail-tabs .editor-text-panel{margin-top:16px}
+.character-detail-tabs [role="tab"]:focus-visible,.character-detail-tabs [role="tabpanel"]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:620px){
+ .character-record .record-open{padding:6px 6px 0}
+ .character-detail-tabs .editor-text-tablist{gap:2px;padding:3px}
+ .character-detail-tabs .editor-text-tablist button{padding-inline:2px;font-size:12px;min-height:44px}
+}

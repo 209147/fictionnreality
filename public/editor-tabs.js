@@ -1,10 +1,10 @@
-// All fields stay in the same form; hidden tab panels are not disabled.
+// Keep all panels mounted so switching tabs preserves form values and gallery state.
 let sequence=0;
-export function mountEditorTextTabs(container,entries){
+export function mountEditorTextTabs(container,entries,label="文字內容分頁"){
  if(!entries.length)return null;
  const doc=container.ownerDocument,section=doc.createElement("section"),list=doc.createElement("div"),id="editor-text-"+(++sequence);
  section.className="editor-text-tabs";list.className="editor-text-tablist";
- list.setAttribute("role","tablist");list.setAttribute("aria-label","文字內容分頁");
+ list.setAttribute("role","tablist");list.setAttribute("aria-label",label);
  section.append(list);container.append(section);
  const buttons=[],panels=[];let selected=0;
  const activate=(index,focus=false)=>{
@@ -13,10 +13,11 @@ export function mountEditorTextTabs(container,entries){
   if(focus)buttons[selected].focus({preventScroll:true});
   const b=buttons[selected];if(b&&list.clientWidth){const a=b.getBoundingClientRect(),r=list.getBoundingClientRect();if(a.right>r.right)list.scrollLeft+=a.right-r.right;else if(a.left<r.left)list.scrollLeft+=a.left-r.left;}
  };
- entries.forEach(({name,label,wrapper},i)=>{
+ entries.forEach(({name,label,wrapper,focusable},i)=>{
   const button=doc.createElement("button"),panel=doc.createElement("div");
   button.type="button";button.id=id+"-tab-"+name;button.textContent=label;button.setAttribute("role","tab");button.setAttribute("aria-controls",id+"-panel-"+name);
   panel.className="editor-text-panel";panel.id=id+"-panel-"+name;panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby",button.id);
+  if(focusable)panel.tabIndex=0;
   panel.append(wrapper);list.append(button);section.append(panel);buttons.push(button);panels.push(panel);
   button.addEventListener("click",()=>activate(i));
   button.addEventListener("keydown",e=>{

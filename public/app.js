@@ -2,7 +2,7 @@ import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30"
 import {parseInline} from "./format.js";
 import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=floating-30";
 import {createMarkdownEditor} from "./markdown-editor.js?v=floating-30";
-import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
+import {mountEditorTextTabs} from "./editor-tabs.js?v=profile-tabs-40";
 import {characterMultiField,formatCharacterField,characterHeadingParts} from "./character-fields.js?v=profile-heading-38";
 import {mountPhotoFrame} from "./photo-frame.js?v=photo-cards-34";
 import {prepareCharacterPhoto} from "./character-photo.js";
@@ -198,11 +198,35 @@ function detail(r){const head=make("div","page-header"),actions=make("div","page
  const table=make("dl","detail-meta");if(r.kind==="cg"&&workTitle(r)){const work=make("div");work.append(make("dt","","所屬作品"),make("dd","",workTitle(r)));table.append(work);}for(const [key,label,long] of CATEGORIES[r.kind].fields){if(r.kind==="characters"&&(key==="age"||key==="alias"))continue;if(!long&&r.fields[key]){const multi=r.kind==="characters"&&(key==="alias"||key==="role");const d=make("div",multi?"character-meta-full":"");d.append(make("dt","",label),make("dd","",multi?formatCharacterField(key,r.fields[key]):r.fields[key]));table.append(d);}}if(table.children.length)meta.append(table);hero.append(meta);
  if(r.photos.length){const b=button("","detail-photo",()=>viewer(r,0));b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));hero.append(b);}
  wrap.append(hero);
- for(const [key,label,long] of CATEGORIES[r.kind].fields){if(long&&r.fields[key]){const section=make("section","detail-section"),div=make("div","markdown");md(div,r.fields[key],r.kind==="cg");section.append(make("h2","",label),div);wrap.append(section);}}
+ const tabs=r.kind==="characters"?[]:null;
+ for(const [key,label,long] of CATEGORIES[r.kind].fields){
+  if(!long||!r.fields[key]||(tabs&&!r.fields[key].trim()))continue;
+  const div=make("div","markdown");md(div,r.fields[key],r.kind==="cg");
+  if(tabs)tabs.push({name:key,label,wrapper:div,focusable:true});
+  else{
+   const section=make("section","detail-section");section.append(make("h2","",label),div);wrap.append(section);
+  }
+ }
+ if(tabs){
+  if(r.photos.length)tabs.push({name:"photos",label:"照片收錄",wrapper:detailGallery(r)});
+  mountEditorTextTabs(wrap,tabs,"人物資料分頁")?.section.classList.add("character-detail-tabs");
+ }
  const related=records.filter(x=>r.links.includes(x.id)||x.links.includes(r.id));
  if(related.length){const sec=make("section","detail-section"),list=make("div","relation-links");sec.append(make("h2","","關聯資料"));for(const x of related)list.append(button(displayTitle(x)+" · "+titleFor(x),"",()=>openRecord(x.id)));sec.append(list);wrap.append(sec);}
- if(r.photos.length){const sec=make("section","detail-section"),gallery=make("div","detail-images");sec.append(make("h2","",r.kind==="cg"?"CG 瀏覽":"照片收錄"));r.photos.forEach((p,i)=>{const b=button("","detail-photo",()=>viewer(r,i)),img=make("img");img.src=p.url;img.alt=p.caption||r.title;img.loading="lazy";b.append(img);if(p.caption)b.append(make("span","",p.caption));gallery.append(b);});sec.append(gallery);wrap.append(sec);}
+ if(!tabs&&r.photos.length){
+  const sec=make("section","detail-section");
+  sec.append(make("h2","",r.kind==="cg"?"CG 瀏覽":"照片收錄"),detailGallery(r));wrap.append(sec);
+ }
  content.append(wrap);
+}
+function detailGallery(r){
+ const gallery=make("div","detail-images");
+ r.photos.forEach((p,i)=>{
+  const b=button("","detail-photo",()=>viewer(r,i)),img=make("img");
+  img.src=p.url;img.alt=p.caption||r.title;img.loading="lazy";b.append(img);
+  if(p.caption)b.append(make("span","",p.caption));gallery.append(b);
+ });
+ return gallery;
 }
 function render(){closeFloatingMenu();if(pageTurn)pageTurn.cancel();nav();content.replaceChildren();
  if(!loaded){content.append(loadError?empty("圖鑑暫時無法載入",loadError,()=>location.reload(),"重新整理"):make("div","loading","正在載入圖鑑…"));return;}
