@@ -235,8 +235,14 @@ window.addEventListener("hashchange",()=>{const wasWelcome=$(".archive-shell").c
 window.addEventListener("scroll",()=>$("#top-button").hidden=window.scrollY<400,{passive:true});
 $("#top-button").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
-async function init(){const editRequested=location.hash==="#edit"||new URLSearchParams(location.hash.slice(1)).get("edit")==="1";
- try{const [session]=await Promise.all([api("/api/session"),refresh()]);configured=session.configured;authorized=session.authorized;parseHash();syncControls();render();if(editRequested&&!authorized)loginDialog();}
+async function init(){
+ // Reload (F5, Ctrl+R, or the browser refresh button) always opens the entrance.
+ // Fresh visits to shared links still open their intended records and the login session is preserved.
+ const navigation=performance.getEntriesByType?.("navigation")?.[0];
+ const reloaded=navigation?navigation.type==="reload":performance.navigation?.type===1;
+ if(reloaded){history.scrollRestoration="manual";history.replaceState(history.state,"","#home");}
+ const editRequested=location.hash==="#edit"||new URLSearchParams(location.hash.slice(1)).get("edit")==="1";
+ try{const [session]=await Promise.all([api("/api/session"),refresh()]);configured=session.configured;authorized=session.authorized;parseHash();syncControls();render();if(reloaded)window.scrollTo({top:0,behavior:"instant"});if(editRequested&&!authorized)loginDialog();}
  catch(e){loadError=e.message;render();notify(loadError,true);}
 }
 nav();init();
