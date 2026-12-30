@@ -462,11 +462,11 @@ function cgCategoryField(value){
  custom.name="subtitleCustom";custom.maxLength=160;custom.setAttribute("aria-label","自訂 CG 類別");custom.hidden=true;
  select.onchange=()=>{custom.hidden=select.value!=="__custom__";custom.required=!custom.hidden;if(!custom.hidden)custom.focus();};wrap.append(make("span","","CG 類別"),select,custom);enhanceSelect(select,{signal:symbolController.signal});return wrap;
 }
-let workDialogTarget=null,editingWork=null,workResetCover=false;
+let workDialogTarget=null,editingWork=null;
 function openWorkDialog(select=null,workId=null){
  if(!authorized)return;
  closeFloatingMenu();workDialogTarget=select;editingWork=cgWorks.find(w=>w.id===workId)||null;
- const form=$("#cg-work-form");form.reset();workResetCover=false;
+ const form=$("#cg-work-form");form.reset();
  $("#cg-work-error").textContent="";
  $("#cg-work-title").textContent=editingWork?"編輯作品":"新增 CG 作品";
  form.elements.title.value=editingWork?.title||"";
@@ -478,19 +478,12 @@ function openWorkDialog(select=null,workId=null){
   const image=groupCGWorks(cgWorks,records).find(w=>w.id===workId)?.cover;
   if(image){$("#cg-work-preview").append(cover(image,""));$("#cg-work-preview").hidden=false;}
  }
- $("#cg-work-reset").hidden=!editingWork?.cover;
  $("#cg-work-save").textContent=editingWork?"儲存":"建立作品";
  $("#cg-work-dialog").showModal();
 }
 $("#cg-work-delete").onclick=()=>{if(editingWork)deleteWork(editingWork,$("#cg-work-delete"));};
-$("#cg-work-reset").onclick=()=>{
- if(!editingWork||workDialogBusy)return;workResetCover=true;$("#cg-work-image").value="";$("#cg-work-reset").hidden=true;
- const preview=$("#cg-work-preview"),fallback=groupCGWorks(cgWorks,records).find(w=>w.id===editingWork.id)?.entries.find(r=>r.photos.length)?.photos[0];
- preview.replaceChildren();preview.hidden=!fallback;if(fallback)preview.append(cover(fallback,""));
-};
 $("#cg-work-image").onchange=e=>{
- const file=e.target.files[0];if(!file)return;workResetCover=false;
- $("#cg-work-reset").hidden=!editingWork?.cover;
+ const file=e.target.files[0];if(!file)return;
  const src=URL.createObjectURL(file),preview=$("#cg-work-preview"),image=cover({url:src},"");
  const img=image.querySelector("img");img.loading="eager";img.onload=img.onerror=()=>URL.revokeObjectURL(src);
  preview.replaceChildren(image);preview.hidden=false;
@@ -511,7 +504,7 @@ $("#cg-work-form").onsubmit=async e=>{
  try{
   const cover=file?await prepareUpload(file):null;
   let created;
-  if(editingWork)await api("/api/cg-works/"+editingWork.id,"PUT",{title,...(file||workResetCover?{cover}:{})});
+  if(editingWork)await api("/api/cg-works/"+editingWork.id,"PUT",{title,...(file?{cover}:{})});
   else created=await api("/api/cg-works","POST",{title,cover});
   cgWorks=(await api("/api/cg-works")).works;
   $("#cg-work-dialog").close();

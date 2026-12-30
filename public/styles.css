@@ -795,4 +795,10 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 
 #cg-work-dialog .cg-work-actions{position:static;display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;padding:12px 0 0;border-top:1px solid var(--line)}
 #cg-work-dialog .cg-work-actions .danger{margin-right:auto}
-#cg-work-reset{margin-top:8px}
+
+/* Match standalone + controls to the regular directory action height. */
+:root{--action-square:40px}
+.page-actions>:is(.primary,.subtle,.danger){min-height:var(--action-square)}
+.primary.add-record,.character-multi-add,.cg-work-add,.field-grid .cg-work-add{box-sizing:border-box;width:var(--action-square);height:var(--action-square);min-width:var(--action-square);min-height:var(--action-square);padding:0;flex:0 0 var(--action-square);align-self:center;display:inline-flex;align-items:center;justify-content:center;font:500 23px/1 var(--sans);border-radius:8px}
+#photo-list .character-photo-edit .photo-card-actions{flex-wrap:wrap}
+#photo-list .character-photo-edit .photo-card-actions :is([aria-label="放大"],[aria-label="縮小"]){width:var(--action-square);height:var(--action-square);min-width:var(--action-square);padding:0;flex:none;font-size:20px}
