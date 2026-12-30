@@ -738,5 +738,9 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .page-scroll-controls span::after{top:10px;opacity:.65}
 #bottom-button span{transform:rotate(180deg)}
 .page-scroll-controls button:hover{background:#f2ebf8}
+/* Keep the footer above the controls, without adding space on short pages. */
+body:has(.page-scroll-controls .is-visible) .archive-shell footer{
+ padding-block:14px calc(72px + env(safe-area-inset-bottom));
+}
 @media(max-width:580px){.page-scroll-controls{bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.page-scroll-controls button{transition:none}}
