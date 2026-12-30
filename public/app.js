@@ -3,7 +3,7 @@ import {parseInline} from "./format.js";
 import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=floating-30";
 import {createMarkdownEditor} from "./markdown-editor.js?v=floating-30";
 import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
-import {characterMultiField,formatCharacterField} from "./character-fields.js?v=paired-35";
+import {characterMultiField,formatCharacterField,characterHeadingParts} from "./character-fields.js?v=profile-heading-38";
 import {mountPhotoFrame} from "./photo-frame.js?v=photo-cards-34";
 import {prepareCharacterPhoto} from "./character-photo.js";
 import {wrapPhotoIndex,createWheelPager,installPhotoNavigation} from "./photo-viewer.js?v=photo-cards-34";
@@ -177,12 +177,17 @@ function directory(){
  const pages=Math.ceil(results.length/PAGE_SIZE);page=Math.min(page,pages);content.append(recordGrid(results.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE)));
  if(pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1)goToPage(page-1)}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{goToPage(i)}));}pager.append(button("›","",()=>{if(page<pages)goToPage(page+1)}));content.append(pager);}
 }
+function characterHeading(r){
+ const h=make("h1","character-heading"),[name,...extra]=characterHeadingParts(displayTitle(r),r.fields);
+ h.append(make("span","character-heading-name",name||displayTitle(r)));
+ extra.forEach(part=>h.append(make("span","character-heading-extra","．"+part)));return h;
+}
 function detail(r){const head=make("div","page-header"),actions=make("div","page-actions");head.append(button("‹ 返回","subtle",back));
  if(authorized)actions.append(button("編輯資料","primary",()=>editor(r.kind,r)));
  head.append(actions);content.append(head);
  const wrap=make("article","detail"+(r.kind==="characters"?" character-detail":"")),hero=make("div","detail-hero"+(!r.photos.length?" single":"")),meta=make("div");
- meta.append(make("div","category",titleFor(r)),recordTitle("h1",r));
- const table=make("dl","detail-meta");if(r.kind==="cg"&&workTitle(r)){const work=make("div");work.append(make("dt","","所屬作品"),make("dd","",workTitle(r)));table.append(work);}for(const [key,label,long] of CATEGORIES[r.kind].fields){if(!long&&r.fields[key]){const multi=r.kind==="characters"&&(key==="alias"||key==="role");const d=make("div",multi?"character-meta-full":"");d.append(make("dt","",label),make("dd","",multi?formatCharacterField(key,r.fields[key]):r.fields[key]));table.append(d);}}if(table.children.length)meta.append(table);hero.append(meta);
+ meta.append(make("div","category",titleFor(r)),r.kind==="characters"?characterHeading(r):recordTitle("h1",r));
+ const table=make("dl","detail-meta");if(r.kind==="cg"&&workTitle(r)){const work=make("div");work.append(make("dt","","所屬作品"),make("dd","",workTitle(r)));table.append(work);}for(const [key,label,long] of CATEGORIES[r.kind].fields){if(r.kind==="characters"&&(key==="age"||key==="alias"))continue;if(!long&&r.fields[key]){const multi=r.kind==="characters"&&(key==="alias"||key==="role");const d=make("div",multi?"character-meta-full":"");d.append(make("dt","",label),make("dd","",multi?formatCharacterField(key,r.fields[key]):r.fields[key]));table.append(d);}}if(table.children.length)meta.append(table);hero.append(meta);
  if(r.photos.length){const b=button("","detail-photo",()=>viewer(r,0));b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));hero.append(b);}
  wrap.append(hero);
  for(const [key,label,long] of CATEGORIES[r.kind].fields){if(long&&r.fields[key]){const section=make("section","detail-section"),div=make("div","markdown");md(div,r.fields[key],r.kind==="cg");section.append(make("h2","",label),div);wrap.append(section);}}

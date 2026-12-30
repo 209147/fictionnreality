@@ -10,6 +10,10 @@ export function serializeCharacterField(kind,values){
 export function formatCharacterField(kind,value){
  return splitCharacterField(kind,value).join(kind==="alias"?" ⸝ ":"．");
 }
+// The profile heading has no delimiters for unfilled optional fields.
+export function characterHeadingParts(title,fields={}){
+ return [String(title??"").trim(),String(fields.age??"").trim(),splitCharacterField("alias",fields.alias).join("⸝ ")].filter(Boolean);
+}
 export function characterMultiField(doc,kind,label,value){
  const wrap=doc.createElement("div");wrap.className="field character-multi-field";
  const header=doc.createElement("div");header.className="character-multi-head";

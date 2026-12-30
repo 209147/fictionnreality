@@ -613,3 +613,13 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .detail-meta dt,.record-body small,.crumb,.muted{color:var(--sub)}
 .markdown blockquote,.markdown-editor-quote{color:#705984}
 .viewer .viewer-scene-summary,.viewer .viewer-scene-summary *{color:#e8dcee}
+
+/* Character header: name · age · aliases, with three readable inline information rows. */
+.character-detail .character-heading{line-height:1.45;overflow-wrap:anywhere}
+.character-heading-name{font-size:inherit}
+.character-heading-extra{font-family:var(--sans);font-size:clamp(17px,1.7vw,21px);font-weight:500;color:var(--heading);letter-spacing:0}
+.character-detail .detail-meta{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:14px}
+.character-detail .detail-meta>div{display:grid;grid-template-columns:3em minmax(0,1fr);gap:10px;align-items:baseline}
+.character-detail .detail-meta dt,.character-detail .detail-meta dd{font-size:16px;line-height:1.65}
+.character-detail .detail-meta dt{font-weight:600;color:var(--sub)}
+@media(max-width:760px){.character-heading-extra{font-size:16px}.character-detail .detail-meta dt,.character-detail .detail-meta dd{font-size:15px}.character-detail .detail-meta>div{gap:7px}}

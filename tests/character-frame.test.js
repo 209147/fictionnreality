@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {splitCharacterField,serializeCharacterField,formatCharacterField} from "../public/character-fields.js";
+import {splitCharacterField,serializeCharacterField,formatCharacterField,characterHeadingParts} from "../public/character-fields.js";
 import {panFrame,zoomFrame} from "../public/photo-frame.js";
 test("multiple optional alias and role values use the established delimiters",()=>{
  assert.deepEqual(splitCharacterField("alias","甲⸝ 乙"),["甲","乙"]);assert.equal(serializeCharacterField("alias",["甲","乙",""]),"甲⸝乙");
@@ -16,4 +16,10 @@ test("zoom remains anchored and clamps to permitted limits",()=>{
  const z=zoomFrame(f,d,200,{x:160,y:98});assert.equal(z.frameX,50);assert.equal(z.frameY,50);assert.equal(z.frameZoom,200);
  assert.equal(zoomFrame(f,d,999,{x:160,y:98}).frameZoom,300);
  assert.equal(zoomFrame(f,d,10,{x:160,y:98}).frameZoom,100);
+});
+
+test("character heading combines age and ordered aliases without empty separators",()=>{
+ assert.deepEqual(characterHeadingParts("姓名",{age:"24",alias:"別名1⸝別名2⸝別名3⸝別名4"}),["姓名","24","別名1⸝ 別名2⸝ 別名3⸝ 別名4"]);
+ assert.deepEqual(characterHeadingParts("姓名",{age:"",alias:""}),["姓名"]);
+ assert.deepEqual(characterHeadingParts("姓名",{age:"  ",alias:"別名"}),["姓名","別名"]);
 });
