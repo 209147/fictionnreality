@@ -4,7 +4,7 @@ import {ensureSchema} from "./schema.js";
 
 const LIMIT=20;
 const KINDS=new Set(["characters","world","script","timeline","scenes","cg"]);
-const FIELD_NAMES=new Set(["subtitle","genre","status","age","alias","role","appearance","personality","originalRole","awakening","trigger","originalFate","desire","actualFate","summary","description","rules","original","actual","time","location","relations","notes"]);
+const FIELD_NAMES=new Set(["subtitle","genre","status","age","persona","residence","alias","role","appearance","personality","originalRole","awakening","trigger","originalFate","desire","actualFate","summary","description","rules","original","actual","time","location","relations","notes"]);
 function text(v,max=24000){
   if(typeof v!=="string"||v.length>max)fail(400,"欄位格式或長度不正確。");
   return v.trim();

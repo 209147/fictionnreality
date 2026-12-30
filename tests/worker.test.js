@@ -66,3 +66,12 @@ test("invalid file type, missing secrets, static security headers",async()=>{
  env.SESSION_SECRET="";assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,503);
  assert.equal((await req("/")).headers.get("X-Robots-Tag"),"noindex, nofollow, noarchive");
 });
+
+test("character basic fields and optional multi values save without requiring anything but name",async()=>{
+ const {req}=setup();assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,200);
+ const minimal=await req("/api/records","POST",{kind:"characters",title:"只有姓名",fields:{},links:[],photos:[]});assert.equal(minimal.status,201);
+ const full=await req("/api/records","POST",{kind:"characters",title:"測試人物",fields:{age:"20",persona:"人素",residence:"居住地",alias:"甲⸝乙",role:"學生．作者",appearance:"外貌",personality:"性格",description:"經歷",relations:"關係"},links:[],photos:[]});assert.equal(full.status,201);
+ const id=(await full.json()).id,all=(await (await req("/api/records")).json()).records;
+ assert.equal(all.find(x=>x.id===id).fields.persona,"人素");assert.equal(all.find(x=>x.id===id).fields.residence,"居住地");
+ assert.equal(all.find(x=>x.id===id).fields.alias,"甲⸝乙");assert.equal(all.find(x=>x.id===id).fields.role,"學生．作者");
+});

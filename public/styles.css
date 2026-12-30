@@ -296,3 +296,25 @@ html,body,*{scrollbar-width:none!important}
 /* Match the footer spacing at every scroll position: the footer owns its own bottom padding. */
 #editor-dialog{padding-bottom:0}
 #editor-dialog .form-actions{bottom:0}
+
+/* Character profile fields: the two basic rows stay paired; repeatable fields span the editor. */
+.character-multi-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.character-multi-head>span{font-size:13px;font-weight:600;color:#6c5b7c}
+.character-multi-add,.character-multi-remove{width:32px;height:32px;padding:0;font-size:19px;flex:none}
+.character-multi-rows{display:grid;gap:7px}
+.character-multi-row{display:flex;align-items:center;gap:8px;min-width:0}
+.character-multi-row input{flex:1;min-width:0}
+.character-meta-full{grid-column:1/-1}
+/* Spacious cover crop preview; move the image itself instead of manipulating sliders. */
+.photo-edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.photo-edit .cover{width:100%;max-width:none;aspect-ratio:1600/980;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.photo-frame-edit:focus-visible{outline:2px solid #b7a7cd;outline-offset:2px}
+.photo-edit .cover.is-dragging{cursor:grabbing}
+.photo-edit .cover img{pointer-events:none;-webkit-user-drag:none}
+.photo-frame-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.photo-frame-toolbar .subtle{min-width:35px;height:35px;padding:5px 9px;font-size:15px}
+.photo-frame-toolbar .subtle:last-child{font-size:12px;margin-left:auto}
+.photo-zoom-value{font-size:13px;color:var(--sub);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.photo-frame-hint{font-size:12px;color:var(--sub);line-height:1.5}
+.photo-sort-handle{cursor:grab}
+@media(max-width:620px){.photo-edit{grid-template-columns:minmax(0,1fr)}.photo-edit .cover{max-width:none;width:100%}}
