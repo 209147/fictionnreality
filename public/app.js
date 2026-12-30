@@ -11,12 +11,13 @@ const CATEGORIES={
   home:{label:"首頁",glyph:"⌂"},
   characters:{label:"人物名錄",glyph:"♙",desc:"收錄人物的基本資料、外貌、性格、經歷與關係。",fields:[["age","年齡"],["persona","人素"],["residence","居住"],["alias","別名"],["role","身分"],["appearance","外貌",1],["personality","性格",1],["description","經歷",1],["relations","關係",1]]},
   world:{label:"世界設定",glyph:"◉",desc:"故事的世界觀、文化與運行規則。",fields:[["subtitle","副標題"],["summary","設定摘要",1],["description","世界背景",1],["rules","世界規則",1],["notes","其他設定",1]]},
-  script:{label:"原著劇本",glyph:"▱",desc:"記錄原著故事中被預先安排的情節與命運。",fields:[["time","劇情階段"],["summary","劇情摘要",1],["original","原著劇情",1],["originalFate","既定結局",1],["notes","補充設定",1]]},
+  script:{label:"原著劇本",glyph:"▱",desc:"記錄原著故事中被預先安排的情節與命運。",fields:[["summary","劇情摘要",1],["original","原著劇情",1],["originalFate","既定結局",1],["notes","補充設定",1]]},
   timeline:{label:"命運軌跡",glyph:"⌘",desc:"對照原著劇情與實際發展的重要轉折。",fields:[["time","發生時序"],["location","發生地點"],["summary","事件摘要",1],["original","原著發展",1],["actual","實際發展",1],["notes","影響及補充",1]]},
   scenes:{label:"場景收錄",glyph:"◇",desc:"收錄故事中的場景背景及地點設定。",fields:[["location","地點"],["subtitle","場景分類"],["summary","場景簡介",1],["description","詳細介紹",1],["notes","補充設定",1]]},
   cg:{label:"CG 大賞",glyph:"▧",desc:"收錄重要的劇情畫面與人物互動。",fields:[["subtitle","CG 分類"],["summary","CG 說明",1],["description","劇情背景",1],["notes","補充說明",1]]}
 };
 const PAGE_SIZE=18;
+const PHOTO_KINDS=new Set(["characters","scenes","cg"]);
 const $=s=>document.querySelector(s);
 let records=[],authorized=false,configured=false,loaded=false,loadError="",kind="home",query="",page=1,detailId="",navStack=[],editing=null,editPhotos=[],editLinks=new Set(),busy=false,dirty=false,viewerPhotos=[],viewerIndex=0,viewerTitle="",touchStart=null;
 const content=$("#content");
@@ -136,11 +137,12 @@ function home(){
  }
  welcome.append(grid);content.append(welcome);
 }
-function recordGrid(list){const grid=make("div","records");
- for(const r of list){const card=make("article","record-card"),b=button("","record-open",()=>openRecord(r.id));
+function recordGrid(list){const grid=make("div","records"+(kind==="characters"?" character-records":""));
+ for(const r of list){const card=make("article","record-card"+(r.kind==="characters"?" character-record":"")),b=button("","record-open",()=>openRecord(r.id));
  b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));const body=make("div","record-body");
  body.append(make("div","category",titleFor(r)),make("h2","",r.title));
- if(r.fields.subtitle||r.fields.role||r.fields.time)body.append(make("small","",r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||r.fields.time));
+ const small=r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||(r.kind==="timeline"?r.fields.time:"");
+ if(small)body.append(make("small","",small));
  const summary=r.fields.summary||r.fields.description||r.fields.original||r.fields.originalFate;if(summary)body.append(make("p","",summary.replace(/^[#> -]+/gm,"")));
  if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));b.append(body);card.append(b);
  grid.append(card);
@@ -158,7 +160,7 @@ function directory(){
 function detail(r){const head=make("div","page-header"),actions=make("div","page-actions");head.append(button("‹ 返回","subtle",back));
  if(authorized)actions.append(button("編輯資料","primary",()=>editor(r.kind,r)));
  head.append(actions);content.append(head);
- const wrap=make("article","detail"),hero=make("div","detail-hero"+(!r.photos.length?" single":"")),meta=make("div");
+ const wrap=make("article","detail"+(r.kind==="characters"?" character-detail":"")),hero=make("div","detail-hero"+(!r.photos.length?" single":"")),meta=make("div");
  meta.append(make("div","category",titleFor(r)),make("h1","",r.title));
  const table=make("dl","detail-meta");for(const [key,label,long] of CATEGORIES[r.kind].fields){if(!long&&r.fields[key]){const multi=r.kind==="characters"&&(key==="alias"||key==="role");const d=make("div",multi?"character-meta-full":"");d.append(make("dt","",label),make("dd","",multi?formatCharacterField(key,r.fields[key]):r.fields[key]));table.append(d);}}if(table.children.length)meta.append(table);hero.append(meta);
  if(r.photos.length){const b=button("","detail-photo",()=>viewer(r,0));b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));hero.append(b);}
@@ -195,7 +197,9 @@ function editor(k,r=null){
   if(long)longFields.push({name:key,label,wrapper});else grid.append(wrapper);
  }
  fields.append(grid);mountEditorTextTabs(fields,longFields);
- renderPhotos();$("#delete-button").hidden=!r;$("#editor-error").textContent="";
+ $("#editor-photos").hidden=!PHOTO_KINDS.has(k);
+ if(PHOTO_KINDS.has(k))renderPhotos();else $("#photo-list").replaceChildren();
+ $("#delete-button").hidden=!r;$("#editor-error").textContent="";
  const dialog=$("#editor-dialog"),body=dialog.querySelector(".editor-body");
  // Measure the opening size once, then keep the modal stable while rows/photos grow.
  dialog.style.removeProperty("--editor-open-height");
@@ -206,7 +210,7 @@ function editor(k,r=null){
 }
 function renderPhotos(){const target=$("#photo-list");target.replaceChildren();let dragFrom=null;
  editPhotos.forEach((p,i)=>{
- const tile=make("div","photo-edit"),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
+ const tile=make("div","photo-edit"+(editing.kind==="characters"?" character-photo-edit":"")),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
  const caption=make("input");caption.placeholder="照片說明";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};controls.append(caption);
  mountPhotoFrame(preview,p,controls,()=>{dirty=true;});
  const tools=make("div","tools");
@@ -224,7 +228,7 @@ function renderPhotos(){const target=$("#photo-list");target.replaceChildren();l
 }
 function setBusy(value){busy=value;$("#save-button").disabled=value;$("#delete-button").disabled=value;$("#photo-input").disabled=value;$("#save-button").textContent=value?"處理中…":"儲存";}
 $("#editor-form").addEventListener("input",()=>dirty=true);
-$("#photo-input").onchange=async e=>{if(busy)return;const input=e.target,files=[...input.files];input.value="";
+$("#photo-input").onchange=async e=>{if(busy||!editing||!PHOTO_KINDS.has(editing.kind)){e.target.value="";return;}const input=e.target,files=[...input.files];input.value="";
  if(!files.length)return;if(editPhotos.length+files.length>20){$("#editor-error").textContent="每筆最多 20 張圖片。";return;}
  setBusy(true);$("#editor-error").textContent="";
  try{for(const f of files){let photo;if(f.type==="image/gif"){if(f.size>102400)throw Error("GIF 不可超過 100KB。");const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});photo={mime:f.type,data};}else photo=await prepareCharacterPhoto(f);

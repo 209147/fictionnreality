@@ -348,3 +348,33 @@ html,body,*{scrollbar-width:none!important}
  #editor-dialog{max-height:calc(100dvh - 24px)}
  #editor-form>.dialog-head{padding-top:14px;padding-bottom:12px}
 }
+
+/* Character artwork is portrait-oriented; scene and CG artwork retain their landscape frames. */
+.character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,166px),1fr));gap:clamp(10px,1.4vw,16px)}
+.character-record .cover,.character-detail .detail-photo .cover{aspect-ratio:2/3}
+.character-record .record-body{padding:12px 13px}
+.character-record .record-body h2{font-size:19px}
+.character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,205px);gap:clamp(14px,2.5vw,28px)}
+.character-detail .detail-hero>.detail-photo{max-width:205px;justify-self:end;width:100%}
+.character-detail .detail-images{grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:14px}
+.character-detail .detail-images .detail-photo{max-width:185px;justify-self:start}
+.character-detail .detail-images .detail-photo img{aspect-ratio:2/3;object-fit:contain;background:#f1edf5}
+.photo-edit.character-photo-edit{grid-template-columns:clamp(108px,27vw,150px) minmax(0,1fr);gap:12px;align-items:start}
+.photo-edit.character-photo-edit .cover{width:100%;max-width:150px;aspect-ratio:2/3}
+@container archive-content (max-width:640px){
+ .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr))}
+ .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,clamp(108px,32vw,165px));gap:12px}
+ .character-detail .detail-hero>.detail-photo{max-width:165px}
+ .character-detail .detail-images{grid-template-columns:repeat(auto-fill,minmax(min(100%,110px),1fr));gap:10px}
+}
+@container archive-content (max-width:300px){
+ .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr)}
+ .character-detail .detail-hero>.detail-photo{justify-self:start;max-width:145px}
+}
+@media(max-width:620px){
+ .photo-edit.character-photo-edit{grid-template-columns:clamp(96px,27vw,130px) minmax(0,1fr);gap:9px}
+ .photo-edit.character-photo-edit .cover{max-width:130px}
+ .character-photo-edit .photo-frame-toolbar{gap:4px}
+ .character-photo-edit .photo-frame-toolbar .subtle{min-width:28px;height:30px;padding:3px 6px}
+ .character-photo-edit .photo-zoom-value{min-width:35px;font-size:12px}
+}
