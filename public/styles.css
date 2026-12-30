@@ -401,7 +401,7 @@ html,body,*{scrollbar-width:none!important}
 }
 
 /* Compact portraits in the directory, detail and edit views. */
-.character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),175px));justify-content:start}
+.character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),205px));justify-content:start}
 .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,155px);gap:20px}
 .character-detail .detail-hero>.detail-photo{max-width:155px}
 .character-detail .detail-images{grid-template-columns:repeat(auto-fill,minmax(min(100%,105px),142px));gap:12px;justify-content:start}
@@ -409,7 +409,7 @@ html,body,*{scrollbar-width:none!important}
 .photo-edit.character-photo-edit{grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:12px;padding:9px}
 .photo-edit.character-photo-edit .cover{max-width:112px}
 @media(max-width:620px){
- .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
+ .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr))}
  .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,120px);gap:12px}
  .character-detail .detail-hero>.detail-photo{max-width:120px}
  .character-detail .detail-images{grid-template-columns:repeat(auto-fill,minmax(min(100%,95px),120px));gap:9px}
@@ -626,14 +626,15 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .viewer .viewer-scene-summary,.viewer .viewer-scene-summary *{color:#e8dcee}
 
 /* Character header: name · age · aliases, with three readable inline information rows. */
-.character-detail .character-heading{line-height:1.45;overflow-wrap:anywhere}
+.character-detail .character-heading,.detail .world-heading{line-height:1.45;overflow-wrap:anywhere}
 .character-heading-name{font-size:inherit}
-.character-heading-extra{font-family:var(--sans);font-size:clamp(17px,1.7vw,21px);font-weight:500;color:var(--heading);letter-spacing:0}
-.character-detail .detail-meta{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:14px}
-.character-detail .detail-meta>div{display:grid;grid-template-columns:3em minmax(0,1fr);gap:10px;align-items:baseline}
-.character-detail .detail-meta dt,.character-detail .detail-meta dd{font-size:16px;line-height:1.65}
-.character-detail .detail-meta dt{font-weight:600;color:var(--sub)}
-@media(max-width:760px){.character-heading-extra{font-size:16px}.character-detail .detail-meta dt,.character-detail .detail-meta dd{font-size:15px}.character-detail .detail-meta>div{gap:7px}}
+.character-heading-extra,.world-heading-extra{font-family:var(--sans);font-size:clamp(17px,1.7vw,21px);font-weight:500;color:var(--heading);letter-spacing:0}
+.detail-meta{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:14px}
+.detail-meta>div{display:grid;grid-template-columns:var(--detail-label-width,5em) minmax(0,1fr);gap:10px;align-items:baseline}
+.character-detail,.scene-detail{--detail-label-width:3em}
+.detail-meta dt,.detail-meta dd{font-size:16px;line-height:1.65}
+.detail-meta dt{font-weight:600;color:var(--sub)}
+@media(max-width:760px){.character-heading-extra,.world-heading-extra{font-size:16px}.detail-meta dt,.detail-meta dd{font-size:15px}.detail-meta>div{gap:7px}}
 
 /* One CG image, with an exact live thumbnail title overlay. */
 #editor-photos.cg-single-photo-section{display:grid;gap:8px}

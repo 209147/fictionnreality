@@ -286,14 +286,17 @@ function characterHeading(r){
  h.append(make("span","character-heading-name",name||displayTitle(r)));
  extra.forEach(part=>h.append(make("span","character-heading-extra","．"+part)));return h;
 }
+function worldHeading(r){
+ const h=recordTitle("h1",r),subtitle=(r.fields.subtitle||"").trim();h.classList.add("world-heading");
+ if(subtitle)h.append(make("span","world-heading-extra","．"+subtitle));return h;
+}
 function detail(r){const head=make("div","page-header"),actions=make("div","page-actions");head.append(button("‹ 返回","subtle",back));
  if(authorized)actions.append(button("編輯資料","primary",()=>editor(r.kind,r)));
  head.append(actions);content.append(head);
  const tabbed=TEXT_KINDS.has(r.kind)||r.kind==="characters",scene=r.kind==="scenes",hasCover=r.photos.length&&(r.kind==="characters"||r.kind==="cg");
  const wrap=make("article","detail"+(r.kind==="characters"?" character-detail":scene?" scene-detail":"")),hero=make("div","detail-hero"+(hasCover?"":" single")),meta=make("div");
- meta.append(make("div","category",titleFor(r)));
- if(r.title)meta.append(r.kind==="characters"?characterHeading(r):recordTitle("h1",r));
- const table=make("dl","detail-meta");if(r.kind==="cg"&&workTitle(r)){const work=make("div");work.append(make("dt","","所屬作品"),make("dd","",workTitle(r)));table.append(work);}for(const [key,label,long] of CATEGORIES[r.kind].fields){if(r.kind==="characters"&&(key==="age"||key==="alias"))continue;if(!long&&r.fields[key]){const multi=r.kind==="characters"&&(key==="alias"||key==="role");const d=make("div",multi?"character-meta-full":"");d.append(make("dt","",label),make("dd","",multi?formatCharacterField(key,r.fields[key]):r.fields[key]));table.append(d);}}if(table.children.length)meta.append(table);hero.append(meta);
+ if(r.title)meta.append(r.kind==="characters"?characterHeading(r):r.kind==="world"?worldHeading(r):recordTitle("h1",r));
+ const table=make("dl","detail-meta");if(r.kind==="cg"&&workTitle(r)){const work=make("div");work.append(make("dt","","所屬作品"),make("dd","",workTitle(r)));table.append(work);}for(const [key,label,long] of CATEGORIES[r.kind].fields){if((r.kind==="characters"&&(key==="age"||key==="alias"))||(r.kind==="world"&&key==="subtitle"))continue;if(!long&&r.fields[key]){const multi=r.kind==="characters"&&(key==="alias"||key==="role");const d=make("div",multi?"character-meta-full":"");d.append(make("dt","",label),make("dd","",multi?formatCharacterField(key,r.fields[key]):r.fields[key]));table.append(d);}}if(table.children.length)meta.append(table);hero.append(meta);
  if(hasCover){const b=button("","detail-photo",()=>viewer(r,0));b.setAttribute("aria-label",r.title||"查看 CG");b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));hero.append(b);}
  wrap.append(hero);
  if(scene&&r.photos.length)wrap.append(sceneGallery(r));
