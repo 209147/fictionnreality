@@ -8,11 +8,14 @@
 <style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100vh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
 <link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間 Between Fiction &amp; Reality</title>
-<link rel="stylesheet" href="/styles.css?v=cg-47">
+<link rel="stylesheet" href="/styles.css?v=menu-48">
 </head>
 <body>
 <div class="archive-shell is-welcome">
   <aside class="sidebar">
+    <button id="nav-toggle" type="button" aria-label="圖鑑分類選單" aria-controls="nav" aria-expanded="false">
+      <span aria-hidden="true"></span>
+    </button>
     <a class="brand" href="#home" aria-label="虛實之間，返回歡迎頁"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span><strong>虛實之間</strong><small>Between Fiction &amp; Reality</small></span></a>
     <nav id="nav" aria-label="圖鑑分類"></nav>
     <div class="sidebar-bottom"><button class="account" id="manage">管理圖鑑</button><span id="session-note" class="muted">唯讀瀏覽</span></div>
@@ -71,6 +74,6 @@
  <div id="viewer-thumbnails" class="viewer-thumbnails" hidden></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
 </dialog>
-<script type="module" src="/app.js?v=cg-47"></script>
+<script type="module" src="/app.js?v=menu-48"></script>
 </body>
 </html>
