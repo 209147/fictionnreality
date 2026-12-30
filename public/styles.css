@@ -297,7 +297,7 @@ html,body,*{scrollbar-width:none!important}
 #editor-dialog{padding-bottom:0}
 #editor-dialog .form-actions{bottom:0}
 
-/* Character profile fields: the two basic rows stay paired; repeatable fields span the editor. */
+/* Character profile fields: short and repeatable fields share the two-column grid. */
 .character-multi-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .character-multi-head>span{font-size:13px;font-weight:600;color:#6c5b7c}
 .character-multi-add,.character-multi-remove{width:32px;height:32px;padding:0;font-size:19px;flex:none}
@@ -580,3 +580,6 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .danger:hover{background:#f6e3eb;border-color:#d7aebd}
 .archive-select-trigger:hover{background:#f7f2fa;border-color:#cbbbd8}
 @media(prefers-reduced-motion:reduce){button,.button,.card-carousel .card-carousel-image{transition:none}}
+
+/* Each repeatable column grows independently without stretching its neighbor. */
+.field-grid>.character-multi-field{align-self:start;min-width:0}

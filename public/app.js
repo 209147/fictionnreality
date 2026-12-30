@@ -3,7 +3,7 @@ import {parseInline} from "./format.js";
 import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=floating-30";
 import {createMarkdownEditor} from "./markdown-editor.js?v=floating-30";
 import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
-import {characterMultiField,formatCharacterField} from "./character-fields.js?v=feather-29";
+import {characterMultiField,formatCharacterField} from "./character-fields.js?v=paired-35";
 import {mountPhotoFrame} from "./photo-frame.js?v=photo-cards-34";
 import {prepareCharacterPhoto} from "./character-photo.js";
 import {wrapPhotoIndex,createWheelPager,installPhotoNavigation} from "./photo-viewer.js?v=photo-cards-34";
