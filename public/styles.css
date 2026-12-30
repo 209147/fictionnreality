@@ -257,3 +257,38 @@ html,body,*{scrollbar-width:none!important}
 
 /* Minimal add control across all collections; accessible label stays available. */
 .primary.add-record{width:42px;height:42px;padding:0;flex:none;font:500 25px/1 var(--sans);border-radius:9px}
+
+/* Long text fields use the same tabbed, inline Markdown editing pattern as the archive. */
+.editor-text-tabs{margin-top:16px;min-width:0}
+.editor-text-tablist{display:flex;flex-wrap:wrap;gap:5px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#f1edf5}
+.editor-text-tablist button{flex:1 1 105px;min-width:0;min-height:40px;padding:7px 9px;border:0;border-radius:7px;color:var(--sub);font-size:13px;line-height:1.4;text-align:center;white-space:normal;overflow-wrap:normal;transition:background .15s,color .15s}
+.editor-text-tablist button:hover{background:#eae2f1}
+.editor-text-tablist button[aria-selected="true"]{background:#dfd5eb;color:#574268;font-weight:650}
+.editor-text-panel{min-width:0;margin-top:12px}
+.editor-text-panel .field{margin:0}
+.markdown-editor{width:100%;min-width:0;min-height:150px;height:350px;overflow:auto;resize:vertical;border:1px solid var(--line);border-radius:9px;background:#fff9;color:var(--ink);font:14px/1.9 var(--sans);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;outline:none;position:relative}
+.markdown-editor:focus{outline:2px solid #b7a7cd;outline-offset:1px}
+.markdown-editor[data-empty="true"]::before{content:attr(data-placeholder);position:absolute;left:14px;top:12px;color:var(--muted);pointer-events:none}
+.markdown-editor[aria-disabled="true"]{opacity:.6;cursor:default;resize:none}
+.markdown-editor-line{min-height:1.9em;margin:0;overflow-wrap:anywhere}
+.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3{font-family:var(--serif);font-weight:650;color:var(--ink);line-height:1.45;margin:.3em 0 .15em}
+.markdown-editor-h1{font-size:23px}
+.markdown-editor-h2{font-size:19px}
+.markdown-editor-h3{font-size:16px}
+.markdown-editor-quote{border-left:3px solid #c5b2d6;background:#f7f1f9;padding:7px 13px;color:#52475d;margin:5px 0}
+.markdown-editor-subtext{font-size:12px;color:var(--sub)}
+.markdown-editor-list{padding-left:18px;position:relative}
+.markdown-editor-list::before{content:"•";position:absolute;left:4px;color:var(--accent);pointer-events:none}
+.markdown-editor-inline-strong,.markdown-editor-inline-strong-em{font-weight:700}
+.markdown-editor-inline-em,.markdown-editor-inline-strong-em{font-style:italic}
+.markdown-editor-inline-u{text-decoration:underline}
+.markdown-editor-inline-s{text-decoration:line-through}
+.markdown-editor-inline-code{font-family:monospace;background:#f0e9f5;border-radius:3px;padding:1px 3px}
+.markdown-editor-marker{color:#88769a;font-size:.85em;opacity:.8;font-weight:400;font-style:normal}
+.markdown-editor:not(:focus) .markdown-editor-marker{display:none}
+@media(max-width:760px){
+ .editor-text-tablist{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+ .editor-text-tablist button{flex:0 0 auto;min-width:85px;font-size:12px;padding:7px 10px;white-space:nowrap}
+ .markdown-editor{height:clamp(150px,42dvh,350px);min-height:140px;font-size:16px}
+}
+@media(max-height:700px){.markdown-editor{height:clamp(150px,42dvh,350px);min-height:140px}}

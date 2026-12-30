@@ -1,4 +1,6 @@
 import {parseInline} from "./format.js";
+import {createMarkdownEditor} from "./markdown-editor.js?v=editor-tabs-21";
+import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
 import {prepareCharacterPhoto} from "./character-photo.js";
 import {wrapPhotoIndex,createWheelPager,swipePhotoStep} from "./photo-viewer.js";
 import {movePhotoRecord} from "./photo-sort.js";
@@ -167,8 +169,11 @@ function render(){if(pageTurn)pageTurn.cancel();nav();content.replaceChildren();
  if(kind==="home"&&!query.trim())home();else directory();
 }
 
-function field(label,name,value,long=false){const wrap=make("label","field"+(long?" full":""));wrap.append(make("span","",label));const input=make(long?"textarea":"input");input.name=name;input.value=value||"";input.maxLength=long?24000:160;wrap.append(input);
- if(long){const preview=make("div","preview markdown");md(preview,input.value);input.addEventListener("input",()=>md(preview,input.value));wrap.append(preview);}
+function field(label,name,value,long=false){
+ const wrap=make(long?"div":"label","field"+(long?" full":""));
+ if(!long)wrap.append(make("span","",label));
+ const input=make(long?"textarea":"input");input.name=name;input.value=value||"";input.maxLength=long?24000:160;wrap.append(input);
+ if(long){input.rows=8;input.setAttribute("aria-label",label);input.placeholder="輸入"+label;createMarkdownEditor(input);}
  return wrap;
 }
 function editor(k,r=null){
@@ -176,7 +181,12 @@ function editor(k,r=null){
  editing={kind:k,id:r?.id||null,updatedAt:r?.updatedAt};editPhotos=(r?.photos||[]).map(x=>({...x}));editLinks=new Set(r?.links||[]);dirty=false;
  $("#editor-title").textContent=(r?"編輯":"新增")+CATEGORIES[k].label;
  const fields=$("#fields");fields.replaceChildren();const title=field(k==="characters"?"姓名":"名稱","title",r?.title);title.querySelector("input").required=true;fields.append(title);
- const grid=make("div","field-grid");for(const [key,l,long] of CATEGORIES[k].fields)grid.append(field(l,key,r?.fields[key],!!long));fields.append(grid);
+ const grid=make("div","field-grid"),longFields=[];
+ for(const [key,label,long] of CATEGORIES[k].fields){
+  const wrapper=field(label,key,r?.fields[key],!!long);
+  if(long)longFields.push({name:key,label,wrapper});else grid.append(wrapper);
+ }
+ fields.append(grid);mountEditorTextTabs(fields,longFields);
  $("#relation-search").value="";renderRelations();renderPhotos();$("#delete-button").hidden=!r;$("#editor-error").textContent="";$("#editor-dialog").showModal();
 }
 function renderRelations(){const list=$("#relations-list");list.replaceChildren();const q=$("#relation-search").value.trim().toLowerCase();const possible=records.filter(r=>r.id!==editing?.id&&(!q||[r.title,titleFor(r)].join(" ").toLowerCase().includes(q)));
