@@ -254,3 +254,6 @@ html,body,*{scrollbar-width:none!important}
  .archive-shell.is-welcome main{justify-content:flex-start}
  .archive-shell.is-welcome #content{margin-top:12px}
 }
+
+/* Minimal add control across all collections; accessible label stays available. */
+.primary.add-record{width:42px;height:42px;padding:0;flex:none;font:500 25px/1 var(--sans);border-radius:9px}
