@@ -48,16 +48,32 @@ function syncControls(){
 function updateHash(){const params=new URLSearchParams();if(kind!=="home")params.set("tab",kind);if(selectedWork)params.set("work",selectedWork);if(detailId)params.set("id",detailId);if(authorized||location.hash==="#edit")params.set("edit","1");history.replaceState(null,"","#"+(params.toString()||"home"));}
 function parseHash(){const h=location.hash.slice(1);const p=new URLSearchParams(h);kind=CATEGORIES[p.get("tab")]?p.get("tab"):"home";selectedWork=p.get("work")||"";detailId=p.get("id")||"";if(detailId){const r=records.find(x=>x.id===detailId);if(r)kind=r.kind;else detailId="";}if(!currentWork())selectedWork="";}
 function state(){return {kind,selectedWork,query,sort,page,detailId,scroll:window.scrollY};}
-function restore(s){({kind,selectedWork,query,sort,page,detailId}=s);syncControls();render();updateHash();requestAnimationFrame(()=>window.scrollTo(0,s.scroll));}
-function navigate(k,work=selectedWork){kind=k;selectedWork=work;detailId="";query="";page=1;sort="custom";navStack=[];syncControls();render();updateHash();window.scrollTo(0,0);}
-function openRecord(id){const r=records.find(x=>x.id===id);if(!r){notify("此資料已不存在。",true);return;}navStack.push(state());kind=r.kind;detailId=r.id;render();updateHash();window.scrollTo(0,0);}
+// Only deliberate page navigation animates; typing, editing and data refreshes stay stable.
+let pageTurn=null;
+function turnPage(direction=1){
+ if(pageTurn)pageTurn.cancel();
+ if(!content.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const side=direction<0?-1:1,origin=side===1?"left center":"right center";
+ pageTurn=content.animate([
+  {opacity:.45,transformOrigin:origin,transform:"perspective(1600px) translateX("+side*12+"px) rotateY("+side*14+"deg)"},
+  {opacity:1,transformOrigin:origin,transform:"perspective(1600px) translateX(0px) rotateY(0deg)"}
+ ],{duration:330,easing:"cubic-bezier(.2,.7,.24,1)"});
+}
+function goToPage(n){if(n===page)return;const direction=n>page?1:-1;page=n;render();window.scrollTo({top:0,behavior:"instant"});turnPage(direction);}
+function restore(s){({kind,selectedWork,query,sort,page,detailId}=s);syncControls();render();updateHash();window.scrollTo({top:s.scroll,behavior:"instant"});turnPage(-1);}
+function navigate(k,work=selectedWork){const direction=Object.keys(CATEGORIES).indexOf(k)<Object.keys(CATEGORIES).indexOf(kind)?-1:1;kind=k;selectedWork=work;detailId="";query="";page=1;sort="custom";navStack=[];syncControls();render();updateHash();window.scrollTo({top:0,behavior:"instant"});turnPage(direction);}
+function openRecord(id){const r=records.find(x=>x.id===id);if(!r){notify("此資料已不存在。",true);return;}navStack.push(state());kind=r.kind;detailId=r.id;render();updateHash();window.scrollTo({top:0,behavior:"instant"});turnPage(1);}
 function back(){const s=navStack.pop();if(s)restore(s);else navigate(kind,selectedWork);}
-function nav(){const n=$("#nav");n.replaceChildren();
+function nav(){const n=$("#nav"),left=n.scrollLeft,top=n.scrollTop;n.replaceChildren();
   $(".archive-shell").classList.toggle("is-welcome",kind==="home"&&!detailId&&!query.trim());
   for(const [k,v] of Object.entries(CATEGORIES)){
     const b=button("","nav-link"+(kind===k?" active":""),()=>navigate(k,k==="home"?"":selectedWork));
     b.append(make("span","nav-glyph",v.glyph),make("span","",v.label));if(kind===k)b.setAttribute("aria-current","page");n.append(b);
   }
+  // Keep a selected category in sight, even in a short sidebar or a narrow touch viewport.
+  n.scrollLeft=left;n.scrollTop=top;
+  const active=n.querySelector(".active");
+  if(active&&n.clientWidth&&n.clientHeight){const a=active.getBoundingClientRect(),b=n.getBoundingClientRect();if(a.right>b.right)n.scrollLeft+=a.right-b.right;else if(a.left<b.left)n.scrollLeft+=a.left-b.left;if(a.bottom>b.bottom)n.scrollTop+=a.bottom-b.bottom;else if(a.top<b.top)n.scrollTop+=a.top-b.top;}
   $("#crumb").textContent=[currentWork()?.title,detailId?CATEGORIES[kind].label+" / "+(records.find(r=>r.id===detailId)?.title||""):CATEGORIES[kind].label].filter(Boolean).join("　/　");
 }
 function inline(target,text){for(const n of parseInline(text)){
@@ -83,11 +99,8 @@ function empty(title,desc,onAdd){const e=make("div","empty");e.append(make("h2",
 function home(){
  const welcome=make("section","welcome-entry");
  const hero=make("section","welcome-hero"),body=make("div","welcome-hero-content");
- const actions=make("div","welcome-actions");
- const admin=button(authorized?"登出管理":"管理圖鑑","welcome-manage",()=>$("#manage").click());
- actions.append(admin);
- body.append(make("div","welcome-eyebrow","BETWEEN THE LINES"),make("h1","","虛實之間"),make("p","","故事可以由作者開始，\n但結局未必由作者決定。"),button("閱讀故事","welcome-enter",()=>navigate("works","")));
- hero.append(actions,body);welcome.append(hero);
+ body.append(make("div","welcome-eyebrow","Between Fiction & Reality"),make("h1","","虛實之間"),make("p","","故事可以由作者開始，\n但結局未必由作者決定。"));
+ hero.append(body);welcome.append(hero);
  const grid=make("nav","welcome-grid");grid.setAttribute("aria-label","圖鑑分類");
  for(const [k,v] of Object.entries(CATEGORIES).filter(([k])=>k!=="home")){
    const b=button("","welcome-category",()=>navigate(k,""));
@@ -115,7 +128,7 @@ function directory(){
  if(authorized&&!searchAll)actions.append(button("＋ 新增"+(kind==="works"?"作品":"資料"),"primary",()=>editor(kind)));header.append(actions);content.append(header);
  const results=filtered(kind);if(!results.length){const noWorks=kind!=="works"&&records.every(r=>r.kind!=="works");content.append(empty(query?"找不到符合的資料":noWorks?"尚未建立作品":"尚未收錄資料",query?"試試其他關鍵字或切換作品。":noWorks?"先建立一部作品，即可開始收錄。":"這個分類目前沒有資料。",authorized&&!query?()=>editor(noWorks?"works":kind):null));return;}
  const pages=Math.ceil(results.length/PAGE_SIZE);page=Math.min(page,pages);content.append(recordGrid(results.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE),authorized&&sort==="custom"&&!selectedWork&&!query&&!searchAll));
- if(pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1){page--;render();window.scrollTo(0,0)}}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{page=i;render();window.scrollTo(0,0)}));}pager.append(button("›","",()=>{if(page<pages){page++;render();window.scrollTo(0,0)}}));content.append(pager);}
+ if(pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1)goToPage(page-1)}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{goToPage(i)}));}pager.append(button("›","",()=>{if(page<pages)goToPage(page+1)}));content.append(pager);}
 }
 function detail(r){const head=make("div","page-header"),actions=make("div","page-actions");head.append(button("‹ 返回","subtle",back));
  if(authorized)actions.append(button("編輯"+(r.kind==="works"?"作品":"資料"),"primary",()=>editor(r.kind,r)));
@@ -132,7 +145,7 @@ function detail(r){const head=make("div","page-header"),actions=make("div","page
  if(r.photos.length){const sec=make("section","detail-section"),gallery=make("div","detail-images");sec.append(make("h2","",r.kind==="cg"?"CG 瀏覽":"照片收錄"));r.photos.forEach((p,i)=>{const b=button("","detail-photo",()=>viewer(r,i)),img=make("img");img.src=p.url;img.alt=p.caption||r.title;img.loading="lazy";b.append(img);if(p.caption)b.append(make("span","",p.caption));gallery.append(b);});sec.append(gallery);wrap.append(sec);}
  content.append(wrap);
 }
-function render(){nav();content.replaceChildren();
+function render(){if(pageTurn)pageTurn.cancel();nav();content.replaceChildren();
  if(!loaded){content.append(loadError?empty("圖鑑暫時無法載入",loadError,()=>location.reload()):make("div","loading","正在載入圖鑑…"));return;}
  if(detailId){const r=records.find(x=>x.id===detailId);if(r){detail(r);return;}detailId="";}
  if(kind==="home"&&!query.trim())home();else directory();
@@ -200,7 +213,7 @@ $("#login-form").onsubmit=async e=>{e.preventDefault();const b=e.target.querySel
 $("#work-filter").onchange=e=>{navigate(kind,e.target.value);};
 $("#search").oninput=e=>{query=e.target.value;detailId="";page=1;render();};
 $(".brand").onclick=e=>{e.preventDefault();navigate("home","");};
-window.addEventListener("hashchange",()=>{parseHash();navStack=[];syncControls();render();});
+window.addEventListener("hashchange",()=>{parseHash();navStack=[];syncControls();render();window.scrollTo({top:0,behavior:"instant"});turnPage(1);});
 window.addEventListener("scroll",()=>$("#top-button").hidden=window.scrollY<400,{passive:true});
 $("#top-button").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
