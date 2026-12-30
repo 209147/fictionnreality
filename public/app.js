@@ -348,8 +348,8 @@ function cgDetail(r){
  const arrow=label=>{const b=button("","photo-nav",null);b.setAttribute("aria-label",label);return b;};
  stage.append(arrow("上一張"),image,emptyImage,arrow("下一張"));
  const download=button("","subtle",()=>{const {record,photo}=entries[index];if(photo)downloadImage(photo,image,displayTitle(record));});
- const count=make("span","cg-gallery-count");count.setAttribute("aria-live","polite");
- foot.append(count,download);gallery.append(stage,strip,foot);
+ const count=make("span","cg-gallery-count"),caption=make("div","markdown scene-caption");count.setAttribute("aria-live","polite");caption.setAttribute("aria-live","polite");
+ foot.append(count,download);gallery.append(stage,caption,strip,foot);
  const info=make("div","cg-detail-info");wrap.append(meta,gallery,info);content.append(wrap);
  const step=delta=>select(wrapPhotoIndex(index,delta,entries.length));
  entries.forEach(({record,photo,photoIndex},i)=>{
@@ -375,7 +375,7 @@ function cgDetail(r){
   count.textContent=(index+1)+" / "+entries.length;
   selectThumbnail(strip,index);
   info.replaceChildren();
-  if(record.fields.summary){const section=make("section","detail-section"),description=make("div","markdown");md(description,record.fields.summary,true);section.append(make("h2","","說明"),description);info.append(section);}
+  md(caption,record.fields.summary||photo?.caption||"",true);caption.scrollTop=0;caption.tabIndex=caption.scrollHeight>caption.clientHeight?0:-1;
   const related=records.filter(x=>record.links.includes(x.id)||x.links.includes(record.id));
   if(related.length){const section=make("section","detail-section"),list=make("div","relation-links");section.append(make("h2","","關聯資料"));for(const x of related)list.append(button([displayTitle(x),titleFor(x)].filter(Boolean).join(" · "),"",()=>openRecord(x.id)));section.append(list);info.append(section);}
  }
