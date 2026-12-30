@@ -199,19 +199,19 @@ dialog{--dialog-pad:clamp(14px,3vw,25px);padding:var(--dialog-pad);max-height:ca
  html.flip-content::view-transition-old(root){animation:none;opacity:0}
  html.flip-content::view-transition-new(root){animation:none;opacity:1}
  html.flip-content::view-transition-group(archive-leaf),
- html.flip-scene::view-transition-group(root){animation-duration:450ms;animation-timing-function:cubic-bezier(.42,0,.22,1)}
+ html.flip-scene::view-transition-group(root){animation-duration:480ms;animation-timing-function:cubic-bezier(.42,0,.22,1)}
  html.flip-content::view-transition-image-pair(archive-leaf),
  html.flip-scene::view-transition-image-pair(root){isolation:isolate;overflow:visible}
  html.flip-scene::view-transition{background:#302d3e}
  html.flip-content::view-transition-old(archive-leaf),
  html.flip-scene::view-transition-old(root){
   z-index:2;mix-blend-mode:normal;backface-visibility:hidden;
-  transform-origin:left center;animation:leaf-out-forward 365ms cubic-bezier(.42,0,.22,1) both;
+  transform-origin:left center;animation:leaf-out-forward 320ms cubic-bezier(.42,0,.22,1) both;
  }
  html.flip-content::view-transition-new(archive-leaf),
  html.flip-scene::view-transition-new(root){
   z-index:1;mix-blend-mode:normal;backface-visibility:hidden;
-  opacity:0;animation:leaf-reveal 85ms ease-out 365ms both;
+  opacity:0;animation:leaf-reveal 160ms ease-in-out 320ms both;
  }
  html.flip-backward.flip-content::view-transition-old(archive-leaf),
  html.flip-backward.flip-scene::view-transition-old(root){transform-origin:right center;animation-name:leaf-out-backward}
