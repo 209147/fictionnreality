@@ -14,7 +14,7 @@ export function zoomFrame(frame,dimensions,newZoom,from,to=from){
   pct(((start+pct(pos)*oldOver/100)/(span+oldOver)*(span+newOver)-end)*100/newOver):pct(pos);
  return {frameX:axis(old.overX,next.overX,width,frame.frameX,from.x,to.x),frameY:axis(old.overY,next.overY,height,frame.frameY,from.y,to.y),frameZoom:z};
 }
-export function mountPhotoFrame(preview,photo,controls,onChange){
+export function mountPhotoFrame(preview,photo,controls,onChange,{compact=false}={}){
  const img=preview.querySelector("img");if(!img)return;
  img.draggable=false;preview.classList.add("photo-frame-edit");preview.tabIndex=0;
  preview.setAttribute("role","group");preview.setAttribute("aria-label","拖曳取景，滾輪或雙指縮放；也可使用方向鍵與加減鍵");
@@ -38,7 +38,7 @@ export function mountPhotoFrame(preview,photo,controls,onChange){
   const f=current(),at=point||{x:d.width/2,y:d.height/2};
   setFrame(zoomFrame(f,d,f.frameZoom*factor,at));
  }
- toolbar.append(button("−","縮小照片",()=>zoomBy(1/1.12)),out,button("+","放大照片",()=>zoomBy(1.12)),button("重設","重設取景",()=>setFrame({frameX:50,frameY:50,frameZoom:100})));
+ toolbar.append(button("−","縮小照片",()=>zoomBy(1/1.12)),out,button("+","放大照片",()=>zoomBy(1.12)),button(compact?"↺":"重設","重設取景",()=>setFrame({frameX:50,frameY:50,frameZoom:100})));
  controls.append(toolbar);const hint=doc.createElement("p");hint.className="photo-frame-hint";hint.textContent="拖曳取景 · 滾輪或雙指縮放";controls.append(hint);paint();
  const pointers=new Map();let start=null;
  const point=e=>({x:e.clientX,y:e.clientY});

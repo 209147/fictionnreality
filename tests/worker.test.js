@@ -93,3 +93,37 @@ test("only characters, scenes and CG accept new images; legacy photos stay intac
  const next=await (await req("/api/photos","POST",{mime:"image/png",data:img})).json();
  assert.equal((await req("/api/records","POST",payload("cg","CG ♡",[next]))).status,201);
 });
+
+test("CG works are independent, authenticated, reusable and remain selectable without photos",async()=>{
+ const {req,env}=setup();
+ assert.deepEqual(await (await req("/api/cg-works")).json(),{works:[]});
+ assert.equal((await req("/api/cg-works","POST",{title:"獨立作品"},false)).status,401);
+ assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,200);
+ const created=await req("/api/cg-works","POST",{title:"  獨立作品  "});assert.equal(created.status,201);
+ const work=await created.json();assert.equal(work.title,"獨立作品");
+ assert.deepEqual(await (await req("/api/cg-works")).json(),{works:[work]});
+ assert.deepEqual(await (await req("/api/records")).json(),{records:[]});
+ assert.equal((await req("/api/cg-works","POST",{title:work.title})).status,409);
+ const other=await (await req("/api/records","POST",payload("characters","人物"))).json();
+ assert.equal((await req("/api/records","POST",payload("cg","無效作品",[],{workId:other.id}))).status,400);
+ const cg=await req("/api/records","POST",payload("cg","CG 一",[],{workId:work.id,fields:{subtitle:"人物CG",summary:"♡ 說明"}}));
+ assert.equal(cg.status,201);const {id}=await cg.json();
+ const r=(await (await req("/api/records")).json()).records.find(x=>x.id===id);assert.equal(r.workId,work.id);assert.equal(r.fields.subtitle,"人物CG");
+ const updated=await req("/api/records/"+id,"PUT",payload("cg","CG 一",[],{workId:"",updatedAt:r.updatedAt}));assert.equal(updated.status,200);
+ assert.equal((await (await req("/api/records")).json()).records.find(x=>x.id===id).workId,"");
+ assert.deepEqual(await (await req("/api/cg-works")).json(),{works:[work]});
+ const legacyId=crypto.randomUUID(),oldCG=crypto.randomUUID(),now=new Date().toISOString();
+ await env.DB.prepare("INSERT INTO fiction_records(id,kind,title,created_at,updated_at) VALUES(?,?,?,?,?)").bind(legacyId,"works","舊作品",now,now).run();
+ await env.DB.prepare("INSERT INTO fiction_records(id,kind,work_id,title,created_at,updated_at) VALUES(?,?,?,?,?,?)").bind(oldCG,"cg",legacyId,"舊CG",now,now).run();
+ assert.ok((await (await req("/api/cg-works")).json()).works.some(w=>w.id===legacyId));
+ assert.equal((await req("/api/records/"+oldCG,"PUT",payload("cg","舊CG新版",[],{workId:legacyId,updatedAt:now}))).status,200);
+});
+test("CG names are optional for entries with images; other records still require names",async()=>{
+ const {req}=setup();await req("/api/login","POST",{password:"independent-password"});
+ assert.equal((await req("/api/records","POST",payload("cg",""))).status,400);
+ assert.equal((await req("/api/records","POST",payload("characters",""))).status,400);
+ const img="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII=";
+ const photo=await (await req("/api/photos","POST",{mime:"image/png",data:img})).json();
+ const created=await req("/api/records","POST",payload("cg","",[photo]));assert.equal(created.status,201);
+ const {id}=await created.json(),r=(await (await req("/api/records")).json()).records.find(x=>x.id===id);assert.equal(r.title,"");assert.equal(r.photos[0].id,photo.id);
+});

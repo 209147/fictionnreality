@@ -3,7 +3,7 @@ import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.
 import {createMarkdownEditor} from "./markdown-editor.js?v=portrait-cg-27";
 import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
 import {characterMultiField,formatCharacterField} from "./character-fields.js?v=characters-24";
-import {mountPhotoFrame} from "./photo-frame.js?v=characters-24";
+import {mountPhotoFrame} from "./photo-frame.js?v=compact-photos-28";
 import {prepareCharacterPhoto} from "./character-photo.js";
 import {wrapPhotoIndex,createWheelPager,swipePhotoStep} from "./photo-viewer.js";
 import {movePhotoRecord} from "./photo-sort.js";
@@ -21,12 +21,19 @@ const PAGE_SIZE=18;
 const PHOTO_KINDS=new Set(["characters","scenes","cg"]);
 const $=s=>document.querySelector(s);
 let symbolController=null;
+let cgWorks=[],cgWorkFilter="all",workDialogBusy=false;
+const CG_CATEGORIES=["劇情CG","人物CG","互動CG","特別CG"];
 let records=[],authorized=false,configured=false,loaded=false,loadError="",kind="home",query="",page=1,detailId="",navStack=[],editing=null,editPhotos=[],editLinks=new Set(),busy=false,dirty=false,viewerPhotos=[],viewerIndex=0,viewerTitle="",touchStart=null;
 const content=$("#content");
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,cls,fn)=>{const b=make("button",cls,text);b.type="button";b.onclick=fn;return b;};
 function notify(message,error=false){const n=$("#notice");n.replaceChildren();if(message)n.append(make("div","notice"+(error?" error":""),message));}
 function titleFor(r){return CATEGORIES[r.kind]?.label||r.kind;}
+function displayTitle(r){return r?.title||(r?.kind==="cg"?"未命名 CG":"");}
+function workTitle(r){return r.kind==="cg"?(cgWorks.find(w=>w.id===r.workId)?.title||""):"";}
+function options(select,values,selected){select.replaceChildren();for(const [value,label] of values){const option=make("option","",label);option.value=value;select.append(option);}select.value=selected;}
+function workOptions(select,selected,filter=false){options(select,[[filter?"all":"",filter?"全部作品":"選擇作品（選填）"],...(filter?[["","未分類作品"]]:[]),...cgWorks.map(w=>[w.id,w.title])],selected);}
+
 async function api(path,method="GET",data){
   const headers={};
   if(method!=="GET"){headers["X-Archive-Client"]="1";if(data!==undefined)headers["Content-Type"]="application/json";}
@@ -36,7 +43,7 @@ async function api(path,method="GET",data){
   return out;
 }
 async function refresh(){
-  const result=await api("/api/records");
+  const [result,works]=await Promise.all([api("/api/records"),api("/api/cg-works")]);cgWorks=works.works;
   records=result.records.filter(r=>r.kind!=="home"&&Object.hasOwn(CATEGORIES,r.kind));loaded=true;loadError="";
   syncControls();
 }
@@ -103,7 +110,7 @@ function nav(){const n=$("#nav"),left=n.scrollLeft,top=n.scrollTop;n.replaceChil
   n.scrollLeft=left;n.scrollTop=top;
   const active=n.querySelector(".active");
   if(active&&n.clientWidth&&n.clientHeight){const a=active.getBoundingClientRect(),b=n.getBoundingClientRect();if(a.right>b.right)n.scrollLeft+=a.right-b.right;else if(a.left<b.left)n.scrollLeft+=a.left-b.left;if(a.bottom>b.bottom)n.scrollTop+=a.bottom-b.bottom;else if(a.top<b.top)n.scrollTop+=a.top-b.top;}
-  $("#crumb").textContent=detailId?CATEGORIES[kind].label+" / "+(records.find(r=>r.id===detailId)?.title||""):CATEGORIES[kind].label;
+  $("#crumb").textContent=detailId?CATEGORIES[kind].label+" / "+displayTitle(records.find(r=>r.id===detailId)):CATEGORIES[kind].label;
 }
 function inline(target,text,highlight=false){
  const refs=[];let offset=0;if(highlight)for(const part of cgTextParts(text)){if(part.symbol)refs.push({start:offset,end:offset+part.text.length});offset+=part.text.length;}
@@ -116,12 +123,12 @@ function md(target,value,highlight=false){target.replaceChildren();for(const lin
   const e=make(({ "#":"h3","##":"h4","###":"h5",">":"blockquote" })[type]||"div",type==="-"?"list-line":type==="-#"?"subtext":"");
   if(txt)inline(e,txt,highlight);else e.append(make("br"));target.append(e);
 }}
-function recordTitle(tag,r){const title=make(tag,"",r.title);if(r.kind==="cg")renderCGSymbolText(title,r.title);return title;}
+function recordTitle(tag,r){const title=make(tag,"",displayTitle(r));if(r.kind==="cg")renderCGSymbolText(title,displayTitle(r));return title;}
 function cover(photo,glyph){const d=make("div","cover");
  if(photo){const img=make("img");img.src=photo.url;img.alt=photo.caption||"";img.loading="lazy";img.style.setProperty("--x",(photo.frameX??50)+"%");img.style.setProperty("--y",(photo.frameY??50)+"%");img.style.setProperty("--zoom",(photo.frameZoom??100)/100);d.append(img);}
  else d.append(make("span","cover-placeholder",glyph));return d;
 }
-function filtered(k){const q=query.trim().toLocaleLowerCase();let out=records.filter(r=>(k==="home"||r.kind===k)&&(!q||[r.title,titleFor(r),...CATEGORIES[r.kind].fields.map(([key])=>r.fields[key]),...r.photos.map(p=>p.caption)].some(x=>String(x||"").toLocaleLowerCase().includes(q))));
+function filtered(k){const q=query.trim().toLocaleLowerCase();let out=records.filter(r=>(k==="home"||r.kind===k)&&(k!=="cg"||cgWorkFilter==="all"||r.workId===cgWorkFilter)&&(!q||[displayTitle(r),titleFor(r),workTitle(r),...CATEGORIES[r.kind].fields.map(([key])=>r.fields[key]),...r.photos.map(p=>p.caption)].some(x=>String(x||"").toLocaleLowerCase().includes(q))));
  return out;
 }
 function addButton(fn){const b=button("+","primary add-record",fn);b.setAttribute("aria-label","新增資料");b.title="新增資料";return b;}
@@ -144,7 +151,7 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
  b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));const body=make("div","record-body");
  body.append(make("div","category",titleFor(r)),recordTitle("h2",r));
  const small=r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||(r.kind==="timeline"?r.fields.time:"");
- if(small)body.append(make("small","",small));
+ if(r.kind==="cg"){const meta=[workTitle(r),small].filter(Boolean).join(" · ");if(meta)body.append(make("small","",meta));}else if(small)body.append(make("small","",small));
  const summary=r.fields.summary||(r.kind!=="cg"&&(r.fields.description||r.fields.original||r.fields.originalFate));if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,value,true);else p.textContent=value;body.append(p);}
  if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));b.append(body);card.append(b);
  grid.append(card);
@@ -154,6 +161,10 @@ function directory(){
  const searchAll=kind==="home",label=searchAll?"搜尋結果":CATEGORIES[kind].label,header=make("div","page-header"),text=make("div");
  text.append(make("h1","",label),make("p","",searchAll?"全圖鑑關鍵字搜尋":CATEGORIES[kind].desc));header.append(text);
  const actions=make("div","page-actions");
+ if(kind==="cg"){
+  const scope=make("select","cg-work-filter");scope.setAttribute("aria-label","依所屬作品篩選");workOptions(scope,cgWorkFilter,true);scope.onchange=()=>{cgWorkFilter=scope.value;page=1;render();};actions.append(scope);
+  if(authorized)actions.append(button("新增作品","subtle",()=>openWorkDialog()));
+ }
  if(authorized&&!searchAll)actions.append(addButton(()=>editor(kind)));header.append(actions);content.append(header);
  const results=filtered(kind);if(!results.length){content.append(empty(query?"找不到符合的資料":"尚未收錄資料",query?"試試其他關鍵字。":"這個分類目前沒有資料。",authorized&&!query?()=>editor(kind):null));return;}
  const pages=Math.ceil(results.length/PAGE_SIZE);page=Math.min(page,pages);content.append(recordGrid(results.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE)));
@@ -164,12 +175,12 @@ function detail(r){const head=make("div","page-header"),actions=make("div","page
  head.append(actions);content.append(head);
  const wrap=make("article","detail"+(r.kind==="characters"?" character-detail":"")),hero=make("div","detail-hero"+(!r.photos.length?" single":"")),meta=make("div");
  meta.append(make("div","category",titleFor(r)),recordTitle("h1",r));
- const table=make("dl","detail-meta");for(const [key,label,long] of CATEGORIES[r.kind].fields){if(!long&&r.fields[key]){const multi=r.kind==="characters"&&(key==="alias"||key==="role");const d=make("div",multi?"character-meta-full":"");d.append(make("dt","",label),make("dd","",multi?formatCharacterField(key,r.fields[key]):r.fields[key]));table.append(d);}}if(table.children.length)meta.append(table);hero.append(meta);
+ const table=make("dl","detail-meta");if(r.kind==="cg"&&workTitle(r)){const work=make("div");work.append(make("dt","","所屬作品"),make("dd","",workTitle(r)));table.append(work);}for(const [key,label,long] of CATEGORIES[r.kind].fields){if(!long&&r.fields[key]){const multi=r.kind==="characters"&&(key==="alias"||key==="role");const d=make("div",multi?"character-meta-full":"");d.append(make("dt","",label),make("dd","",multi?formatCharacterField(key,r.fields[key]):r.fields[key]));table.append(d);}}if(table.children.length)meta.append(table);hero.append(meta);
  if(r.photos.length){const b=button("","detail-photo",()=>viewer(r,0));b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));hero.append(b);}
  wrap.append(hero);
  for(const [key,label,long] of CATEGORIES[r.kind].fields){if(long&&r.fields[key]){const section=make("section","detail-section"),div=make("div","markdown");md(div,r.fields[key],r.kind==="cg");section.append(make("h2","",label),div);wrap.append(section);}}
  const related=records.filter(x=>r.links.includes(x.id)||x.links.includes(r.id));
- if(related.length){const sec=make("section","detail-section"),list=make("div","relation-links");sec.append(make("h2","","關聯資料"));for(const x of related)list.append(button(x.title+" · "+titleFor(x),"",()=>openRecord(x.id)));sec.append(list);wrap.append(sec);}
+ if(related.length){const sec=make("section","detail-section"),list=make("div","relation-links");sec.append(make("h2","","關聯資料"));for(const x of related)list.append(button(displayTitle(x)+" · "+titleFor(x),"",()=>openRecord(x.id)));sec.append(list);wrap.append(sec);}
  if(r.photos.length){const sec=make("section","detail-section"),gallery=make("div","detail-images");sec.append(make("h2","",r.kind==="cg"?"CG 瀏覽":"照片收錄"));r.photos.forEach((p,i)=>{const b=button("","detail-photo",()=>viewer(r,i)),img=make("img");img.src=p.url;img.alt=p.caption||r.title;img.loading="lazy";b.append(img);if(p.caption)b.append(make("span","",p.caption));gallery.append(b);});sec.append(gallery);wrap.append(sec);}
  content.append(wrap);
 }
@@ -188,28 +199,50 @@ function field(label,name,value,long=false){
 }
 function cgField(label,name,value,long,controls,signal){
  const wrapper=make("div","field cg-symbol-field"+(long?" full":"")),caption=make("span","",label),input=make(long?"textarea":"input");
- input.id="cg-field-"+name;input.name=name;input.value=value||"";input.maxLength=long?24000:160;input.spellcheck=false;input.setAttribute("aria-label",label);input.placeholder="輸入"+label;if(long)input.rows=8;else input.required=true;
+ input.id="cg-field-"+name;input.name=name;input.value=value||"";input.maxLength=long?24000:160;input.spellcheck=false;input.setAttribute("aria-label",label);input.placeholder="輸入"+label;if(long)input.rows=5;
  const box=make("div","cg-symbol-input-wrap"+(long?" multiline":""));box.append(input);wrapper.append(caption,box);
  const editor=createMarkdownEditor(input,{symbols:true,singleLine:!long,signal});
  const toggle=button("♡","cg-symbol-toggle",()=>{}),panel=make("div","cg-symbol-picker");
  panel.id="cg-symbols-"+name;panel.hidden=true;toggle.setAttribute("aria-controls",panel.id);toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","插入"+label+"顏文字");
  box.append(toggle);wrapper.append(panel);controls.push({wrapper,source:input,toggle,panel,editor});return wrapper;
 }
+function cgWorkField(selected){
+ const wrap=make("div","field"),label=make("span","","所屬作品"),row=make("div","cg-work-select-row"),select=make("select");select.name="workId";select.id="cg-work-select";select.setAttribute("aria-label","所屬作品");workOptions(select,selected);
+ const add=button("+","subtle cg-work-add",()=>openWorkDialog(select));add.title="新增作品";add.setAttribute("aria-label","新增作品");row.append(select,add);wrap.append(label,row);return wrap;
+}
+function cgCategoryField(value){
+ const wrap=make("div","field"),select=make("select"),custom=make("input");select.name="subtitle";select.setAttribute("aria-label","CG 類別");const values=[...new Set([...CG_CATEGORIES,...records.filter(x=>x.kind==="cg").map(x=>x.fields.subtitle).filter(Boolean),value].filter(Boolean))];
+ options(select,[["","選擇類別"],...values.map(x=>[x,x]),["__custom__","新增自訂類別"]],value||"");
+ custom.name="subtitleCustom";custom.maxLength=160;custom.placeholder="輸入自訂類別";custom.setAttribute("aria-label","自訂 CG 類別");custom.hidden=true;
+ select.onchange=()=>{custom.hidden=select.value!=="__custom__";custom.required=!custom.hidden;if(!custom.hidden)custom.focus();};wrap.append(make("span","","CG 類別"),select,custom);return wrap;
+}
+let workDialogTarget=null;
+function openWorkDialog(select=null){
+ if(!authorized)return;workDialogTarget=select;$("#cg-work-form").reset();$("#cg-work-error").textContent="";$("#cg-work-dialog").showModal();
+}
+$("#cg-work-form").onsubmit=async e=>{
+ e.preventDefault();if(workDialogBusy)return;const submit=e.target.querySelector("[type=submit]");workDialogBusy=true;submit.disabled=true;$("#cg-work-error").textContent="";
+ try{
+  const work=await api("/api/cg-works","POST",{title:new FormData(e.target).get("title")});cgWorks.push(work);
+  if(workDialogTarget?.isConnected){workOptions(workDialogTarget,work.id);workDialogTarget.dispatchEvent(new Event("input",{bubbles:true}));}else{cgWorkFilter=work.id;page=1;render();}
+  $("#cg-work-dialog").close();if(!workDialogTarget)notify("作品已建立。");
+ }catch(err){$("#cg-work-error").textContent=err.message;}finally{workDialogBusy=false;submit.disabled=false;}
+};
 function editor(k,r=null){
  if(!authorized)return;
  symbolController?.abort();symbolController=new AbortController();const symbolControls=[];
  editing={kind:k,id:r?.id||null,updatedAt:r?.updatedAt,originalFields:{...(r?.fields||{})}};editPhotos=(r?.photos||[]).map(x=>({...x}));editLinks=new Set(r?.links||[]);dirty=false;
  $("#editor-title").textContent=(r?"編輯":"新增")+CATEGORIES[k].label;
- const fields=$("#fields");fields.replaceChildren();const title=k==="cg"?cgField("名稱","title",r?.title,false,symbolControls,symbolController.signal):field(k==="characters"?"姓名":"名稱","title",r?.title);title.querySelector("input").required=true;
+ const fields=$("#fields");fields.replaceChildren();const title=k==="cg"?cgField("CG 名稱（選填）","title",r?.title,false,symbolControls,symbolController.signal):field(k==="characters"?"姓名":"名稱","title",r?.title);title.querySelector("input").required=k!=="cg";
  const grid=make("div","field-grid"),longFields=[];
- if(k==="characters")grid.append(title);else fields.append(title);
+ if(k==="characters")grid.append(title);else if(k!=="cg")fields.append(title);else grid.append(cgWorkField(r?.workId??(cgWorkFilter==="all"?"":cgWorkFilter)));
  for(const [key,label,long] of CATEGORIES[k].fields){
   const multi=k==="characters"&&(key==="alias"||key==="role");
-  const wrapper=k==="cg"&&long?cgField(label,key,r?.fields[key],true,symbolControls,symbolController.signal):multi?characterMultiField(document,key,label,r?.fields[key]):field(label,key,r?.fields[key],!!long);
+  const wrapper=k==="cg"?(long?cgField("圖片說明（選填）",key,r?.fields[key],true,symbolControls,symbolController.signal):cgCategoryField(r?.fields[key])):multi?characterMultiField(document,key,label,r?.fields[key]):field(label,key,r?.fields[key],!!long);
   if(long)longFields.push({name:key,label,wrapper});else grid.append(wrapper);
  }
- fields.append(grid);if(k==="cg"){for(const entry of longFields)fields.append(entry.wrapper);mountCGSymbolPickers($("#editor-form"),symbolControls,records.filter(x=>x.kind==="cg").map(x=>({title:x.title,description:x.fields.summary})),symbolController.signal);}else mountEditorTextTabs(fields,longFields);
- $("#editor-photos").hidden=!PHOTO_KINDS.has(k);
+ fields.append(grid);if(k==="cg"){fields.append(title);for(const entry of longFields)fields.append(entry.wrapper);mountCGSymbolPickers($("#editor-form"),symbolControls,records.filter(x=>x.kind==="cg").map(x=>({title:x.title,description:x.fields.summary})),symbolController.signal);}else mountEditorTextTabs(fields,longFields);
+ $("#editor-photos").hidden=!PHOTO_KINDS.has(k);$("#editor-photos-heading").textContent=k==="cg"?"CG 照片":"圖片";
  if(PHOTO_KINDS.has(k))renderPhotos();else $("#photo-list").replaceChildren();
  $("#delete-button").hidden=!r;$("#editor-error").textContent="";
  const dialog=$("#editor-dialog"),body=dialog.querySelector(".editor-body");
@@ -220,20 +253,22 @@ function editor(k,r=null){
  if(height>0)dialog.style.setProperty("--editor-open-height",height+"px");
  body.scrollTop=0;
 }
-function renderPhotos(){const target=$("#photo-list");target.replaceChildren();let dragFrom=null;
+function renderPhotos(){const target=$("#photo-list"),compact=editing.kind==="characters";target.classList.toggle("compact-photo-grid",compact);target.replaceChildren();let dragFrom=null;
  editPhotos.forEach((p,i)=>{
- const tile=make("div","photo-edit"+(editing.kind==="characters"?" character-photo-edit":"")),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
- const caption=make("input");caption.placeholder="照片說明";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};controls.append(caption);
- mountPhotoFrame(preview,p,controls,()=>{dirty=true;});
+ const tile=make("div","photo-edit"+(compact?" character-photo-edit":"")),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
+ if(compact&&i===0)preview.append(make("span","photo-cover-label","封面"));
+ const caption=make("input");caption.placeholder="照片說明";caption.setAttribute("aria-label","第 "+(i+1)+" 張照片說明");caption.className="photo-caption";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};controls.append(caption);
+ mountPhotoFrame(preview,p,controls,()=>{dirty=true;},{compact});
  const tools=make("div","tools");
+ const toolButton=(label,short,fn,cls="")=>{const b=button(compact?short:label==="拖曳排序"?"⠿ 拖曳排序":label,cls,fn);b.title=label;b.setAttribute("aria-label",label);return b;};
  if(editPhotos.length>1){
-  const handle=button("⠿ 拖曳排序","photo-sort-handle",()=>{});handle.draggable=true;handle.title="拖曳調整圖片順序";
+  const handle=toolButton("拖曳排序","⠿",()=>{},"photo-sort-handle");handle.draggable=true;
   handle.addEventListener("dragstart",e=>{dragFrom=i;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(i));});
   handle.addEventListener("dragend",()=>{dragFrom=null;});tools.append(handle);
  }
- if(i>0)tools.append(button("設為封面","",()=>{movePhotoRecord(editPhotos,i,0);dirty=true;renderPhotos()}),button("↑ 上移","",()=>{movePhotoRecord(editPhotos,i,i-1);dirty=true;renderPhotos()}));
- if(i<editPhotos.length-1)tools.append(button("↓ 下移","",()=>{movePhotoRecord(editPhotos,i,i+1);dirty=true;renderPhotos()}));
- tools.append(button("移除","",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos()}));controls.append(tools);target.append(tile);
+ if(i>0)tools.append(toolButton("設為封面","封面",()=>{movePhotoRecord(editPhotos,i,0);dirty=true;renderPhotos()}),toolButton(compact?"往前移":"↑ 上移",compact?"‹":"↑",()=>{movePhotoRecord(editPhotos,i,i-1);dirty=true;renderPhotos()}));
+ if(i<editPhotos.length-1)tools.append(toolButton(compact?"往後移":"↓ 下移",compact?"›":"↓",()=>{movePhotoRecord(editPhotos,i,i+1);dirty=true;renderPhotos()}));
+ tools.append(toolButton("移除","×",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos()}));controls.append(tools);target.append(tile);
  tile.addEventListener("dragover",e=>{if(dragFrom!==null){e.preventDefault();e.dataTransfer.dropEffect="move";}});
  tile.addEventListener("drop",e=>{if(dragFrom===null)return;e.preventDefault();const from=dragFrom;dragFrom=null;if(movePhotoRecord(editPhotos,from,i)){dirty=true;renderPhotos();}});
  });
@@ -247,14 +282,14 @@ $("#photo-input").onchange=async e=>{if(busy||!editing||!PHOTO_KINDS.has(editing
   const p=await api("/api/photos","POST",photo);editPhotos.push(p);dirty=true;renderPhotos();
  }}catch(err){$("#editor-error").textContent=err.message||"圖片上傳失敗。";}finally{setBusy(false);}
 };
-$("#editor-form").onsubmit=async e=>{e.preventDefault();if(busy)return;const fd=new FormData(e.target),fields={...editing.originalFields};for(const [key] of CATEGORIES[editing.kind].fields)fields[key]=String(fd.get(key)||"");
+$("#editor-form").onsubmit=async e=>{e.preventDefault();if(busy)return;const fd=new FormData(e.target),fields={...editing.originalFields};for(const [key] of CATEGORIES[editing.kind].fields)fields[key]=String(fd.get(key)||"");if(editing.kind==="cg"&&fields.subtitle==="__custom__")fields.subtitle=String(fd.get("subtitleCustom")||"").trim();
  setBusy(true);$("#editor-error").textContent="";
- try{const result=await api("/api/records"+(editing.id?"/"+editing.id:""),editing.id?"PUT":"POST",{kind:editing.kind,title:fd.get("title"),fields,links:[...editLinks],photos:editPhotos.map(({id,caption,frameX,frameY,frameZoom})=>({id,caption,frameX,frameY,frameZoom})),updatedAt:editing.updatedAt});
+ try{const result=await api("/api/records"+(editing.id?"/"+editing.id:""),editing.id?"PUT":"POST",{kind:editing.kind,title:fd.get("title"),...(editing.kind==="cg"?{workId:String(fd.get("workId")||"")} : {}),fields,links:[...editLinks],photos:editPhotos.map(({id,caption,frameX,frameY,frameZoom})=>({id,caption,frameX,frameY,frameZoom})),updatedAt:editing.updatedAt});
  dirty=false;$("#editor-dialog").close();await refresh();if(detailId)detailId=result.id;else if(!query&&kind!==editing.kind){kind=editing.kind;page=1;detailId="";}render();updateHash();notify("資料已儲存。");}
  catch(err){$("#editor-error").textContent=err.message;}finally{setBusy(false);}
 };
 $("#delete-button").onclick=async()=>{if(busy||!editing.id||!confirm("確定刪除這筆資料及其圖片？此動作無法復原。"))return;setBusy(true);try{await api("/api/records/"+editing.id,"DELETE");dirty=false;$("#editor-dialog").close();await refresh();if(detailId===editing.id){detailId="";navStack=[];}render();updateHash();notify("資料已刪除。");}catch(e){$("#editor-error").textContent=e.message;}finally{setBusy(false)}};
-function closeDialog(d){if(d.id==="editor-dialog"){if(busy)return;if(dirty&&!confirm("尚未儲存變更，確定離開？"))return;dirty=false;}d.close();}
+function closeDialog(d){if(d.id==="cg-work-dialog"&&workDialogBusy)return;if(d.id==="editor-dialog"){if(busy)return;if(dirty&&!confirm("尚未儲存變更，確定離開？"))return;dirty=false;}d.close();}
 for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>closeDialog(b.closest("dialog"));
 function onBackdrop(dialog,e){
  const r=dialog.getBoundingClientRect();
@@ -273,8 +308,9 @@ for(const dialog of document.querySelectorAll("dialog")){
 }
 $("#editor-dialog").addEventListener("close",()=>{symbolController?.abort();symbolController=null;});
 $("#editor-dialog").addEventListener("cancel",e=>{e.preventDefault();closeDialog(e.target);});
+$("#cg-work-dialog").addEventListener("cancel",e=>{e.preventDefault();closeDialog(e.target);});
 
-function viewer(r,i){viewerPhotos=r.photos;viewerIndex=i;viewerTitle=r.title;wheel.reset();$("#viewer").showModal();showPhoto();}
+function viewer(r,i){viewerPhotos=r.photos;viewerIndex=i;viewerTitle=displayTitle(r);wheel.reset();$("#viewer").showModal();showPhoto();}
 function showPhoto(){const p=viewerPhotos[viewerIndex];if(!p)return;$("#viewer-image").src=p.url;$("#viewer-image").alt=p.caption||viewerTitle;$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;$("#viewer-caption").textContent=p.caption||viewerTitle;$("#prev-photo").hidden=$("#next-photo").hidden=viewerPhotos.length<2;$("#download-photo").textContent=p.mime==="image/gif"?"下載 GIF":"下載 PNG";}
 function step(delta){viewerIndex=wrapPhotoIndex(viewerIndex,delta,viewerPhotos.length);showPhoto();}
 const wheel=createWheelPager(step);$("#viewer").addEventListener("wheel",e=>wheel.handle(e),{passive:false});

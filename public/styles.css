@@ -420,3 +420,28 @@ html,body,*{scrollbar-width:none!important}
 .cg-symbol-option:hover,.cg-symbol-option:focus-visible{background:#f9f0df;border-color:#c5a66b}
 .cg-symbol-status{margin:0;color:#9d435f;font-size:12px}
 .cg-symbol-status:empty{display:none}
+
+/* Compact multi-column character-photo editing, scoped to this editor. */
+#photo-list.compact-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,144px),1fr));gap:9px;align-items:start}
+#photo-list.compact-photo-grid .character-photo-edit{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;padding:8px;min-width:0}
+#photo-list.compact-photo-grid .character-photo-edit .cover{width:min(100%,84px);max-width:84px;aspect-ratio:2/3;justify-self:center}
+.photo-cover-label{position:absolute;top:4px;left:4px;padding:2px 5px;border-radius:4px;background:#30273fba;color:#fff;font-size:11px;pointer-events:none;z-index:1}
+#photo-list.compact-photo-grid .photo-control{gap:5px;min-width:0}
+#photo-list.compact-photo-grid .photo-caption{width:100%;min-width:0;height:32px;padding:5px 7px;font-size:12px}
+#photo-list.compact-photo-grid .photo-frame-toolbar{display:flex;justify-content:center;gap:3px;flex-wrap:wrap}
+#photo-list.compact-photo-grid .photo-frame-toolbar .subtle{margin:0;min-width:25px;width:25px;height:27px;padding:0;font-size:14px}
+#photo-list.compact-photo-grid .photo-zoom-value{min-width:32px;font-size:11px}
+#photo-list.compact-photo-grid .photo-frame-hint{display:none}
+#photo-list.compact-photo-grid .tools{justify-content:center;gap:3px;flex-wrap:wrap}
+#photo-list.compact-photo-grid .tools button{padding:2px 4px;min-width:23px;min-height:26px;font-size:13px;line-height:1.2}
+#photo-list.compact-photo-grid .tools button[aria-label="設為封面"]{font-size:11px}
+#photo-list.compact-photo-grid .tools button[aria-label="移除"]{color:#a45a70}
+@media(max-width:620px){#photo-list.compact-photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:7px}#photo-list.compact-photo-grid .character-photo-edit{padding:7px}}
+/* CG work picker stays in the archive's light theme. */
+.cg-work-select-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+.cg-work-select-row select{flex:1;min-width:0}
+.cg-work-add{width:44px;flex:none;justify-content:center;font-size:21px;padding:0}
+.cg-work-filter{width:auto;max-width:min(240px,100%);min-width:0}
+#cg-work-dialog .page-actions{margin-top:14px}
+#cg-work-dialog .form-error:empty{display:none}
+#fields .cg-symbol-field .cg-symbol-editor:not(.cg-symbol-single){height:118px;min-height:100px}

@@ -23,6 +23,18 @@ async function list(db){
   for(const p of photos.results)byId.get(p.record_id)?.photos.push(photoMeta(p));
   return json({records:out});
 }
+async function listCGWorks(db){
+  const rows=await db.prepare("SELECT w.id,w.title FROM fiction_records w WHERE w.kind='cg-work' OR (w.kind='works' AND EXISTS(SELECT 1 FROM fiction_records c WHERE c.kind='cg' AND c.work_id=w.id)) ORDER BY w.title,w.id").all();
+  return json({works:rows.results});
+}
+async function createCGWork(db,body){
+  const title=text(body?.title,160);if(!title)fail(400,"請輸入作品名稱。");
+  const existing=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.title=? AND (w.kind='cg-work' OR (w.kind='works' AND EXISTS(SELECT 1 FROM fiction_records c WHERE c.kind='cg' AND c.work_id=w.id)))").bind(title).first();
+  if(existing)fail(409,"已有同名作品。");
+  const rid=crypto.randomUUID(),now=new Date().toISOString();
+  await db.prepare("INSERT INTO fiction_records(id,kind,title,created_at,updated_at) VALUES(?,?,?,?,?)").bind(rid,"cg-work",title,now,now).run();
+  return json({id:rid,title},201);
+}
 async function save(db,recordId,body){
   if(!body||typeof body!=="object"||Array.isArray(body))fail(400,"資料格式不正確。");
   const old=recordId?await db.prepare("SELECT * FROM fiction_records WHERE id=?").bind(id(recordId)).first():null;
@@ -30,9 +42,15 @@ async function save(db,recordId,body){
   const kind=body.kind;
   if(!KINDS.has(kind)||old&&old.kind!==kind)fail(400,"分類不正確。");
   if(old&&body.updatedAt!==old.updated_at)fail(409,"資料已被更新，請關閉並重新開啟編輯。");
-  const title=text(body.title,160);if(!title)fail(400,"請輸入名稱。");
+  const title=text(body.title,160);if(!title&&kind!=="cg")fail(400,"請輸入名稱。");
   // No work is required. Keep existing legacy work IDs on edits to avoid destroying data.
-  const workId=old?.work_id||null;
+  let workId=old?.work_id||null;
+  if(kind==="cg"&&Object.hasOwn(body,"workId")){
+    workId=body.workId===""?null:id(body.workId);
+    if(workId){const work=await db.prepare("SELECT id,kind FROM fiction_records WHERE id=?").bind(workId).first();
+      if(!work||!["cg-work","works"].includes(work.kind))fail(400,"找不到所屬作品。");
+      if(work.kind==="works"&&workId!==old?.work_id&&!await db.prepare("SELECT id FROM fiction_records WHERE kind='cg' AND work_id=? LIMIT 1").bind(workId).first())fail(400,"找不到所屬作品。");}
+  }
   if(!body.fields||typeof body.fields!=="object"||Array.isArray(body.fields))fail(400,"欄位格式不正確。");
   const fields={};
   for(const [k,v] of Object.entries(body.fields)){if(!FIELD_NAMES.has(k))fail(400,"未知欄位。");fields[k]=text(v);}
@@ -40,6 +58,7 @@ async function save(db,recordId,body){
   if(!Array.isArray(body.links)||body.links.length>100)fail(400,"關聯格式不正確。");
   const links=[...new Set(body.links.map(id))].filter(x=>x!==recordId);
   if(!Array.isArray(body.photos)||body.photos.length>LIMIT)fail(400,"每筆最多 20 張照片。");
+  if(kind==="cg"&&!title&&!body.photos.length)fail(400,"請輸入 CG 名稱或加入圖片。");
   const seen=new Set(),photos=[];
   for(let i=0;i<body.photos.length;i++){
     const p=body.photos[i],pid=id(p?.id);
@@ -100,6 +119,7 @@ async function api(req,env,path){
   const m=req.method;
   if(m==="GET"){
     if(path==="/api/records")return list(env.DB);
+    if(path==="/api/cg-works")return listCGWorks(env.DB);
     if(path==="/api/session")return json({configured:configured(env),authorized:await validSession(req,env)});
     if(path.startsWith("/api/photos/"))return getPhoto(req,env,path.slice(12));
     fail(404,"找不到頁面。");
@@ -109,6 +129,7 @@ async function api(req,env,path){
   if(m==="POST"&&path==="/api/logout")return json({authorized:false},200,{"Set-Cookie":sessionCookie(req,"",0)});
   if(!await validSession(req,env))fail(401,"請先登入管理。");
   if(m==="POST"&&path==="/api/records")return save(env.DB,null,await parseJson(req));
+  if(m==="POST"&&path==="/api/cg-works")return createCGWork(env.DB,await parseJson(req));
   if(m==="POST"&&path==="/api/photos")return upload(env.DB,await parseJson(req));
   if(m==="POST"&&path==="/api/order")return reorder(env.DB,await parseJson(req));
   if(path.startsWith("/api/records/")){
