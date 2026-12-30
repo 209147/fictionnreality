@@ -38,9 +38,6 @@ async function refresh(){
   syncControls();
 }
 function syncControls(){
-  const sel=$("#work-filter");sel.replaceChildren(new Option("全系列",""));
-  for(const w of records.filter(r=>r.kind==="works"))sel.append(new Option(w.title,w.id));
-  sel.value=selectedWork;
   $("#manage").textContent=authorized?"登出管理":"管理圖鑑";
   $("#session-note").textContent=authorized?"編輯模式":"唯讀瀏覽";
   $("#manage-works").hidden=!authorized;
@@ -74,7 +71,7 @@ function transitionPage(update,direction=1,whole=false){
  pageTurn=target.animate([
   {opacity:.35,transformOrigin:origin,transform:"perspective(1500px) rotateY("+side*36+"deg) translateX("+side*18+"px)"},
   {opacity:1,transformOrigin:origin,transform:"perspective(1500px) rotateY(0deg) translateX(0px)"}
- ],{duration:520,easing:"cubic-bezier(.18,.73,.23,1)"});
+ ],{duration:380,easing:"cubic-bezier(.18,.73,.23,1)"});
 }
 function goToPage(n){if(n===page)return;const direction=n>page?1:-1;transitionPage(()=>{page=n;render();window.scrollTo({top:0,behavior:"instant"});},direction);}
 function restore(s){const whole=$(".archive-shell").classList.contains("is-welcome")||(s.kind==="home"&&!s.detailId&&!s.query.trim());transitionPage(()=>{({kind,selectedWork,query,sort,page,detailId}=s);syncControls();render();updateHash();window.scrollTo({top:s.scroll,behavior:"instant"});},-1,whole);}
@@ -84,7 +81,7 @@ function back(){const s=navStack.pop();if(s)restore(s);else navigate(kind,select
 function nav(){const n=$("#nav"),left=n.scrollLeft,top=n.scrollTop;n.replaceChildren();
   $(".archive-shell").classList.toggle("is-welcome",kind==="home"&&!detailId&&!query.trim());
   for(const [k,v] of Object.entries(CATEGORIES).filter(([k])=>k!=="works")){
-    const b=button("","nav-link"+(kind===k?" active":""),()=>navigate(k,k==="home"?"":selectedWork));
+    const b=button("","nav-link"+(kind===k?" active":""),()=>navigate(k,""));
     b.append(make("span","nav-glyph",v.glyph),make("span","",v.label));if(kind===k)b.setAttribute("aria-current","page");n.append(b);
   }
   // Keep a selected category in sight, even in a short sidebar or a narrow touch viewport.
@@ -228,7 +225,6 @@ function loginDialog(){if(!configured)$("#login-note").textContent="尚未設定
 $("#manage").onclick=async()=>{if(!authorized){loginDialog();return;}try{await api("/api/logout","POST");authorized=false;syncControls();render();updateHash();notify("已登出管理。");}catch(e){notify(e.message,true)}};
 $("#login-form").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("[type=submit]");b.disabled=true;try{await api("/api/login","POST",{password:new FormData(e.target).get("password")});authorized=true;$("#login-dialog").close();syncControls();render();updateHash();notify("已登入管理模式。");}catch(err){$("#login-error").textContent=err.message;}finally{b.disabled=false;}};
 $("#manage-works").onclick=()=>navigate("works","");
-$("#work-filter").onchange=e=>{navigate(kind,e.target.value);};
 $("#search").oninput=e=>{query=e.target.value;detailId="";page=1;render();};
 $(".brand").onclick=e=>{e.preventDefault();navigate("home","");};
 window.addEventListener("hashchange",()=>{const wasWelcome=$(".archive-shell").classList.contains("is-welcome"),p=new URLSearchParams(location.hash.slice(1)),willWelcome=!p.has("id")&&(!p.has("tab")||p.get("tab")==="home");transitionPage(()=>{parseHash();navStack=[];syncControls();render();window.scrollTo({top:0,behavior:"instant"});},willWelcome?-1:1,wasWelcome||willWelcome);});
