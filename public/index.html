@@ -8,7 +8,7 @@
 <style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100dvh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
 <link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間 Between Fiction &amp; Reality</title>
-<link rel="stylesheet" href="/styles.css?v=detail-53">
+<link rel="stylesheet" href="/styles.css?v=cg-54">
 </head>
 <body>
 <div class="archive-shell is-welcome">
@@ -63,9 +63,10 @@
   <div class="dialog-head"><h2 id="cg-work-title">新增 CG 作品</h2><button type="button" class="close" data-close aria-label="關閉">×</button></div>
   <label class="field" id="cg-work-name"><span>作品名稱</span><input name="title" maxlength="160" required autocomplete="off"></label>
   <div id="cg-work-preview" hidden></div>
-  <label class="button subtle" id="cg-work-upload">選擇封面<input id="cg-work-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+  <label class="button subtle" id="cg-work-upload"><span id="cg-work-upload-text">選擇封面</span><input id="cg-work-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+  <button type="button" class="subtle" id="cg-work-reset" hidden>使用預設封面</button>
   <p id="cg-work-error" class="form-error" role="alert"></p>
-  <div class="page-actions"><button type="submit" class="subtle" id="cg-work-reset" hidden>使用預設</button><button type="submit" class="primary" id="cg-work-save">建立作品</button><button type="button" class="subtle" data-close>取消</button></div>
+  <div class="form-actions cg-work-actions"><button type="button" class="danger" id="cg-work-delete" hidden>刪除資料</button><button type="submit" class="primary" id="cg-work-save">建立作品</button><button type="button" class="subtle" data-close>取消</button></div>
  </form>
 </dialog>
 <dialog id="viewer" class="viewer">
@@ -74,6 +75,6 @@
  <div id="viewer-thumbnails" class="viewer-thumbnails" hidden></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
 </dialog>
-<script type="module" src="/app.js?v=detail-52"></script>
+<script type="module" src="/app.js?v=cg-54"></script>
 </body>
 </html>

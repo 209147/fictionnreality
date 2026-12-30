@@ -230,3 +230,27 @@ test("removing a legacy work from CG leaves other categories linked to it",async
  assert.equal(list.find(r=>r.kind==="characters").workId,id);
  assert.equal(list.find(r=>r.kind==="cg").workId,"");
 });
+
+test("work editor updates title and cover atomically while preserving linked CGs",async()=>{
+ const {req}=setup();
+ await req("/api/login","POST",{password:"independent-password"});
+ const cover={mime:"image/png",data:"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII="};
+ const {id}=await (await req("/api/cg-works","POST",{title:"作品甲",cover})).json();
+ const image=await (await req("/api/photos","POST",cover)).json();
+ const cg=await (await req("/api/records","POST",payload("cg","CG 甲",[image],{workId:id}))).json();
+ await req("/api/cg-works","POST",{title:"作品乙"});
+ const route="/api/cg-works/"+id,work=async()=> (await (await req("/api/cg-works")).json()).works.find(w=>w.id===id);
+ const first=(await work()).cover;
+ assert.equal((await req(route,"PUT",{title:"未登入"},false)).status,401);
+ assert.equal((await req(route,"PUT",{title:"作品乙"})).status,409);
+ assert.equal((await req(route,"PUT",{title:"無效封面",cover:{id:image.id}})).status,400);
+ assert.deepEqual(await work(),{id,title:"作品甲",cover:first});
+ assert.equal((await req(route,"PUT",{title:"新作品名稱"})).status,200);
+ assert.deepEqual(await work(),{id,title:"新作品名稱",cover:first});
+ assert.equal((await req(route,"PUT",{title:"更換名稱與封面",cover})).status,200);
+ assert.notEqual((await work()).cover.id,first.id);
+ assert.equal((await req(route,"PUT",{title:"預設封面",cover:null})).status,200);
+ assert.deepEqual(await work(),{id,title:"預設封面"});
+ const record=(await (await req("/api/records")).json()).records.find(r=>r.id===cg.id);
+ assert.equal(record.workId,id);assert.equal(record.photos[0].id,image.id);
+});

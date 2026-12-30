@@ -48,6 +48,19 @@ async function createCGWork(db,body){
   await db.batch(statements);
   return json({id:rid,title},201);
 }
+async function updateCGWork(db,rid,body){
+  const work=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.id=? AND "+CG_WORK_FILTER).bind(id(rid)).first();
+  if(!work)fail(404,"找不到作品。");
+  const title=text(body?.title,160);if(!title)fail(400,"請輸入作品名稱。");
+  const duplicate=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.title=? AND w.id<>? AND "+CG_WORK_FILTER).bind(title,rid).first();
+  if(duplicate)fail(409,"已有同名作品。");
+  const now=new Date().toISOString(),statements=[db.prepare("UPDATE fiction_records SET title=?,updated_at=? WHERE id=?").bind(title,now,rid)];
+  if(Object.hasOwn(body,"cover")){
+    statements.push(db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND position=-1").bind(rid));
+    if(body.cover!==null)statements.push(workCoverStatement(db,rid,body.cover,now));
+  }
+  await db.batch(statements);return json({id:rid,title});
+}
 async function setCGCover(db,rid,body){
   const work=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.id=? AND "+CG_WORK_FILTER).bind(id(rid)).first();
   if(!work)fail(404,"找不到作品。");
@@ -177,6 +190,7 @@ async function api(req,env,path){
   if(m==="POST"&&path==="/api/records")return save(env.DB,null,await parseJson(req));
   if(m==="POST"&&path==="/api/cg-works")return createCGWork(env.DB,await parseJson(req));
   const workRoute=path.match(/^\/api\/cg-works\/([^/]+)$/);
+  if(m==="PUT"&&workRoute)return updateCGWork(env.DB,workRoute[1],await parseJson(req));
   if(m==="DELETE"&&workRoute)return deleteCGWork(env.DB,workRoute[1]);
   const coverRoute=path.match(/^\/api\/cg-works\/([^/]+)\/cover$/);
   if(m==="PUT"&&coverRoute)return setCGCover(env.DB,coverRoute[1],await parseJson(req));

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {groupCGWorks,findCGWorks} from "../public/cg-works.js";
+import {groupCGWorks,findCGWorks,cgCategories,filterCGCategory,cgGalleryEntries} from "../public/cg-works.js";
 import {scrollButtonVisibility,initScrollButtons} from "../public/page-scroll.js";
 
 test("work covers are independent, with a first available CG fallback and a group for unassigned CGs",()=>{
@@ -43,4 +43,15 @@ test("empty space after content cannot trigger or sustain a scroll button",()=>{
  win.scrollY=230;win.events.scroll();assert.deepEqual([up.tabIndex,down.tabIndex],[0,0]);
  win.scrollY=340;win.events.scroll();assert.deepEqual([up.tabIndex,down.tabIndex],[0,-1]);
  win.scrollY=0;win.innerHeight=1080;win.events.resize();assert.deepEqual([up.tabIndex,down.tabIndex],[-1,-1]);
+});
+
+test("CG categories and previews follow the selected work and category",()=>{
+ const r=(id,subtitle,photos=[])=>({id,kind:"cg",fields:{subtitle},photos});
+ const entries=[r("a","劇情CG",[{id:"pa"}]),r("b","人物CG",[{id:"pb"}]),r("c","劇情CG",[{id:"pc"},{id:"pc2"}]),r("d","")];
+ assert.deepEqual(cgCategories(entries),[null,"劇情CG","人物CG",""]);
+ assert.deepEqual(filterCGCategory(entries,"劇情CG").map(r=>r.id),["a","c"]);
+ assert.equal(filterCGCategory(entries,null),entries);
+ assert.deepEqual(cgGalleryEntries(entries,"劇情CG").map(e=>[e.record.id,e.photo.id,e.photoIndex]),[["a","pa",0],["c","pc",0],["c","pc2",1]]);
+ assert.deepEqual(cgGalleryEntries(entries,"").map(e=>[e.record.id,e.photo]),[["d",null]]);
+ assert.deepEqual(cgCategories([]),[null]);
 });

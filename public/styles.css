@@ -776,3 +776,24 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 
 /* Translucent frosted glass for the enlarged character photo dialog only. */
 .viewer.character-viewer{background:rgba(39,33,49,.72);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%)}
+
+/* Work-level category tabs and the full-width CG gallery. */
+.cg-category-tabs{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:-2px 0 18px}
+.cg-category-tab{padding:8px 15px;border:1px solid var(--line);border-radius:9px;background:#fff9;color:var(--sub);font-size:14px;font-weight:600;max-width:100%;overflow-wrap:anywhere;min-height:38px}
+.cg-category-tab[aria-pressed=true]{background:#e3d8ed;border-color:#bca7d0;color:var(--heading);box-shadow:inset 0 0 0 1px #fff6}
+.cg-detail-meta:empty{display:none}
+.cg-gallery .viewer-thumbnails{margin-top:12px}
+.cg-gallery .scene-photo-foot{align-items:center;justify-content:space-between}
+.cg-gallery-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cg-no-image{display:grid;place-items:center;width:100%;min-height:clamp(150px,30vw,320px);background:#f3edf7;border-radius:10px;color:var(--muted)}
+.cg-empty-thumb{display:grid;place-items:center;width:100%;height:100%;font-size:23px;color:var(--muted)}
+.cg-gallery .scene-image[hidden],.cg-no-image[hidden]{display:none}
+@media(max-width:620px){.cg-category-tabs{gap:5px;margin-bottom:13px}.cg-category-tab{padding:7px 12px;font-size:13px}}
+/* Wider, shorter directory-only character cards. */
+.character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),225px))}
+.character-record .cover{aspect-ratio:4/5}
+@media(max-width:620px){.character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr))}}
+
+#cg-work-dialog .cg-work-actions{position:static;display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;padding:12px 0 0;border-top:1px solid var(--line)}
+#cg-work-dialog .cg-work-actions .danger{margin-right:auto}
+#cg-work-reset{margin-top:8px}

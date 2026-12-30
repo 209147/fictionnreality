@@ -17,3 +17,9 @@ export function findCGWorks(groups,matching,query){
  const hits=new Set(matching.map(r=>r.id));
  return groups.filter(w=>w.title.toLocaleLowerCase().includes(q)||w.entries.some(r=>hits.has(r.id)));
 }
+
+// null is the "all" tab; an empty string represents an unlabelled CG.
+export function cgCategory(record){return String(record.fields?.subtitle??"").trim();}
+export function cgCategories(entries){return [null,...new Set(entries.map(cgCategory))];}
+export function filterCGCategory(entries,category){return category===null?entries:entries.filter(r=>cgCategory(r)===category);}
+export function cgGalleryEntries(entries,category){return filterCGCategory(entries,category).flatMap(record=>record.photos.length?record.photos.map((photo,photoIndex)=>({record,photo,photoIndex})):[{record,photo:null,photoIndex:0}]);}
