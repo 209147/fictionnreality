@@ -1,4 +1,4 @@
-import {cgTextParts,cgSymbolInsertion} from "./cg-symbols.js?v=portrait-cg-27";
+import {cgTextParts,cgSymbolInsertion} from "./cg-symbols.js?v=floating-30";
 // Preserve the original Markdown in the form textarea while displaying block styles inline.
 export function markdownBlock(line){
   const match=String(line).match(/^(#{1,3}|-#|>|-) +/);

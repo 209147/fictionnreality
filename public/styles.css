@@ -452,3 +452,21 @@ html,body,*{scrollbar-width:none!important}
 @media(any-pointer:fine){
  :root,:root *,:root *::before,:root *::after,dialog::backdrop{cursor:var(--feather-cursor),auto !important}
 }
+
+/* A shared floating layer: the form's field positions never change on open. */
+.floating-menu{position:fixed!important;inset:auto;margin:0!important;box-sizing:border-box;z-index:1200;overscroll-behavior:contain;color:var(--ink);font:inherit}
+.archive-select{width:100%;min-width:0;position:relative}
+.cg-work-select-row .archive-select{flex:1;min-width:0}
+.archive-select.cg-work-filter{width:clamp(136px,17vw,240px);max-width:100%}
+.archive-select-trigger{width:100%;min-width:0;min-height:47px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff9;color:var(--ink);line-height:1.7}
+.archive-select-trigger::after{content:"";width:7px;height:7px;flex:none;border-right:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(45deg) translateY(-2px);transition:transform .16s}
+.archive-select-trigger[aria-expanded=true]{border-color:#b6a4ca;box-shadow:0 0 0 2px #b7a7cd45}
+.archive-select-trigger[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}
+.archive-select-trigger:focus-visible{outline:2px solid #b7a7cd;outline-offset:1px}
+.archive-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive-select-menu{padding:5px;border:1px solid #d8cce4;border-radius:9px;background:#fdfbfe;box-shadow:0 10px 28px #59476b26;overflow-y:auto;scrollbar-width:thin}
+.archive-select-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:7px 10px;border-radius:6px;text-align:left;white-space:normal;overflow-wrap:anywhere;color:var(--ink);line-height:1.5}
+.archive-select-option[aria-selected=true]{background:#ece4f3;color:#654b7d;font-weight:600}
+.archive-select-option.is-active,.archive-select-option:hover{background:#e3d8ed;color:#59406d}
+.archive-select-option[aria-selected=true]::after{content:"✓";font-size:12px;flex:none;color:var(--accent)}
+.cg-symbol-picker.floating-menu{margin:0;box-shadow:0 10px 28px #59476b26}

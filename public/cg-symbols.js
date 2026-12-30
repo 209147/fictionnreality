@@ -1,3 +1,4 @@
+import {createFloatingMenu} from "./floating-menu.js?v=floating-30";
 // Keep these faces recognizable in older captions without offering them for insertion.
 const retiredFaces=[
   "(੭*ˊ꒳\u200bˋ)੭♡",
@@ -360,14 +361,10 @@ export function createFaceFilter(field){
 // and recognition rules, but insert directly into that editor to retain its caret.
 export function mountCGSymbolPickers(form, controls, entries, signal){
  const doc=form.ownerDocument,groups=mergeCGSymbolGroups(entries);
- let active=null;
- function close(restoreFocus=false){
-  if(!active)return false;
-  const c=active;active=null;c.panel.hidden=true;c.toggle.setAttribute("aria-expanded","false");
-  if(restoreFocus)c.toggle.focus({preventScroll:true});return true;
- }
+ const popups=[];
  for(const c of controls){
   const {panel,toggle,editor,source}=c;
+  const popup=createFloatingMenu({panel,anchor:c.wrapper.querySelector(".cg-symbol-input-wrap"),trigger:toggle,maxHeight:260,signal});popups.push(popup);
   const tablist=doc.createElement("div"),grid=doc.createElement("div"),status=doc.createElement("p");
   tablist.className="cg-symbol-tabs";tablist.setAttribute("role","tablist");tablist.setAttribute("aria-label","顏文字分類");
   grid.className="cg-symbol-grid";grid.setAttribute("role","tabpanel");grid.id=panel.id+"-options";
@@ -390,17 +387,14 @@ export function mountCGSymbolPickers(form, controls, entries, signal){
     b.onclick=()=>{if(!source.disabled&&!editor.insertText(symbol))status.textContent="已達文字長度上限";else status.textContent="";};
     grid.append(b);
    }
+   popup.place();
   }
   for(const target of [toggle,panel])target.addEventListener("mousedown",e=>{if(doc.activeElement===editor.view)e.preventDefault();});
   panel.append(tablist,grid,status);renderGroup();
   toggle.onclick=()=>{
    if(source.disabled)return;
-   if(active===c){close();return;}
-   close();active=c;panel.hidden=false;toggle.setAttribute("aria-expanded","true");
-   panel.scrollIntoView({block:"nearest",inline:"nearest"});
+   if(popup.isOpen)popup.close();else popup.open();
   };
  }
- form.addEventListener("click",e=>{if(active&&!active.wrapper.contains(e.target))close();},{signal});
- form.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing&&active){e.preventDefault();e.stopPropagation();close(true);}},{signal});
- return {close};
+ return {close(restoreFocus=false){return popups.some(p=>p.close(restoreFocus));}};
 }

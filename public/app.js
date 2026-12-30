@@ -1,6 +1,7 @@
+import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30";
 import {parseInline} from "./format.js";
-import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=portrait-cg-27";
-import {createMarkdownEditor} from "./markdown-editor.js?v=portrait-cg-27";
+import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=floating-30";
+import {createMarkdownEditor} from "./markdown-editor.js?v=floating-30";
 import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
 import {characterMultiField,formatCharacterField} from "./character-fields.js?v=feather-29";
 import {mountPhotoFrame} from "./photo-frame.js?v=feather-29";
@@ -159,10 +160,10 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
 }
 function directory(){
  const searchAll=kind==="home",label=searchAll?"搜尋結果":CATEGORIES[kind].label,header=make("div","page-header"),text=make("div");
- text.append(make("h1","",label),make("p","",searchAll?"全圖鑑關鍵字搜尋":CATEGORIES[kind].desc));header.append(text);
+ text.append(make("h1","",label));header.append(text);
  const actions=make("div","page-actions");
  if(kind==="cg"){
-  const scope=make("select","cg-work-filter");scope.setAttribute("aria-label","依所屬作品篩選");workOptions(scope,cgWorkFilter,true);scope.onchange=()=>{cgWorkFilter=scope.value;page=1;render();};actions.append(scope);
+  const scope=make("select","cg-work-filter");scope.setAttribute("aria-label","依所屬作品篩選");workOptions(scope,cgWorkFilter,true);scope.onchange=()=>{cgWorkFilter=scope.value;page=1;render();};actions.append(scope);enhanceSelect(scope);
   if(authorized)actions.append(button("新增作品","subtle",()=>openWorkDialog()));
  }
  if(authorized&&!searchAll)actions.append(addButton(()=>editor(kind)));header.append(actions);content.append(header);
@@ -184,7 +185,7 @@ function detail(r){const head=make("div","page-header"),actions=make("div","page
  if(r.photos.length){const sec=make("section","detail-section"),gallery=make("div","detail-images");sec.append(make("h2","",r.kind==="cg"?"CG 瀏覽":"照片收錄"));r.photos.forEach((p,i)=>{const b=button("","detail-photo",()=>viewer(r,i)),img=make("img");img.src=p.url;img.alt=p.caption||r.title;img.loading="lazy";b.append(img);if(p.caption)b.append(make("span","",p.caption));gallery.append(b);});sec.append(gallery);wrap.append(sec);}
  content.append(wrap);
 }
-function render(){if(pageTurn)pageTurn.cancel();nav();content.replaceChildren();
+function render(){closeFloatingMenu();if(pageTurn)pageTurn.cancel();nav();content.replaceChildren();
  if(!loaded){content.append(loadError?empty("圖鑑暫時無法載入",loadError,()=>location.reload(),"重新整理"):make("div","loading","正在載入圖鑑…"));return;}
  if(detailId){const r=records.find(x=>x.id===detailId);if(r){detail(r);return;}detailId="";}
  if(kind==="home"&&!query.trim())home();else directory();
@@ -199,7 +200,7 @@ function field(label,name,value,long=false){
 }
 function cgField(label,name,value,long,controls,signal){
  const wrapper=make("div","field cg-symbol-field"+(long?" full":"")),caption=make("span","",label),input=make(long?"textarea":"input");
- input.id="cg-field-"+name;input.name=name;input.value=value||"";input.maxLength=long?24000:160;input.spellcheck=false;input.setAttribute("aria-label",label);input.placeholder="輸入"+label;if(long)input.rows=5;
+ input.id="cg-field-"+name;input.name=name;input.value=value||"";input.maxLength=long?24000:160;input.spellcheck=false;input.setAttribute("aria-label",label);if(long)input.rows=5;
  const box=make("div","cg-symbol-input-wrap"+(long?" multiline":""));box.append(input);wrapper.append(caption,box);
  const editor=createMarkdownEditor(input,{symbols:true,singleLine:!long,signal});
  const toggle=button("♡","cg-symbol-toggle",()=>{}),panel=make("div","cg-symbol-picker");
@@ -208,17 +209,17 @@ function cgField(label,name,value,long,controls,signal){
 }
 function cgWorkField(selected){
  const wrap=make("div","field"),label=make("span","","所屬作品"),row=make("div","cg-work-select-row"),select=make("select");select.name="workId";select.id="cg-work-select";select.setAttribute("aria-label","所屬作品");workOptions(select,selected);
- const add=button("+","subtle cg-work-add",()=>openWorkDialog(select));add.setAttribute("aria-label","新增作品");row.append(select,add);wrap.append(label,row);return wrap;
+ const add=button("+","subtle cg-work-add",()=>openWorkDialog(select));add.setAttribute("aria-label","新增作品");row.append(select,add);enhanceSelect(select,{signal:symbolController.signal});wrap.append(label,row);return wrap;
 }
 function cgCategoryField(value){
  const wrap=make("div","field"),select=make("select"),custom=make("input");select.name="subtitle";select.setAttribute("aria-label","CG 類別");const values=[...new Set([...CG_CATEGORIES,...records.filter(x=>x.kind==="cg").map(x=>x.fields.subtitle).filter(Boolean),value].filter(Boolean))];
  options(select,[["","選擇類別"],...values.map(x=>[x,x]),["__custom__","新增自訂類別"]],value||"");
  custom.name="subtitleCustom";custom.maxLength=160;custom.placeholder="輸入自訂類別";custom.setAttribute("aria-label","自訂 CG 類別");custom.hidden=true;
- select.onchange=()=>{custom.hidden=select.value!=="__custom__";custom.required=!custom.hidden;if(!custom.hidden)custom.focus();};wrap.append(make("span","","CG 類別"),select,custom);return wrap;
+ select.onchange=()=>{custom.hidden=select.value!=="__custom__";custom.required=!custom.hidden;if(!custom.hidden)custom.focus();};wrap.append(make("span","","CG 類別"),select,custom);enhanceSelect(select,{signal:symbolController.signal});return wrap;
 }
 let workDialogTarget=null;
 function openWorkDialog(select=null){
- if(!authorized)return;workDialogTarget=select;$("#cg-work-form").reset();$("#cg-work-error").textContent="";$("#cg-work-dialog").showModal();
+ if(!authorized)return;closeFloatingMenu();workDialogTarget=select;$("#cg-work-form").reset();$("#cg-work-error").textContent="";$("#cg-work-dialog").showModal();
 }
 $("#cg-work-form").onsubmit=async e=>{
  e.preventDefault();if(workDialogBusy)return;const submit=e.target.querySelector("[type=submit]");workDialogBusy=true;submit.disabled=true;$("#cg-work-error").textContent="";
@@ -230,6 +231,7 @@ $("#cg-work-form").onsubmit=async e=>{
 };
 function editor(k,r=null){
  if(!authorized)return;
+ closeFloatingMenu();
  symbolController?.abort();symbolController=new AbortController();const symbolControls=[];
  editing={kind:k,id:r?.id||null,updatedAt:r?.updatedAt,originalFields:{...(r?.fields||{})}};editPhotos=(r?.photos||[]).map(x=>({...x}));editLinks=new Set(r?.links||[]);dirty=false;
  $("#editor-title").textContent=(r?"編輯":"新增")+CATEGORIES[k].label;
