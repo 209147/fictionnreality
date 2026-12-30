@@ -70,6 +70,9 @@ async function save(db,recordId,body){
     const rows=await db.prepare("SELECT id,record_id FROM fiction_photos WHERE id IN ("+photos.map(()=>"?").join(",")+")").bind(...photos.map(p=>p.id)).all();
     if(rows.results.length!==photos.length||rows.results.some(r=>r.record_id!==null&&r.record_id!==recordId))fail(400,"圖片不存在或已被其他資料使用。");
     if(!PHOTO_KINDS.has(kind)&&rows.results.some(r=>!recordId||r.record_id!==recordId))fail(400,"此分類不支援新增圖片。");
+    // Older multi-photo CG entries are not truncated. They may retain or remove
+    // their already-attached images, but a new CG can attach only one photo.
+    if(kind==="cg"&&photos.length>1&&(!old||rows.results.some(r=>r.record_id!==recordId)))fail(400,"每筆 CG 最多一張照片。");
   }
   const rid=recordId||crypto.randomUUID(),now=new Date().toISOString(),stamp=JSON.stringify(fields),rel=JSON.stringify(links);
   const statements=[old?

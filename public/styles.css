@@ -623,3 +623,22 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .character-detail .detail-meta dt,.character-detail .detail-meta dd{font-size:16px;line-height:1.65}
 .character-detail .detail-meta dt{font-weight:600;color:var(--sub)}
 @media(max-width:760px){.character-heading-extra{font-size:16px}.character-detail .detail-meta dt,.character-detail .detail-meta dd{font-size:15px}.character-detail .detail-meta>div{gap:7px}}
+
+/* One CG image, with an exact live thumbnail title overlay. */
+#editor-photos.cg-single-photo-section{display:grid;gap:8px}
+.cg-single-photo-section>.section-head{display:contents}
+.cg-single-photo-section #editor-photos-heading{order:0}
+.cg-single-photo-section #photo-help{order:1;margin:0}
+.cg-single-photo-section #photo-list{order:2}
+.cg-single-photo-section #photo-upload{order:3;min-height:48px;width:100%;border-style:dashed;background:#fff8;color:var(--accent-dark);font-weight:600}
+.cg-single-photo-section #photo-upload:hover{background:#eee6f3;border-color:#bba6cd}
+.cg-single-photo-list:empty{display:none}
+.cg-single-photo-list{display:grid;gap:10px;min-width:0}
+.cg-frame-editor{display:grid;gap:6px;min-width:0}
+.cg-frame-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--sub);font-size:13px;font-weight:600}
+.cg-frame-preview{width:min(520px,100%,78dvh);aspect-ratio:1600/980;margin-inline:auto;border:1px solid var(--line);border-radius:8px;touch-action:none}
+.cg-frame-preview img{pointer-events:none;user-select:none}
+.cg-photo-title{position:absolute;inset:auto 0 0;z-index:3;width:100%;max-height:100%;overflow:hidden;background:#2f2543a8;backdrop-filter:blur(8px);border-top:1px solid #ffffff24;color:#f7effb;text-shadow:0 1px 3px #251d36a0;text-align:center;padding:5px 8px;font:600 16px/1.4 var(--serif);overflow-wrap:anywhere;pointer-events:none}
+.cg-photo-title .cg-text-symbol{color:#e5c8ff}
+.cg-legacy-photo-note{margin:0;font-size:12px}
+@media(max-width:620px){.cg-photo-title{font-size:14px;padding:3px 6px}}

@@ -8,7 +8,7 @@
 <style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100vh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
 <link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間 Between Fiction &amp; Reality</title>
-<link rel="stylesheet" href="/styles.css?v=profile-heading-38">
+<link rel="stylesheet" href="/styles.css?v=cg-single-39">
 </head>
 <body>
 <div class="archive-shell is-welcome">
@@ -45,8 +45,8 @@
   <div class="editor-body">
   <div id="fields"></div>
   <section class="edit-section" id="editor-photos">
-   <div class="section-head"><h3 id="editor-photos-heading">圖片</h3><label class="button subtle">加入圖片<input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>
-   <p class="muted">最多 20 張，第一張為封面；照片內拖曳取景、滾輪縮放，點選兩張交換或拖曳卡片外框排序。</p>
+   <div class="section-head"><h3 id="editor-photos-heading">圖片</h3><label id="photo-upload" class="button subtle"><span id="photo-input-label">加入圖片</span><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>
+   <p class="muted" id="photo-help">最多 20 張，第一張為封面；照片內拖曳取景、滾輪縮放，點選兩張交換或拖曳卡片外框排序。</p>
    <div id="photo-list"></div>
   </section>
   </div>
@@ -69,6 +69,6 @@
  <div id="viewer-scene-summary" class="markdown viewer-scene-summary" hidden></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
 </dialog>
-<script type="module" src="/app.js?v=profile-heading-38"></script>
+<script type="module" src="/app.js?v=cg-single-39"></script>
 </body>
 </html>

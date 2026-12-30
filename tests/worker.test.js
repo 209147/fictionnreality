@@ -127,3 +127,21 @@ test("CG names are optional for entries with images; other records still require
  const created=await req("/api/records","POST",payload("cg","",[photo]));assert.equal(created.status,201);
  const {id}=await created.json(),r=(await (await req("/api/records")).json()).records.find(x=>x.id===id);assert.equal(r.title,"");assert.equal(r.photos[0].id,photo.id);
 });
+
+test("new CG records accept one image, replacements work, and older multi-image CGs stay intact",async()=>{
+ const {req,env}=setup();await req("/api/login","POST",{password:"independent-password"});
+ const img="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII=";
+ const upload=async()=> (await (await req("/api/photos","POST",{mime:"image/png",data:img})).json());
+ const a=await upload(),b=await upload();
+ assert.equal((await req("/api/records","POST",payload("cg","新CG",[a,b]))).status,400);
+ const created=await req("/api/records","POST",payload("cg","新CG",[a]));assert.equal(created.status,201);
+ const {id}=await created.json();let r=(await (await req("/api/records")).json()).records.find(x=>x.id===id);
+ assert.equal((await req("/api/records/"+id,"PUT",payload("cg","新增第二張",[a,b],{updatedAt:r.updatedAt}))).status,400);
+ assert.equal((await req("/api/records/"+id,"PUT",payload("cg","更換照片",[b],{updatedAt:r.updatedAt}))).status,200);
+ r=(await (await req("/api/records")).json()).records.find(x=>x.id===id);assert.deepEqual(r.photos.map(p=>p.id),[b.id]);
+ const c=await upload();await env.DB.prepare("UPDATE fiction_photos SET record_id=?,position=1 WHERE id=?").bind(id,c.id).run();
+ r=(await (await req("/api/records")).json()).records.find(x=>x.id===id);
+ assert.equal(r.photos.length,2);assert.equal((await req("/api/records/"+id,"PUT",payload("cg","舊多張CG保留",r.photos,{updatedAt:r.updatedAt}))).status,200);
+ r=(await (await req("/api/records")).json()).records.find(x=>x.id===id);assert.deepEqual(r.photos.map(p=>p.id),[b.id,c.id]);
+ const d=await upload();assert.equal((await req("/api/records/"+id,"PUT",payload("cg","不能增加舊多張CG",[...r.photos,d],{updatedAt:r.updatedAt}))).status,400);
+});

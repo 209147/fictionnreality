@@ -126,6 +126,10 @@ function md(target,value,highlight=false){target.replaceChildren();for(const lin
   if(txt)inline(e,txt,highlight);else e.append(make("br"));target.append(e);
 }}
 function recordTitle(tag,r){const title=make(tag,"",displayTitle(r));if(r.kind==="cg")renderCGSymbolText(title,displayTitle(r));return title;}
+function paintCGPhotoTitle(target,value){
+ const title=String(value??"").trim();target.hidden=!title;
+ renderCGSymbolText(target,title);
+}
 function applyPhotoFrame(img,photo){img.style.setProperty("--x",(photo.frameX??50)+"%");img.style.setProperty("--y",(photo.frameY??50)+"%");img.style.setProperty("--zoom",(photo.frameZoom??100)/100);}
 function cover(photo,glyph){const d=make("div","cover");
  if(photo){const img=make("img");img.src=photo.url;img.alt=photo.caption||"";img.loading="lazy";img.draggable=false;applyPhotoFrame(img,photo);d.append(img);}
@@ -152,10 +156,14 @@ function home(){
 function recordGrid(list){const grid=make("div","records"+(kind==="characters"?" character-records":""));
  for(const r of list){const card=make("article","record-card"+(r.kind==="characters"?" character-record":"")),b=button("","record-open",()=>openRecord(r.id));
  const portrait=cover(r.photos[0],CATEGORIES[r.kind].glyph);b.append(portrait);const body=make("div","record-body");
+ if(r.kind==="cg"&&r.photos.length){
+  const overlay=make("div","cg-photo-title");paintCGPhotoTitle(overlay,r.title);portrait.append(overlay);
+  b.setAttribute("aria-label",displayTitle(r));
+ }
  if(r.kind==="characters"&&kind==="characters"){
   body.classList.add("character-name-strip");body.append(recordTitle("h2",r));
  }else{
-  body.append(make("div","category",titleFor(r)),recordTitle("h2",r));
+  body.append(make("div","category",titleFor(r)));if(r.kind!=="cg"||!r.photos.length)body.append(recordTitle("h2",r));
   const small=r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||(r.kind==="timeline"?r.fields.time:"");
   if(r.kind==="cg"){const meta=[workTitle(r),small].filter(Boolean).join(" · ");if(meta)body.append(make("small","",meta));}else if(small)body.append(make("small","",small));
   const summary=r.fields.summary||(r.kind!=="cg"&&r.kind!=="scenes"&&(r.fields.description||r.fields.original||r.fields.originalFate));if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,value,true);else p.textContent=value;body.append(p);}
@@ -267,7 +275,9 @@ function editor(k,r=null){
   if(long)longFields.push({name:key,label,wrapper});else grid.append(wrapper);
  }
  fields.append(grid);if(k==="cg"){fields.append(title);for(const entry of longFields)fields.append(entry.wrapper);mountCGSymbolPickers($("#editor-form"),symbolControls,records.filter(x=>x.kind==="cg").map(x=>({title:x.title,description:x.fields.summary})),symbolController.signal);}else mountEditorTextTabs(fields,longFields);
- $("#editor-photos").hidden=!PHOTO_KINDS.has(k);$("#editor-photos-heading").textContent=k==="cg"?"CG 照片":"圖片";
+ $("#editor-photos").hidden=!PHOTO_KINDS.has(k);$("#editor-photos").classList.toggle("cg-single-photo-section",k==="cg");$("#editor-photos-heading").textContent=k==="cg"?"CG 照片":"圖片";
+ $("#photo-input").multiple=k!=="cg";$("#photo-input-label").textContent=k==="cg"?"＋ 選擇照片":"加入圖片";
+ $("#photo-help").textContent=k==="cg"?"每筆限一張；支援 JPG、PNG、WebP、GIF。大圖會自動壓縮。":"最多 20 張，第一張為封面；照片內拖曳取景、滾輪縮放，點選兩張交換或拖曳卡片外框排序。";
  if(PHOTO_KINDS.has(k))renderPhotos();else{photoSorter?.cancel();photoSorter=null;$("#photo-list").replaceChildren();}
  $("#delete-button").hidden=!r;$("#editor-error").textContent="";
  const dialog=$("#editor-dialog"),body=dialog.querySelector(".editor-body");
@@ -279,10 +289,29 @@ function editor(k,r=null){
  body.scrollTop=0;
 }
 let photoSorter=null;
+function updateCGFrameTitle(){
+ const title=$("#cg-field-title")?.value||"";
+ $("#photo-list").querySelectorAll(".cg-preview-title").forEach(overlay=>paintCGPhotoTitle(overlay,title));
+}
+function renderCGPhotos(target){
+ target.classList.remove("compact-photo-grid","portrait-photo-grid");target.classList.add("cg-single-photo-list");
+ $("#photo-input-label").textContent=editPhotos.length?"更換照片":"＋ 選擇照片";
+ if(editPhotos.length>1)target.append(make("p","muted cg-legacy-photo-note","舊資料有多張照片，已完整保留。移除至一張後即可更換。"));
+ editPhotos.forEach((p,i)=>{
+  const section=make("section","cg-frame-editor"),head=make("div","cg-frame-head"),tools=make("div","photo-card-actions"),preview=cover(p,"");
+  head.append(make("span","",editPhotos.length>1?"縮圖取景 "+(i+1):"縮圖取景"),tools);
+  mountPhotoFrame(preview,p,tools,()=>{dirty=true;});
+  const remove=button("×","subtle photo-remove",()=>{if(busy)return;editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除 CG 照片");tools.append(remove);
+  preview.classList.add("cg-frame-preview");preview.append(make("div","cg-photo-title cg-preview-title"));
+  section.append(head,preview);target.append(section);
+ });
+ updateCGFrameTitle();
+}
 function renderPhotos(){
  const target=$("#photo-list"),portrait=editing.kind==="characters";
- photoSorter?.cancel();photoSorter=null;
- target.classList.add("compact-photo-grid");target.classList.toggle("portrait-photo-grid",portrait);target.replaceChildren();
+ photoSorter?.cancel();photoSorter=null;target.replaceChildren();
+ if(editing.kind==="cg"){renderCGPhotos(target);return;}
+ target.classList.remove("cg-single-photo-list");target.classList.add("compact-photo-grid");target.classList.toggle("portrait-photo-grid",portrait);
  editPhotos.forEach((p,i)=>{
   const tile=make("div","photo-edit"+(portrait?" character-photo-edit":" landscape-photo-edit")),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
   if(i===0)preview.append(make("span","photo-cover-label","封面"));
@@ -295,12 +324,14 @@ function renderPhotos(){
  photoSorter=mountPhotoCardSort(target,editPhotos,()=>{dirty=true;renderPhotos();},{canSort:()=>!busy});
 }
 function setBusy(value){busy=value;$("#save-button").disabled=value;$("#delete-button").disabled=value;$("#photo-input").disabled=value;$("#save-button").textContent=value?"處理中…":"儲存";}
-$("#editor-form").addEventListener("input",()=>dirty=true);
+$("#editor-form").addEventListener("input",e=>{dirty=true;if(editing?.kind==="cg"&&e.target.name==="title")updateCGFrameTitle();});
 $("#photo-input").onchange=async e=>{if(busy||!editing||!PHOTO_KINDS.has(editing.kind)){e.target.value="";return;}const input=e.target,files=[...input.files];input.value="";
- if(!files.length)return;if(editPhotos.length+files.length>20){$("#editor-error").textContent="每筆最多 20 張圖片。";return;}
+ if(!files.length)return;const single=editing.kind==="cg";
+ if(single&&(files.length!==1||editPhotos.length>1)){$("#editor-error").textContent=editPhotos.length>1?"請先將舊 CG 照片移除至一張，再更換圖片。":"每筆 CG 限選一張照片。";return;}
+ if(!single&&editPhotos.length+files.length>20){$("#editor-error").textContent="每筆最多 20 張圖片。";return;}
  setBusy(true);$("#editor-error").textContent="";
  try{for(const f of files){let photo;if(f.type==="image/gif"){if(f.size>102400)throw Error("GIF 不可超過 100KB。");const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});photo={mime:f.type,data};}else photo=await prepareCharacterPhoto(f);
-  const p=await api("/api/photos","POST",photo);editPhotos.push(p);dirty=true;renderPhotos();
+  const p=await api("/api/photos","POST",photo);if(single)editPhotos=[p];else editPhotos.push(p);dirty=true;renderPhotos();
  }}catch(err){$("#editor-error").textContent=err.message||"圖片上傳失敗。";}finally{setBusy(false);}
 };
 $("#editor-form").onsubmit=async e=>{e.preventDefault();if(busy)return;const fd=new FormData(e.target),fields={...editing.originalFields};for(const [key] of CATEGORIES[editing.kind].fields)fields[key]=String(fd.get(key)||"");if(editing.kind==="cg"&&fields.subtitle==="__custom__")fields.subtitle=String(fd.get("subtitleCustom")||"").trim();
