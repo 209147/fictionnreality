@@ -76,14 +76,25 @@ test("character basic fields and optional multi values save without requiring an
  assert.equal(all.find(x=>x.id===id).fields.alias,"甲⸝乙");assert.equal(all.find(x=>x.id===id).fields.role,"學生．作者");
 });
 
-test("detail galleries keep independent crops through reordering, legacy saves and removal",async()=>{
+test("character thumbnails keep saved frames through reordering and removal; text-only edits preserve legacy photos",async()=>{
  const {req,env}=setup();
  assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,200);
  const img="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII=";
  const upload=async()=> (await (await req("/api/photos","POST",{mime:"image/png",data:img})).json());
  const frame={frameX:23,frameY:42,frameZoom:145};
- for(const kind of ["characters","world","script","timeline"]){
-  const p=await upload(),q=await upload();
+ for(const kind of ["world","script","timeline"]){
+  const photo=await upload();
+  assert.equal((await req("/api/records","POST",payload(kind,"文字",[photo]))).status,400);
+  const created=await req("/api/records","POST",payload(kind,"文字"));
+  const {id}=await created.json();
+  await env.DB.prepare("UPDATE fiction_photos SET record_id=? WHERE id=?").bind(id,photo.id).run();
+  const get=async()=> (await (await req("/api/records")).json()).records.find(r=>r.id===id);
+  const before=await get();
+  assert.equal((await req("/api/records/"+id,"PUT",payload(kind,"新標題",[],{updatedAt:before.updatedAt}))).status,200);
+  const after=await get();assert.equal(after.title,"新標題");assert.deepEqual(after.photos,before.photos);
+ }
+ {
+  const kind="characters",p=await upload(),q=await upload();
   const created=await req("/api/records","POST",payload(kind,"測試",[{...p,galleryFrame:frame},q]));
   assert.equal(created.status,201);
   const {id}=await created.json(),path="/api/records/"+id;

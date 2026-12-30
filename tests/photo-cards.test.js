@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {movePhotoRecord,swapPhotoRecord,photoSortScrollSpeed} from "../public/photo-sort.js";
 import {createCardCarousel} from "../public/card-carousel.js";
-import {wrapPhotoIndex,swipePhotoStep,photoEdge,createWheelPager} from "../public/photo-viewer.js";
+import {wrapPhotoIndex,swipePhotoStep,photoEdge,createWheelPager,installThumbnailDrag,installPhotoNavigation} from "../public/photo-viewer.js";
 
 test("click exchange and drag insert preserve whole photo records and their cover frames",()=>{
  const a={id:"a",caption:"A",frameX:20},b={id:"b",caption:"B",frameZoom:140},c={id:"c",caption:"C"};
@@ -37,4 +37,33 @@ test("photo viewer wraps, supports swipes and edges, and throttles wheel events"
  const event=(delta,timeStamp)=>({deltaY:delta,deltaX:0,timeStamp,preventDefault(){prevented++;}});
  wheel.handle(event(2,0));wheel.handle(event(2,40));wheel.handle(event(-2,230));
  assert.deepEqual(steps,[1,-1]);assert.equal(prevented,3);
+});
+
+test("dragging the preview strip scrolls without selecting a photo; clicking still selects",()=>{
+ const events={},classes=new Set();
+ const strip={scrollWidth:1200,clientWidth:700,scrollLeft:0,addEventListener:(k,fn)=>events[k]=fn,
+  setPointerCapture:()=>{},hasPointerCapture:()=>false,classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)}};
+ installThumbnailDrag(strip);
+ const event={pointerType:"mouse",pointerId:1,button:0,buttons:1,clientX:620,detail:1,preventDefault(){},stopImmediatePropagation(){this.blocked=true;}};
+ events.pointerdown(event);events.pointermove({...event,clientX:618});events.pointerup(event);events.click(event);
+ assert.equal(event.blocked,undefined);assert.equal(strip.scrollLeft,0);
+ events.pointerdown(event);events.pointermove({...event,clientX:120});
+ assert.equal(strip.scrollLeft,500);assert.equal(classes.has("is-dragging"),true);
+ events.pointerup(event);events.click(event);assert.equal(event.blocked,true);assert.equal(classes.size,0);
+ const next={...event,blocked:false};events.pointerdown(next);events.pointerup(next);events.click(next);
+ assert.equal(next.blocked,false);
+});
+test("in-page scene controls reveal only the approached arrow and support swipes",()=>{
+ const element=()=>({events:{},dataset:{},addEventListener(k,f){this.events[k]=f;}});
+ const stage=element(),image=element(),prev=element(),next=element(),steps=[];
+ stage.closest=()=>null;stage.querySelectorAll=()=>[prev,next];image.parentElement=stage;
+ image.getBoundingClientRect=()=>({left:0,width:800,top:0,bottom:500});
+ const nav=installPhotoNavigation(image,d=>steps.push(d),{autoHint:false});
+ nav.setCount(2);const move=x=>stage.events.pointermove({pointerType:"mouse",clientX:x,clientY:100,target:image});
+ move(12);assert.equal(stage.dataset.arrows,"prev");move(400);assert.equal(stage.dataset.arrows,"");
+ move(778);assert.equal(stage.dataset.arrows,"next");next.events.click();stage.events.pointerleave({pointerType:"mouse"});
+ assert.equal(stage.dataset.arrows,"");
+ const touch={pointerType:"touch",pointerId:1,isPrimary:true,target:image,clientX:220,clientY:50};
+ stage.events.pointerdown(touch);stage.events.pointerup({...touch,clientX:390});
+ assert.deepEqual(steps,[1,-1]);nav.setCount(1);assert.equal(prev.hidden,true);assert.equal(next.hidden,true);
 });

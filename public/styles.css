@@ -549,8 +549,6 @@ html,body,*{scrollbar-width:none!important}
  #photo-list.compact-photo-grid .photo-edit{padding:8px}
  .photo-card-actions .subtle{width:34px;height:33px}
 }
-/* Directory portrait card matches the short reference while details remain vertical. */
-.character-record .cover{aspect-ratio:20/21}
 .character-record .character-name-strip{display:grid;place-items:center;min-height:54px;text-align:center;padding:9px 8px}
 .character-name-strip h2{line-height:1.35;margin:0}
 /* Two Cities photo navigation behavior; retain Fiction & Reality's colors. */
@@ -648,21 +646,25 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 }
 
 
-/* Compact, independently framed thumbnails above the text tabs. */
+/* Text-only cards retain the directory grid without a photo slot. */
+.text-record .record-open{display:flex;align-items:center;padding:16px 18px;min-height:64px;height:100%;white-space:normal}
+.text-record h2{margin:0;font-size:19px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:620px){.text-record .record-open{padding:12px 14px;min-height:54px}.text-record h2{font-size:17px}}
+
+/* One portrait crop per character photo, including the viewer previews. */
 .detail-gallery-strip{display:flex;flex-wrap:nowrap;gap:10px;margin-top:16px;overflow-x:auto;scrollbar-width:thin;padding:3px;scroll-padding-inline:3px}
-.detail-gallery-strip .detail-photo{display:block;flex:0 0 104px;min-width:0;white-space:normal}
-.detail-gallery-strip .cover,#photo-list.compact-photo-grid .photo-edit .cover.gallery-preview{width:100%;max-width:none;aspect-ratio:4/3;border-radius:8px}
+.detail-gallery-strip .detail-photo{display:block;flex:0 0 84px;min-width:0;white-space:normal}
+.character-detail .detail-gallery-strip .cover{width:100%;max-width:none;aspect-ratio:2/3;border-radius:8px}
+.portrait-thumbnails .viewer-thumbnail{aspect-ratio:2/3;position:relative}
+.portrait-thumbnails .viewer-thumbnail img{transform-origin:var(--x,50%) var(--y,50%);object-position:var(--x,50%) var(--y,50%);transform:scale(var(--zoom,1))}
 .detail-gallery-strip .cover img,.photo-edit .cover img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
 .detail-gallery-strip .detail-photo span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:4px 0 0;font-size:12px;line-height:1.5}
 .detail-gallery-strip .detail-photo:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:8px}
-#photo-list .frame-toggle{padding:4px 6px;font-size:12px;min-height:32px}
-#photo-list .photo-control:has(.frame-toggle){grid-template-columns:1fr auto;align-items:center}
-#photo-list .photo-control:has(.frame-toggle) .photo-caption,#photo-list .photo-control:has(.frame-toggle) .frame-toggle{grid-column:1/-1}
-#photo-list .photo-control:has(.frame-toggle) .photo-card-actions{gap:4px}
-#photo-list .photo-control:has(.frame-toggle) .photo-card-actions .subtle{width:26px;height:32px}
+#photo-list .character-photo-edit .photo-card-actions{gap:4px}
+#photo-list .character-photo-edit .photo-card-actions .subtle{width:26px;height:32px}
 @media(max-width:620px){
  .detail-gallery-strip{margin-top:12px;gap:8px}
- .detail-gallery-strip .detail-photo{flex-basis:84px}
+ .detail-gallery-strip .detail-photo{flex-basis:68px}
  .detail-tabs .editor-text-tablist button{word-break:normal;text-wrap:balance}
 }
 @container archive-content (max-width:365px){
@@ -673,19 +675,24 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .scene-gallery{margin-top:16px;min-width:0}
 .scene-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
 .scene-image{display:block;width:100%;height:auto;max-height:75dvh;border-radius:10px;object-fit:contain;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
-.scene-stage .photo-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:44px;background:#382b45ac;color:white;border:1px solid #ffffff78;border-radius:9px;display:grid;place-content:center}
+.scene-stage .photo-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:44px;background:#382b45ac;color:white;border:1px solid #ffffff78;border-radius:9px;display:grid;place-content:center;opacity:0;pointer-events:none;transition:opacity .15s ease}
 .scene-stage .photo-nav:first-child{left:10px}
 .scene-stage .photo-nav:last-child{right:10px}
 .scene-stage .photo-nav::before{content:"";width:9px;height:15px;background:currentColor;clip-path:polygon(76% 0,100% 13%,33% 50%,100% 87%,76% 100%,0 50%)}
 .scene-stage .photo-nav:last-child::before{transform:scaleX(-1)}
+.scene-stage[data-arrows="prev"] .photo-nav:first-child,.scene-stage[data-arrows="next"] .photo-nav:last-child,.scene-stage[data-arrows="both"] .photo-nav,.scene-stage .photo-nav:focus-visible{opacity:1;pointer-events:auto}
 .scene-stage .photo-nav:hover{background:#473456ed}
-.scene-gallery .viewer-thumbnails{border:0;margin-top:5px;padding:8px 3px;gap:8px}
+@media(prefers-reduced-motion:reduce){.scene-stage .photo-nav{transition:none}}
+.scene-gallery .viewer-thumbnails{border:0;margin-top:0;padding:8px 3px;gap:8px;user-select:none;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+.scene-gallery .viewer-thumbnails,.scene-gallery .viewer-thumbnail{cursor:grab}
+.scene-gallery .viewer-thumbnails.is-dragging,.scene-gallery .is-dragging .viewer-thumbnail{cursor:grabbing}
 .scene-gallery .viewer-thumbnail{flex-basis:90px;aspect-ratio:8/5;border-color:var(--line);opacity:.85}
 .scene-gallery .viewer-thumbnail[aria-pressed=true]{opacity:1;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.scene-photo-foot{display:flex;align-items:center;gap:12px;margin-top:10px;color:var(--sub);font-size:13px}
-.scene-photo-foot span{overflow-wrap:anywhere;flex:1}
+.scene-caption{font-size:17px;line-height:1.6;height:3.2em;margin:10px 0 4px;overflow:auto;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);scrollbar-width:thin}
+.scene-photo-foot{display:flex;justify-content:flex-end;margin-top:10px}
 .scene-photo-foot button{flex:none;font-size:12px;padding:6px 12px}
 @media(max-width:620px){
+ .scene-caption{font-size:16px}
  .scene-gallery .viewer-thumbnail{flex-basis:68px}
  .scene-stage .photo-nav{width:30px;height:38px}
  .scene-stage .photo-nav:first-child{left:5px}

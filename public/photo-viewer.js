@@ -54,7 +54,7 @@ export function photoEdge(x,left,width){
 
 // Teach the touch controls once per page, not on every album or photo.
 let touchHintShown=false;
-export function installPhotoNavigation(image,step){
+export function installPhotoNavigation(image,step,{keyboardTarget,autoHint=true}={}){
   const stage=image.parentElement,dialog=stage.closest("dialog");
   const [prev,next]=stage.querySelectorAll(".photo-nav");
   let enabled=false,gesture=null,timer=null;
@@ -73,7 +73,7 @@ export function installPhotoNavigation(image,step){
     if(count<2){reset();return;}
     if(enabled)return;
     enabled=true;
-    if(!touchHintShown&&matchMedia("(hover: none) and (pointer: coarse)").matches){
+    if(autoHint&&!touchHintShown&&matchMedia("(hover: none) and (pointer: coarse)").matches){
       touchHintShown=true;
       show("both");
     }
@@ -111,11 +111,48 @@ export function installPhotoNavigation(image,step){
       step(direction);
     });
   }
-  dialog.addEventListener("keydown",event=>{
+  const keys=keyboardTarget||dialog||stage;
+  keys.addEventListener("keydown",event=>{
     if(!enabled||!["ArrowLeft","ArrowRight"].includes(event.key))return;
     event.preventDefault();
     step(event.key==="ArrowLeft"?-1:1);
+    if(event.target.closest(".viewer-thumbnails"))keys.querySelector('.viewer-thumbnail[aria-pressed="true"]')?.focus({preventScroll:true});
   });
-  dialog.addEventListener("close",()=>{if(!dialog.open)reset();});
+  dialog?.addEventListener("close",()=>{if(!dialog.open)reset();});
   return {setCount,reset};
+}
+
+// Touch uses the browser's native horizontal scrolling. Capture the mouse only
+// once the drag threshold is crossed, so a normal click still selects a photo.
+export function installThumbnailDrag(strip){
+  let drag=null,suppressClick=false;
+  strip.addEventListener("pointerdown",e=>{
+    suppressClick=false;
+    if(e.pointerType!=="mouse"||e.button!==0||strip.scrollWidth<=strip.clientWidth)return;
+    drag={id:e.pointerId,x:e.clientX,left:strip.scrollLeft,active:false};
+  });
+  strip.addEventListener("pointermove",e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!e.buttons){end(e);return;}
+    const dx=e.clientX-drag.x;
+    if(!drag.active){
+      if(Math.abs(dx)<5)return;
+      drag.active=true;suppressClick=true;
+      strip.setPointerCapture(e.pointerId);strip.classList.add("is-dragging");
+    }
+    e.preventDefault();strip.scrollLeft=drag.left-dx;
+  });
+  function end(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    drag=null;strip.classList.remove("is-dragging");
+    if(strip.hasPointerCapture(e.pointerId))strip.releasePointerCapture(e.pointerId);
+  }
+  strip.addEventListener("pointerup",end);
+  strip.addEventListener("pointercancel",end);
+  strip.addEventListener("lostpointercapture",end);
+  strip.addEventListener("pointerleave",e=>{if(!drag?.active)end(e);});
+  strip.addEventListener("click",e=>{
+    if(!suppressClick||e.detail===0)return;
+    suppressClick=false;e.preventDefault();e.stopImmediatePropagation();
+  },true);
 }

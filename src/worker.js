@@ -3,7 +3,7 @@ import {validatePhoto} from "./photos.js";
 import {ensureSchema} from "./schema.js";
 
 const LIMIT=20;
-const GALLERY_KINDS=new Set(["characters","world","script","timeline"]);
+const PHOTO_KINDS=new Set(["characters","scenes","cg"]);
 const KINDS=new Set(["characters","world","script","timeline","scenes","cg"]);
 const FIELD_NAMES=new Set(["subtitle","genre","status","age","persona","residence","alias","role","appearance","personality","originalRole","awakening","trigger","originalFate","desire","actualFate","summary","description","rules","original","actual","time","location","relations","notes"]);
 function text(v,max=24000){
@@ -72,12 +72,13 @@ async function save(db,recordId,body){
     const p=body.photos[i],pid=id(p?.id);
     if(seen.has(pid))fail(400,"圖片重複。");seen.add(pid);
     const gallery=p.galleryFrame;
-    if(gallery!==undefined&&(!GALLERY_KINDS.has(kind)||!gallery||typeof gallery!=="object"||Array.isArray(gallery)))fail(400,"縮圖取景無效。");
+    if(gallery!==undefined&&(kind!=="characters"||!gallery||typeof gallery!=="object"||Array.isArray(gallery)))fail(400,"縮圖取景無效。");
     photos.push({id:pid,caption:text(p.caption||"",300),...readFrame(p),gallery:gallery&&readFrame(gallery),position:i});
   }
   if(photos.length){
     const rows=await db.prepare("SELECT id,record_id FROM fiction_photos WHERE id IN ("+photos.map(()=>"?").join(",")+")").bind(...photos.map(p=>p.id)).all();
     if(rows.results.length!==photos.length||rows.results.some(r=>r.record_id!==null&&r.record_id!==recordId))fail(400,"圖片不存在或已被其他資料使用。");
+    if(!PHOTO_KINDS.has(kind)&&rows.results.some(r=>!recordId||r.record_id!==recordId))fail(400,"此分類不支援新增圖片。");
     // Older multi-photo CG entries are not truncated. They may retain or remove
     // their already-attached images, but a new CG can attach only one photo.
     if(kind==="cg"&&photos.length>1&&(!old||rows.results.some(r=>r.record_id!==recordId)))fail(400,"每筆 CG 最多一張照片。");
@@ -86,11 +87,14 @@ async function save(db,recordId,body){
   const statements=[old?
     db.prepare("UPDATE fiction_records SET title=?,work_id=?,fields=?,links=?,updated_at=? WHERE id=?").bind(title,workId,stamp,rel,now,rid):
     db.prepare("INSERT INTO fiction_records(id,kind,work_id,title,fields,links,position,created_at,updated_at) VALUES(?,?,?,?,?,?,COALESCE((SELECT MAX(position)+1 FROM fiction_records WHERE kind=?),0),?,?)").bind(rid,kind,workId,title,stamp,rel,kind,now,now)];
-  const keep=photos.map(p=>p.id);
-  statements.push(keep.length?db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND id NOT IN ("+keep.map(()=>"?").join(",")+")").bind(rid,...keep):db.prepare("DELETE FROM fiction_photos WHERE record_id=?").bind(rid));
-  for(const p of photos){
-    statements.push(db.prepare("UPDATE fiction_photos SET record_id=?,caption=?,position=?,x=?,y=?,zoom=? WHERE id=? AND (record_id IS NULL OR record_id=?)").bind(rid,p.caption,p.position,p.x,p.y,p.zoom,p.id,rid));
-    if(p.gallery)statements.push(db.prepare("INSERT INTO fiction_gallery_frames(photo_id,x,y,zoom) VALUES(?,?,?,?) ON CONFLICT(photo_id) DO UPDATE SET x=excluded.x,y=excluded.y,zoom=excluded.zoom").bind(p.id,p.gallery.x,p.gallery.y,p.gallery.zoom));
+  // Text-only edits must not remove or overwrite photos from earlier versions.
+  if(PHOTO_KINDS.has(kind)){
+    const keep=photos.map(p=>p.id);
+    statements.push(keep.length?db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND id NOT IN ("+keep.map(()=>"?").join(",")+")").bind(rid,...keep):db.prepare("DELETE FROM fiction_photos WHERE record_id=?").bind(rid));
+    for(const p of photos){
+      statements.push(db.prepare("UPDATE fiction_photos SET record_id=?,caption=?,position=?,x=?,y=?,zoom=? WHERE id=? AND (record_id IS NULL OR record_id=?)").bind(rid,p.caption,p.position,p.x,p.y,p.zoom,p.id,rid));
+      if(p.gallery)statements.push(db.prepare("INSERT INTO fiction_gallery_frames(photo_id,x,y,zoom) VALUES(?,?,?,?) ON CONFLICT(photo_id) DO UPDATE SET x=excluded.x,y=excluded.y,zoom=excluded.zoom").bind(p.id,p.gallery.x,p.gallery.y,p.gallery.zoom));
+    }
   }
   await db.batch(statements);
   return json({id:rid},old?200:201);
