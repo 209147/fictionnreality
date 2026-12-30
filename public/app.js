@@ -236,7 +236,13 @@ function editor(k,r=null){
  $("#editor-title").textContent=(r?"編輯":"新增")+CATEGORIES[k].label;
  const fields=$("#fields");fields.replaceChildren();const title=k==="cg"?cgField("CG 名稱（選填）","title",r?.title,false,symbolControls,symbolController.signal):field(k==="characters"?"姓名":"名稱","title",r?.title);title.querySelector("input").required=k!=="cg";
  const grid=make("div","field-grid"),longFields=[];
- if(k==="characters")grid.append(title);else if(k!=="cg")fields.append(title);else grid.append(cgWorkField(r?.workId??""));
+ if(k==="cg")grid.append(cgWorkField(r?.workId??""));else{
+  // One companion field (such as world subtitle) pairs with the title.
+  // With two companion fields, leave the title full-width and pair the companions.
+  const shortCount=CATEGORIES[k].fields.filter(([, ,long])=>!long).length;
+  if(k!=="characters"&&shortCount!==1)title.classList.add("full");
+  grid.append(title);
+ }
  for(const [key,label,long] of CATEGORIES[k].fields){
   const multi=k==="characters"&&(key==="alias"||key==="role");
   const wrapper=k==="cg"?(long?cgField("圖片說明（選填）",key,r?.fields[key],true,symbolControls,symbolController.signal):cgCategoryField(r?.fields[key])):multi?characterMultiField(document,key,label,r?.fields[key]):field(label,key,r?.fields[key],!!long);
