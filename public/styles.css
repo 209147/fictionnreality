@@ -628,6 +628,7 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .character-detail .character-heading,.detail .world-heading{line-height:1.45;overflow-wrap:anywhere}
 .character-heading-name{font-size:inherit}
 .character-heading-extra,.character-heading-aliases,.world-heading-extra{font-family:var(--sans);font-size:clamp(17px,1.7vw,21px);font-weight:500;color:var(--heading);letter-spacing:0}
+.character-heading-extra,.character-heading-aliases{color:var(--muted)}
 .character-heading-aliases{display:block;overflow-wrap:anywhere;line-height:1.5}
 .detail-meta{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:14px}
 .detail-meta>div{display:grid;grid-template-columns:var(--detail-label-width,5em) minmax(0,1fr);gap:10px;align-items:baseline}
