@@ -81,8 +81,10 @@ function navigate(k){const direction=Object.keys(CATEGORIES).indexOf(k)<Object.k
 function openRecord(id){const r=records.find(x=>x.id===id);if(!r){notify("此資料已不存在。",true);return;}transitionPage(()=>{navStack.push(state());kind=r.kind;detailId=r.id;render();updateHash();window.scrollTo({top:0,behavior:"instant"});},1);}
 function back(){const s=navStack.pop();if(s)restore(s);else navigate(kind);}
 function nav(){const n=$("#nav"),left=n.scrollLeft,top=n.scrollTop;n.replaceChildren();
-  $(".archive-shell").classList.toggle("is-welcome",kind==="home"&&!detailId&&!query.trim());
-  for(const [k,v] of Object.entries(CATEGORIES)){
+  const welcome=kind==="home"&&!detailId&&!query.trim();
+  $(".archive-shell").classList.toggle("is-welcome",welcome);
+  $('meta[name="theme-color"]').content=welcome?"#282838":"#f2eef7";
+  for(const [k,v] of Object.entries(CATEGORIES).filter(([k])=>k!=="home")){
     const b=button("","nav-link"+(kind===k?" active":""),()=>navigate(k));
     b.append(make("span","nav-glyph",v.glyph),make("span","",v.label));if(kind===k)b.setAttribute("aria-current","page");n.append(b);
   }
@@ -253,5 +255,6 @@ async function init(){
  const editRequested=location.hash==="#edit"||new URLSearchParams(location.hash.slice(1)).get("edit")==="1";
  try{const [session]=await Promise.all([api("/api/session"),refresh()]);configured=session.configured;authorized=session.authorized;parseHash();syncControls();render();if(reloaded)window.scrollTo({top:0,behavior:"instant"});if(editRequested&&!authorized)loginDialog();}
  catch(e){loadError=e.message;render();notify(loadError,true);}
+ finally{document.documentElement.classList.remove("is-booting");}
 }
 nav();init();

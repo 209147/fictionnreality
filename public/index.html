@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="is-booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#f2eef7">
+<meta name="theme-color" content="#282838">
+<style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100vh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
+<link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間｜圖鑑</title>
-<link rel="stylesheet" href="/styles.css?v=flip-fade-17">
+<link rel="stylesheet" href="/styles.css?v=mobile-boot-18">
 </head>
 <body>
-<div class="archive-shell">
+<div class="archive-shell is-welcome">
   <aside class="sidebar">
-    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span><strong>虛實之間</strong><small>Between Fiction &amp; Reality</small></span></a>
+    <a class="brand" href="#home" title="返回歡迎頁" aria-label="虛實之間，返回歡迎頁"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span><strong>虛實之間</strong><small>Between Fiction &amp; Reality</small></span></a>
     <nav id="nav" aria-label="圖鑑分類"></nav>
     <div class="sidebar-bottom"><button class="account" id="manage">管理圖鑑</button><span id="session-note" class="muted">唯讀瀏覽</span></div>
   </aside>
@@ -60,6 +62,6 @@
  <div class="viewer-stage"><button id="prev-photo" aria-label="上一張">‹</button><img id="viewer-image" alt=""><button id="next-photo" aria-label="下一張">›</button></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
 </dialog>
-<script type="module" src="/app.js?v=flip-fade-17"></script>
+<script type="module" src="/app.js?v=mobile-boot-18"></script>
 </body>
 </html>
