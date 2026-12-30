@@ -41,7 +41,7 @@ export function createMarkdownEditor(field){
   view.className="markdown-editor";view.dataset.field=field.name;
   view.contentEditable="plaintext-only";view.setAttribute("role","textbox");view.setAttribute("aria-multiline","true");view.setAttribute("aria-label",field.getAttribute("aria-label")||field.name);
   view.setAttribute("aria-placeholder",field.placeholder||"");view.dataset.placeholder=field.placeholder||"";
-  view.spellcheck=field.spellcheck;view.style.setProperty("--editor-rows",String(Math.max(1,field.rows)));
+  view.spellcheck=false;field.spellcheck=false;view.style.setProperty("--editor-rows",String(Math.max(1,field.rows)));
   field.hidden=true;field.after(view);
   let composing=false,last=field.value,history=[],future=[],restoring=false;
   const normalized=s=>s.replace(/\r\n?/g,"\n").replace(/\u00a0/g," ");

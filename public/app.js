@@ -1,5 +1,5 @@
 import {parseInline} from "./format.js";
-import {createMarkdownEditor} from "./markdown-editor.js?v=editor-tabs-21";
+import {createMarkdownEditor} from "./markdown-editor.js?v=quote-spell-23";
 import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
 import {prepareCharacterPhoto} from "./character-photo.js";
 import {wrapPhotoIndex,createWheelPager,swipePhotoStep} from "./photo-viewer.js";
@@ -176,7 +176,7 @@ function render(){if(pageTurn)pageTurn.cancel();nav();content.replaceChildren();
 function field(label,name,value,long=false){
  const wrap=make(long?"div":"label","field"+(long?" full":""));
  if(!long)wrap.append(make("span","",label));
- const input=make(long?"textarea":"input");input.name=name;input.value=value||"";input.maxLength=long?24000:160;wrap.append(input);
+ const input=make(long?"textarea":"input");input.name=name;input.value=value||"";input.spellcheck=false;input.maxLength=long?24000:160;wrap.append(input);
  if(long){input.rows=8;input.setAttribute("aria-label",label);input.placeholder="輸入"+label;createMarkdownEditor(input);}
  return wrap;
 }
@@ -191,11 +191,7 @@ function editor(k,r=null){
   if(long)longFields.push({name:key,label,wrapper});else grid.append(wrapper);
  }
  fields.append(grid);mountEditorTextTabs(fields,longFields);
- $("#relation-search").value="";renderRelations();renderPhotos();$("#delete-button").hidden=!r;$("#editor-error").textContent="";$("#editor-dialog").showModal();
-}
-function renderRelations(){const list=$("#relations-list");list.replaceChildren();const q=$("#relation-search").value.trim().toLowerCase();const possible=records.filter(r=>r.id!==editing?.id&&(!q||[r.title,titleFor(r)].join(" ").toLowerCase().includes(q)));
- if(!possible.length)list.append(make("span","muted","沒有符合的資料。"));
- for(const r of possible){const lab=make("label","relation-option"),input=make("input");input.type="checkbox";input.checked=editLinks.has(r.id);input.onchange=()=>{dirty=true;if(input.checked)editLinks.add(r.id);else editLinks.delete(r.id);};lab.append(input,make("span","",r.title+" · "+titleFor(r)));list.append(lab);}
+ renderPhotos();$("#delete-button").hidden=!r;$("#editor-error").textContent="";$("#editor-dialog").showModal();
 }
 function renderPhotos(){const target=$("#photo-list");target.replaceChildren();editPhotos.forEach((p,i)=>{
  const tile=make("div","photo-edit"),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
@@ -206,7 +202,6 @@ function renderPhotos(){const target=$("#photo-list");target.replaceChildren();e
  tile.draggable=true;tile.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",String(i)));tile.addEventListener("dragover",e=>e.preventDefault());tile.addEventListener("drop",e=>{e.preventDefault();const from=Number(e.dataTransfer.getData("text/plain"));if(movePhotoRecord(editPhotos,from,i)){dirty=true;renderPhotos();}});
  });}
 function setBusy(value){busy=value;$("#save-button").disabled=value;$("#delete-button").disabled=value;$("#photo-input").disabled=value;$("#save-button").textContent=value?"處理中…":"儲存";}
-$("#relation-search").oninput=renderRelations;
 $("#editor-form").addEventListener("input",()=>dirty=true);
 $("#photo-input").onchange=async e=>{if(busy)return;const input=e.target,files=[...input.files];input.value="";
  if(!files.length)return;if(editPhotos.length+files.length>20){$("#editor-error").textContent="每筆最多 20 張圖片。";return;}
