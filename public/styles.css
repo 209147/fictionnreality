@@ -526,3 +526,57 @@ html,body,*{scrollbar-width:none!important}
 /* Scene entries: two balanced rows, followed immediately by the photo section. */
 .scene-field-grid{align-items:start}
 .scene-brief-field .markdown-editor{height:47px;min-height:47px;padding:10px 12px;line-height:1.8;resize:vertical}
+
+/* All upload cards use a compact vertical layout, with only reset and remove controls. */
+#photo-list.compact-photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,174px),1fr));gap:10px}
+#photo-list.portrait-photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,144px),1fr));gap:9px}
+#photo-list.compact-photo-grid .photo-edit{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;align-self:start;gap:6px;margin:0;padding:10px;min-width:0;position:relative;transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease;touch-action:pan-y}
+#photo-list.compact-photo-grid .landscape-photo-edit .cover{width:100%;max-width:none;aspect-ratio:1600/980;justify-self:center}
+#photo-list.compact-photo-grid .photo-control{display:grid;gap:5px;min-width:0}
+#photo-list.compact-photo-grid .photo-caption{width:100%;height:32px;min-width:0;padding:5px 7px;font-size:12px}
+.photo-card-actions{display:flex;justify-content:center;align-items:center;gap:6px;min-width:0}
+.photo-card-actions .subtle{display:grid;place-items:center;width:30px;height:29px;min-width:0;padding:0;font-size:19px;line-height:1;border-radius:6px}
+.photo-card-actions .photo-remove{color:#a45a70}
+.photo-card-actions .photo-remove:hover{background:#f8e7ed;border-color:#d7b2c0;color:#a13f60}
+.photo-sort-tile:focus-visible{outline:2px solid #b7a7cd;outline-offset:2px}
+#photo-list .photo-sort-selected{border-color:#a58bbd;box-shadow:0 0 0 2px #bda8d370;background:#f7f1fb}
+#photo-list .photo-sort-target{border-color:#9477ae;box-shadow:0 0 0 2px #ad95c9;background:#eee4f5}
+#photo-list .photo-sort-dragging{opacity:.57}
+.photo-cover-label{z-index:3}
+@media(max-width:620px){
+ #photo-list.compact-photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
+ #photo-list.portrait-photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:7px}
+ #photo-list.compact-photo-grid .photo-edit{padding:8px}
+ .photo-card-actions .subtle{width:34px;height:33px}
+}
+/* Directory portrait card matches the short reference while details remain vertical. */
+.character-record .cover{aspect-ratio:20/21}
+.character-record .character-name-strip{display:grid;place-items:center;min-height:54px;text-align:center;padding:9px 8px}
+.character-name-strip h2{line-height:1.35;margin:0}
+/* Two Cities photo navigation behavior; retain Fiction & Reality's colors. */
+.card-carousel{touch-action:pan-y pinch-zoom}
+.card-carousel .card-carousel-image{position:absolute;z-index:1;inset:0;width:100%;height:100%;background:#e9e1ef;opacity:0;transition:opacity .32s ease;pointer-events:none}
+.card-carousel .card-carousel-image.is-visible{opacity:1}
+.viewer-stage,.viewer-stage:has(#prev-photo[hidden]){position:relative;container-type:size;display:flex;align-items:center;justify-content:center;width:100%;height:min(65dvh,calc(100dvh - 204px));min-height:110px;--photo-width:min(100cqw,calc(100cqh / var(--photo-height-ratio,1)));--photo-inset:max(5px,calc((100cqw - var(--photo-width)) / 2 + 5px))}
+.viewer-stage #viewer-image{width:var(--photo-width);height:100%;max-height:none;max-width:100%;min-width:0;min-height:0;display:block;object-fit:contain;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
+.viewer-stage .photo-nav{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:42px;height:48px;display:grid;place-items:center;line-height:1;font-size:30px;color:#f6edf9;background:#332940bc;border:1px solid #e7dbef80;border-radius:8px;opacity:0;pointer-events:none;padding:0}
+.viewer-stage #prev-photo{left:var(--photo-inset)}
+.viewer-stage #next-photo{right:var(--photo-inset)}
+.viewer-stage[data-arrows="both"] .photo-nav,.viewer-stage[data-arrows="prev"] #prev-photo,.viewer-stage[data-arrows="next"] #next-photo,.viewer-stage .photo-nav:focus-visible{opacity:1;pointer-events:auto}
+.viewer-stage .photo-nav:hover{background:#443450ef}
+.viewer-thumbnails{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;overscroll-behavior:contain;padding:8px 6px;margin-top:8px;border-top:1px solid #ffffff1f;scrollbar-width:thin}
+.viewer-thumbnail{flex:0 0 56px;aspect-ratio:1;padding:2px;border:1px solid #ffffff35;border-radius:6px;background:#fff1;opacity:.65;overflow:hidden}
+.viewer-thumbnail img{width:100%;height:100%;border-radius:4px;object-fit:cover;display:block;pointer-events:none}
+.viewer-thumbnail:first-child{margin-left:auto}
+.viewer-thumbnail:last-child{margin-right:auto}
+.viewer-thumbnail:hover,.viewer-thumbnail[aria-pressed=true]{opacity:1;border-color:#d8c2eb;background:#b9a1d22b}
+.viewer-thumbnail[aria-pressed=true]{box-shadow:0 0 0 1px #c3a7df}
+.viewer .close:hover{color:#fff;background:#ffffff24}
+@media(max-width:620px){.viewer-stage .photo-nav{width:36px;height:46px}.viewer-thumbnail{flex-basis:48px}.viewer-thumbnails{gap:5px;padding:6px 3px}}
+
+/* Every interactive button transitions in both directions, including all × buttons. */
+button,.button{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease,transform .2s ease}
+:where(button:not(:disabled):not(.record-open):not(.welcome-category):not(.detail-photo):not(.photo-nav):not(.viewer-thumbnail)):hover{background-color:#eee6f3}
+.danger:hover{background:#f6e3eb;border-color:#d7aebd}
+.archive-select-trigger:hover{background:#f7f2fa;border-color:#cbbbd8}
+@media(prefers-reduced-motion:reduce){button,.button,.card-carousel .card-carousel-image{transition:none}}

@@ -4,10 +4,11 @@ import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.
 import {createMarkdownEditor} from "./markdown-editor.js?v=floating-30";
 import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
 import {characterMultiField,formatCharacterField} from "./character-fields.js?v=feather-29";
-import {mountPhotoFrame} from "./photo-frame.js?v=feather-29";
+import {mountPhotoFrame} from "./photo-frame.js?v=photo-cards-34";
 import {prepareCharacterPhoto} from "./character-photo.js";
-import {wrapPhotoIndex,createWheelPager,swipePhotoStep} from "./photo-viewer.js";
-import {movePhotoRecord} from "./photo-sort.js";
+import {wrapPhotoIndex,createWheelPager,installPhotoNavigation} from "./photo-viewer.js?v=photo-cards-34";
+import {installCardCarousel} from "./card-carousel.js?v=photo-cards-34";
+import {mountPhotoCardSort} from "./photo-sort.js?v=photo-cards-34";
 
 const CATEGORIES={
   home:{label:"首頁",glyph:"⌂"},
@@ -24,7 +25,7 @@ const $=s=>document.querySelector(s);
 let symbolController=null;
 let cgWorks=[],workDialogBusy=false;
 const CG_CATEGORIES=["劇情CG","人物CG","互動CG","特別CG"];
-let records=[],authorized=false,configured=false,loaded=false,loadError="",kind="home",query="",page=1,detailId="",navStack=[],editing=null,editPhotos=[],editLinks=new Set(),busy=false,dirty=false,viewerPhotos=[],viewerIndex=0,viewerTitle="",touchStart=null;
+let records=[],authorized=false,configured=false,loaded=false,loadError="",kind="home",query="",page=1,detailId="",navStack=[],editing=null,editPhotos=[],editLinks=new Set(),busy=false,dirty=false,viewerPhotos=[],viewerIndex=0,viewerTitle="";
 const content=$("#content");
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,cls,fn)=>{const b=make("button",cls,text);b.type="button";b.onclick=fn;return b;};
@@ -125,8 +126,9 @@ function md(target,value,highlight=false){target.replaceChildren();for(const lin
   if(txt)inline(e,txt,highlight);else e.append(make("br"));target.append(e);
 }}
 function recordTitle(tag,r){const title=make(tag,"",displayTitle(r));if(r.kind==="cg")renderCGSymbolText(title,displayTitle(r));return title;}
+function applyPhotoFrame(img,photo){img.style.setProperty("--x",(photo.frameX??50)+"%");img.style.setProperty("--y",(photo.frameY??50)+"%");img.style.setProperty("--zoom",(photo.frameZoom??100)/100);}
 function cover(photo,glyph){const d=make("div","cover");
- if(photo){const img=make("img");img.src=photo.url;img.alt=photo.caption||"";img.loading="lazy";img.style.setProperty("--x",(photo.frameX??50)+"%");img.style.setProperty("--y",(photo.frameY??50)+"%");img.style.setProperty("--zoom",(photo.frameZoom??100)/100);d.append(img);}
+ if(photo){const img=make("img");img.src=photo.url;img.alt=photo.caption||"";img.loading="lazy";img.draggable=false;applyPhotoFrame(img,photo);d.append(img);}
  else d.append(make("span","cover-placeholder",glyph));return d;
 }
 function filtered(k){const q=query.trim().toLocaleLowerCase();let out=records.filter(r=>(k==="home"||r.kind===k)&&(!q||[displayTitle(r),titleFor(r),workTitle(r),...CATEGORIES[r.kind].fields.map(([key])=>r.fields[key]),...r.photos.map(p=>p.caption)].some(x=>String(x||"").toLocaleLowerCase().includes(q))));
@@ -149,13 +151,18 @@ function home(){
 }
 function recordGrid(list){const grid=make("div","records"+(kind==="characters"?" character-records":""));
  for(const r of list){const card=make("article","record-card"+(r.kind==="characters"?" character-record":"")),b=button("","record-open",()=>openRecord(r.id));
- b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));const body=make("div","record-body");
- body.append(make("div","category",titleFor(r)),recordTitle("h2",r));
- const small=r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||(r.kind==="timeline"?r.fields.time:"");
- if(r.kind==="cg"){const meta=[workTitle(r),small].filter(Boolean).join(" · ");if(meta)body.append(make("small","",meta));}else if(small)body.append(make("small","",small));
- const summary=r.fields.summary||(r.kind!=="cg"&&r.kind!=="scenes"&&(r.fields.description||r.fields.original||r.fields.originalFate));if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,value,true);else p.textContent=value;body.append(p);}
- if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));b.append(body);card.append(b);
- grid.append(card);
+ const portrait=cover(r.photos[0],CATEGORIES[r.kind].glyph);b.append(portrait);const body=make("div","record-body");
+ if(r.kind==="characters"&&kind==="characters"){
+  body.classList.add("character-name-strip");body.append(recordTitle("h2",r));
+ }else{
+  body.append(make("div","category",titleFor(r)),recordTitle("h2",r));
+  const small=r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||(r.kind==="timeline"?r.fields.time:"");
+  if(r.kind==="cg"){const meta=[workTitle(r),small].filter(Boolean).join(" · ");if(meta)body.append(make("small","",meta));}else if(small)body.append(make("small","",small));
+  const summary=r.fields.summary||(r.kind!=="cg"&&r.kind!=="scenes"&&(r.fields.description||r.fields.original||r.fields.originalFate));if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,value,true);else p.textContent=value;body.append(p);}
+  if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));
+ }
+ b.append(body);card.append(b);grid.append(card);
+ if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:applyPhotoFrame});
  }return grid;
 }
 function directory(){
@@ -256,7 +263,7 @@ function editor(k,r=null){
  }
  fields.append(grid);if(k==="cg"){fields.append(title);for(const entry of longFields)fields.append(entry.wrapper);mountCGSymbolPickers($("#editor-form"),symbolControls,records.filter(x=>x.kind==="cg").map(x=>({title:x.title,description:x.fields.summary})),symbolController.signal);}else mountEditorTextTabs(fields,longFields);
  $("#editor-photos").hidden=!PHOTO_KINDS.has(k);$("#editor-photos-heading").textContent=k==="cg"?"CG 照片":"圖片";
- if(PHOTO_KINDS.has(k))renderPhotos();else $("#photo-list").replaceChildren();
+ if(PHOTO_KINDS.has(k))renderPhotos();else{photoSorter?.cancel();photoSorter=null;$("#photo-list").replaceChildren();}
  $("#delete-button").hidden=!r;$("#editor-error").textContent="";
  const dialog=$("#editor-dialog"),body=dialog.querySelector(".editor-body");
  // Measure the opening size once, then keep the modal stable while rows/photos grow.
@@ -266,25 +273,21 @@ function editor(k,r=null){
  if(height>0)dialog.style.setProperty("--editor-open-height",height+"px");
  body.scrollTop=0;
 }
-function renderPhotos(){const target=$("#photo-list"),compact=editing.kind==="characters";target.classList.toggle("compact-photo-grid",compact);target.replaceChildren();let dragFrom=null;
+let photoSorter=null;
+function renderPhotos(){
+ const target=$("#photo-list"),portrait=editing.kind==="characters";
+ photoSorter?.cancel();photoSorter=null;
+ target.classList.add("compact-photo-grid");target.classList.toggle("portrait-photo-grid",portrait);target.replaceChildren();
  editPhotos.forEach((p,i)=>{
- const tile=make("div","photo-edit"+(compact?" character-photo-edit":"")),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
- if(compact&&i===0)preview.append(make("span","photo-cover-label","封面"));
- const caption=make("input");caption.placeholder="照片說明";caption.setAttribute("aria-label","第 "+(i+1)+" 張照片說明");caption.className="photo-caption";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};controls.append(caption);
- mountPhotoFrame(preview,p,controls,()=>{dirty=true;},{compact});
- const tools=make("div","tools");
- const toolButton=(label,short,fn,cls="")=>{const b=button(compact?short:label==="拖曳排序"?"⠿ 拖曳排序":label,cls,fn);b.title=label;b.setAttribute("aria-label",label);return b;};
- if(editPhotos.length>1){
-  const handle=toolButton("拖曳排序","⠿",()=>{},"photo-sort-handle");handle.draggable=true;
-  handle.addEventListener("dragstart",e=>{dragFrom=i;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(i));});
-  handle.addEventListener("dragend",()=>{dragFrom=null;});tools.append(handle);
- }
- if(i>0)tools.append(toolButton("設為封面","封面",()=>{movePhotoRecord(editPhotos,i,0);dirty=true;renderPhotos()}),toolButton(compact?"往前移":"↑ 上移",compact?"‹":"↑",()=>{movePhotoRecord(editPhotos,i,i-1);dirty=true;renderPhotos()}));
- if(i<editPhotos.length-1)tools.append(toolButton(compact?"往後移":"↓ 下移",compact?"›":"↓",()=>{movePhotoRecord(editPhotos,i,i+1);dirty=true;renderPhotos()}));
- tools.append(toolButton("移除","×",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos()}));controls.append(tools);target.append(tile);
- tile.addEventListener("dragover",e=>{if(dragFrom!==null){e.preventDefault();e.dataTransfer.dropEffect="move";}});
- tile.addEventListener("drop",e=>{if(dragFrom===null)return;e.preventDefault();const from=dragFrom;dragFrom=null;if(movePhotoRecord(editPhotos,from,i)){dirty=true;renderPhotos();}});
+  const tile=make("div","photo-edit"+(portrait?" character-photo-edit":" landscape-photo-edit")),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
+  if(i===0)preview.append(make("span","photo-cover-label","封面"));
+  const caption=make("input");caption.placeholder="照片說明，非必填";caption.setAttribute("aria-label","第 "+(i+1)+" 張照片說明，非必填");caption.className="photo-caption";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};controls.append(caption);
+  const tools=make("div","photo-card-actions");
+  mountPhotoFrame(preview,p,tools,()=>{dirty=true;});
+  const remove=button("×","subtle photo-remove",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除第 "+(i+1)+" 張照片");
+  tools.append(remove);controls.append(tools);target.append(tile);
  });
+ photoSorter=mountPhotoCardSort(target,editPhotos,()=>{dirty=true;renderPhotos();},{canSort:()=>!busy});
 }
 function setBusy(value){busy=value;$("#save-button").disabled=value;$("#delete-button").disabled=value;$("#photo-input").disabled=value;$("#save-button").textContent=value?"處理中…":"儲存";}
 $("#editor-form").addEventListener("input",()=>dirty=true);
@@ -319,18 +322,41 @@ for(const dialog of document.querySelectorAll("dialog")){
  });
  dialog.addEventListener("close",()=>{startedOutside=false;});
 }
-$("#editor-dialog").addEventListener("close",()=>{symbolController?.abort();symbolController=null;});
+$("#editor-dialog").addEventListener("close",()=>{symbolController?.abort();symbolController=null;photoSorter?.cancel();photoSorter=null;});
 $("#editor-dialog").addEventListener("cancel",e=>{e.preventDefault();closeDialog(e.target);});
 $("#cg-work-dialog").addEventListener("cancel",e=>{e.preventDefault();closeDialog(e.target);});
 
-function viewer(r,i){viewerPhotos=r.photos;viewerIndex=i;viewerTitle=displayTitle(r);wheel.reset();$("#viewer").showModal();showPhoto();}
-function showPhoto(){const p=viewerPhotos[viewerIndex];if(!p)return;$("#viewer-image").src=p.url;$("#viewer-image").alt=p.caption||viewerTitle;$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;$("#viewer-caption").textContent=p.caption||viewerTitle;$("#prev-photo").hidden=$("#next-photo").hidden=viewerPhotos.length<2;$("#download-photo").textContent=p.mime==="image/gif"?"下載 GIF":"下載 PNG";}
-function step(delta){viewerIndex=wrapPhotoIndex(viewerIndex,delta,viewerPhotos.length);showPhoto();}
-const wheel=createWheelPager(step);$("#viewer").addEventListener("wheel",e=>wheel.handle(e),{passive:false});
-$("#prev-photo").onclick=()=>step(-1);$("#next-photo").onclick=()=>step(1);
-$("#viewer").addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowLeft"?-1:1);}});
-$("#viewer-image").addEventListener("touchstart",e=>{const t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};},{passive:true});
-$("#viewer-image").addEventListener("touchend",e=>{if(!touchStart)return;const t=e.changedTouches[0],s=swipePhotoStep(t.clientX-touchStart.x,t.clientY-touchStart.y);if(s)step(s);touchStart=null;},{passive:true});
+function mountViewerThumbnails(){
+ const strip=$("#viewer-thumbnails");strip.replaceChildren();strip.hidden=viewerPhotos.length<2;
+ if(strip.hidden)return;
+ viewerPhotos.forEach((p,i)=>{
+  const thumb=button("","viewer-thumbnail",()=>{viewerIndex=i;showPhoto();});
+  thumb.setAttribute("aria-label","查看第 "+(i+1)+" 張照片");
+  const img=make("img");img.src=p.url;img.alt="";img.loading="lazy";img.draggable=false;thumb.append(img);strip.append(thumb);
+ });
+}
+function selectViewerThumbnail(){
+ const strip=$("#viewer-thumbnails");Array.from(strip.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===viewerIndex)));
+ const active=strip.children[viewerIndex];if(!active||!strip.clientWidth)return;
+ const bounds=strip.getBoundingClientRect(),rect=active.getBoundingClientRect();
+ if(rect.left<bounds.left)strip.scrollLeft+=rect.left-bounds.left-3;
+ else if(rect.right>bounds.right)strip.scrollLeft+=rect.right-bounds.right+3;
+}
+function viewer(r,i){
+ if(!r.photos.length)return;viewerPhotos=r.photos;viewerIndex=i;viewerTitle=displayTitle(r);wheel.reset();photoNav.reset();
+ mountViewerThumbnails();showPhoto();$("#viewer").showModal();selectViewerThumbnail();
+}
+function showPhoto(){
+ const p=viewerPhotos[viewerIndex];if(!p)return;
+ const image=$("#viewer-image");if(image.getAttribute("src")!==p.url)image.src=p.url;
+ image.alt=p.caption||viewerTitle;$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;
+ $("#viewer-caption").textContent=p.caption||viewerTitle;photoNav.setCount(viewerPhotos.length);
+ $("#download-photo").textContent=p.mime==="image/gif"?"下載 GIF":"下載 PNG";selectViewerThumbnail();
+}
+function step(delta){if(viewerPhotos.length<2)return;viewerIndex=wrapPhotoIndex(viewerIndex,delta,viewerPhotos.length);showPhoto();}
+const wheel=createWheelPager(step),photoNav=installPhotoNavigation($("#viewer-image"),step);
+$("#viewer").addEventListener("wheel",e=>wheel.handle(e),{passive:false});
+$("#viewer").addEventListener("close",()=>{$("#viewer-thumbnails").replaceChildren();$("#viewer-thumbnails").hidden=true;});
 $("#download-photo").onclick=async()=>{const p=viewerPhotos[viewerIndex];try{let blob,ext;if(p.mime==="image/gif"){blob=await (await fetch(p.url)).blob();ext="gif";}else{const img=$("#viewer-image");await img.decode();const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext("2d").drawImage(img,0,0);blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));ext="png";canvas.width=0;canvas.height=0;}if(!blob)throw Error();const url=URL.createObjectURL(blob),a=make("a");a.href=url;a.download=(p.caption||viewerTitle||"圖鑑圖片").replace(/[\\/:*?"<>|]/g,"_")+"."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}catch{alert("圖片下載失敗，請稍後再試。");}};
 function loginDialog(){if(!configured)$("#login-note").textContent="尚未設定編輯密碼及工作階段密鑰，請先完成 Cloudflare Secrets 設定。";else $("#login-note").textContent="請輸入編輯密碼。";$("#login-error").textContent="";$("#login-form").reset();$("#login-dialog").showModal();}
 $("#manage").onclick=async()=>{if(!authorized){loginDialog();return;}try{await api("/api/logout","POST");authorized=false;syncControls();render();updateHash();notify("已登出管理。");}catch(e){notify(e.message,true)}};

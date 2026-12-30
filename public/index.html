@@ -8,12 +8,12 @@
 <style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100vh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
 <link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間 Between Fiction &amp; Reality</title>
-<link rel="stylesheet" href="/styles.css?v=scene-33">
+<link rel="stylesheet" href="/styles.css?v=photo-cards-34">
 </head>
 <body>
 <div class="archive-shell is-welcome">
   <aside class="sidebar">
-    <a class="brand" href="#home" title="返回歡迎頁" aria-label="虛實之間，返回歡迎頁"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span><strong>虛實之間</strong><small>Between Fiction &amp; Reality</small></span></a>
+    <a class="brand" href="#home" aria-label="虛實之間，返回歡迎頁"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span><strong>虛實之間</strong><small>Between Fiction &amp; Reality</small></span></a>
     <nav id="nav" aria-label="圖鑑分類"></nav>
     <div class="sidebar-bottom"><button class="account" id="manage">管理圖鑑</button><span id="session-note" class="muted">唯讀瀏覽</span></div>
   </aside>
@@ -46,7 +46,7 @@
   <div id="fields"></div>
   <section class="edit-section" id="editor-photos">
    <div class="section-head"><h3 id="editor-photos-heading">圖片</h3><label class="button subtle">加入圖片<input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>
-   <p class="muted">最多 20 張，第一張為封面；可直接拖曳取景、縮放、排序及填寫說明。</p>
+   <p class="muted">最多 20 張，第一張為封面；照片內拖曳取景、滾輪縮放，點選兩張交換或拖曳卡片外框排序。</p>
    <div id="photo-list"></div>
   </section>
   </div>
@@ -64,9 +64,10 @@
 </dialog>
 <dialog id="viewer" class="viewer">
  <div class="viewer-head"><span id="viewer-count"></span><button class="close" data-close aria-label="關閉">×</button></div>
- <div class="viewer-stage"><button id="prev-photo" aria-label="上一張">‹</button><img id="viewer-image" alt=""><button id="next-photo" aria-label="下一張">›</button></div>
+ <div class="viewer-stage"><button id="prev-photo" class="photo-nav" aria-label="上一張">‹</button><img id="viewer-image" alt="" draggable="false"><button id="next-photo" class="photo-nav" aria-label="下一張">›</button></div>
+ <div id="viewer-thumbnails" class="viewer-thumbnails" hidden></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
 </dialog>
-<script type="module" src="/app.js?v=scene-33"></script>
+<script type="module" src="/app.js?v=photo-cards-34"></script>
 </body>
 </html>
