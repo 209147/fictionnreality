@@ -195,7 +195,14 @@ function editor(k,r=null){
   if(long)longFields.push({name:key,label,wrapper});else grid.append(wrapper);
  }
  fields.append(grid);mountEditorTextTabs(fields,longFields);
- renderPhotos();$("#delete-button").hidden=!r;$("#editor-error").textContent="";$("#editor-dialog").showModal();
+ renderPhotos();$("#delete-button").hidden=!r;$("#editor-error").textContent="";
+ const dialog=$("#editor-dialog"),body=dialog.querySelector(".editor-body");
+ // Measure the opening size once, then keep the modal stable while rows/photos grow.
+ dialog.style.removeProperty("--editor-open-height");
+ dialog.showModal();
+ const height=dialog.getBoundingClientRect().height;
+ if(height>0)dialog.style.setProperty("--editor-open-height",height+"px");
+ body.scrollTop=0;
 }
 function renderPhotos(){const target=$("#photo-list");target.replaceChildren();let dragFrom=null;
  editPhotos.forEach((p,i)=>{

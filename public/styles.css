@@ -318,3 +318,33 @@ html,body,*{scrollbar-width:none!important}
 .photo-frame-hint{font-size:12px;color:var(--sub);line-height:1.5}
 .photo-sort-handle{cursor:grab}
 @media(max-width:620px){.photo-edit{grid-template-columns:minmax(0,1fr)}.photo-edit .cover{max-width:none;width:100%}}
+
+/* The editor is a fixed-size shell. Only its body scrolls as fields and images grow. */
+#editor-dialog{
+ padding:0;overflow:hidden;
+ height:var(--editor-open-height,auto);
+ max-height:min(935px,calc(100dvh - 72px));
+}
+#editor-dialog[open]{display:flex;flex-direction:column}
+#editor-form{
+ display:flex;flex:1 1 auto;flex-direction:column;min-height:0;max-height:inherit;
+ width:100%;overflow:hidden;
+}
+#editor-form>.dialog-head{
+ flex:0 0 auto;margin:0 var(--dialog-pad);padding:var(--dialog-pad) 0 16px;
+}
+.editor-body{
+ flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior:contain;padding:14px var(--dialog-pad) 16px;
+ scrollbar-width:none;
+}
+#editor-form>.form-error{flex:0 0 auto;margin:4px var(--dialog-pad) 8px;overflow-wrap:anywhere}
+#editor-form>.form-error:empty{display:none}
+#editor-dialog .form-actions{
+ position:static;flex:0 0 auto;margin:0 var(--dialog-pad);
+ padding:15px 0 clamp(16px,2.2svh,22px);background:transparent;
+}
+@media(max-width:760px),(max-height:620px){
+ #editor-dialog{max-height:calc(100dvh - 24px)}
+ #editor-form>.dialog-head{padding-top:14px;padding-bottom:12px}
+}

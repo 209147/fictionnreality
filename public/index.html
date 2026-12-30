@@ -8,7 +8,7 @@
 <style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100vh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
 <link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間 Between Fiction &amp; Reality</title>
-<link rel="stylesheet" href="/styles.css?v=characters-crop-24">
+<link rel="stylesheet" href="/styles.css?v=fixed-editor-25">
 </head>
 <body>
 <div class="archive-shell is-welcome">
@@ -42,12 +42,14 @@
 <dialog id="editor-dialog" class="editor">
  <form id="editor-form">
   <div class="dialog-head"><h2 id="editor-title">新增資料</h2><button type="button" class="close" data-close aria-label="關閉">×</button></div>
+  <div class="editor-body">
   <div id="fields"></div>
   <section class="edit-section">
    <div class="section-head"><h3>圖片</h3><label class="button subtle">加入圖片<input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>
    <p class="muted">最多 20 張，第一張為封面；可直接拖曳取景、縮放、排序及填寫說明。</p>
    <div id="photo-list"></div>
   </section>
+  </div>
   <p class="form-error" id="editor-error" role="alert"></p>
   <div class="form-actions"><button id="delete-button" type="button" class="danger" hidden>刪除資料</button><button type="submit" class="primary" id="save-button">儲存</button><button type="button" class="subtle" data-close>取消</button></div>
  </form>
@@ -57,6 +59,6 @@
  <div class="viewer-stage"><button id="prev-photo" aria-label="上一張">‹</button><img id="viewer-image" alt=""><button id="next-photo" aria-label="下一張">›</button></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
 </dialog>
-<script type="module" src="/app.js?v=characters-crop-24"></script>
+<script type="module" src="/app.js?v=fixed-editor-25"></script>
 </body>
 </html>
