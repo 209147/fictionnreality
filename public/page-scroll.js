@@ -1,12 +1,16 @@
-export function scrollButtonVisibility(scrollTop,scrollHeight,viewportHeight){
+export function scrollButtonVisibility(scrollTop,scrollHeight,viewportHeight,contentEnd=scrollHeight){
  const distance=Math.max(0,scrollHeight-viewportHeight);
  const y=Math.min(distance,Math.max(0,scrollTop));
- return {up:y>1,down:distance-y>1};
+ // Footer spacing and the space reserved for the buttons are not scrollable content.
+ if(contentEnd<=viewportHeight+1)return {up:false,down:false};
+ return {up:y>1,down:Math.min(distance,contentEnd-viewportHeight)-y>1};
 }
 export function initScrollButtons(up,down,win=window,doc=document){
  const page=()=>doc.scrollingElement||doc.documentElement;
+ const content=doc.getElementById?.("content");
  function update(){
-  const state=scrollButtonVisibility(win.scrollY,page().scrollHeight,win.innerHeight);
+  const end=content?content.getBoundingClientRect().bottom+win.scrollY:undefined;
+  const state=scrollButtonVisibility(win.scrollY,page().scrollHeight,win.innerHeight,end);
   for(const [button,visible] of [[up,state.up],[down,state.down]]){
    if(!visible&&doc.activeElement===button)button.blur();
    button.classList.toggle("is-visible",visible);
@@ -21,6 +25,10 @@ export function initScrollButtons(up,down,win=window,doc=document){
  up.onclick=()=>go(false);down.onclick=()=>go(true);
  win.addEventListener("scroll",update,{passive:true});
  win.addEventListener("resize",update);
- if(win.ResizeObserver)new win.ResizeObserver(update).observe(doc.body);
+ if(win.ResizeObserver){
+  const observer=new win.ResizeObserver(update);
+  observer.observe(doc.body);
+  if(content)observer.observe(content);
+ }
  update();
 }

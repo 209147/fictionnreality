@@ -58,6 +58,17 @@ async function setCGCover(db,rid,body){
   await db.batch(statements);
   return json({success:true});
 }
+async function deleteCGWork(db,rid){
+  const work=await db.prepare("SELECT w.id,w.kind FROM fiction_records w WHERE w.id=? AND "+CG_WORK_FILTER).bind(id(rid)).first();
+  if(!work)fail(404,"找不到作品。");
+  // Keep every CG and its photos. A legacy work may also be used by other categories.
+  const detach=db.prepare("UPDATE fiction_records SET work_id=NULL,updated_at=? WHERE kind='cg' AND work_id=?").bind(new Date().toISOString(),rid);
+  const remove=work.kind==="cg-work"
+    ?db.prepare("DELETE FROM fiction_records WHERE id=? AND kind='cg-work'").bind(rid)
+    :db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND position=-1").bind(rid);
+  await db.batch([detach,remove]);
+  return json({success:true});
+}
 function readFrame(p){
   const frame=(v,min,max,def)=>v===undefined?def:typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max?v:fail(400,"圖片取景無效。");
   return {x:frame(p.frameX,0,100,50),y:frame(p.frameY,0,100,50),zoom:frame(p.frameZoom,100,300,100)};
@@ -165,6 +176,8 @@ async function api(req,env,path){
   if(!await validSession(req,env))fail(401,"請先登入管理。");
   if(m==="POST"&&path==="/api/records")return save(env.DB,null,await parseJson(req));
   if(m==="POST"&&path==="/api/cg-works")return createCGWork(env.DB,await parseJson(req));
+  const workRoute=path.match(/^\/api\/cg-works\/([^/]+)$/);
+  if(m==="DELETE"&&workRoute)return deleteCGWork(env.DB,workRoute[1]);
   const coverRoute=path.match(/^\/api\/cg-works\/([^/]+)\/cover$/);
   if(m==="PUT"&&coverRoute)return setCGCover(env.DB,coverRoute[1],await parseJson(req));
   if(m==="POST"&&path==="/api/photos")return upload(env.DB,await parseJson(req));

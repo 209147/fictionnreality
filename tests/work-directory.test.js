@@ -31,3 +31,16 @@ test("scroll controls adapt to short pages, both ends, overscroll and layout cha
  up.onclick();assert.equal(win.scrollY,0);
  doc.scrollingElement.scrollHeight=780;win.events.resize();assert.deepEqual([up.tabIndex,down.tabIndex],[-1,-1]);
 });
+test("empty space after content cannot trigger or sustain a scroll button",()=>{
+ const up={classList:{toggle(){}},setAttribute(){}},down={classList:{toggle(){}},setAttribute(){}};
+ let contentEnd=650;
+ const win={scrollY:0,innerHeight:720,events:{},addEventListener(k,fn){this.events[k]=fn}};
+ const doc={scrollingElement:{scrollHeight:805},getElementById:()=>({getBoundingClientRect:()=>({bottom:contentEnd-win.scrollY})})};
+ initScrollButtons(up,down,win,doc);
+ assert.deepEqual([up.tabIndex,down.tabIndex],[-1,-1]);
+ contentEnd=1060;doc.scrollingElement.scrollHeight=1160;win.events.resize();
+ assert.deepEqual([up.tabIndex,down.tabIndex],[-1,0]);
+ win.scrollY=230;win.events.scroll();assert.deepEqual([up.tabIndex,down.tabIndex],[0,0]);
+ win.scrollY=340;win.events.scroll();assert.deepEqual([up.tabIndex,down.tabIndex],[0,-1]);
+ win.scrollY=0;win.innerHeight=1080;win.events.resize();assert.deepEqual([up.tabIndex,down.tabIndex],[-1,-1]);
+});

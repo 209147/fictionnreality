@@ -1,5 +1,5 @@
 import {groupCGWorks,findCGWorks} from "./cg-works.js?v=works-45";
-import {initScrollButtons} from "./page-scroll.js?v=works-45";
+import {initScrollButtons} from "./page-scroll.js?v=work-50";
 import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30";
 import {parseInline} from "./format.js";
 import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=floating-30";
@@ -239,6 +239,19 @@ function workGrid(works){
  }
  return grid;
 }
+async function deleteWork(work,control){
+ if(!authorized||control.disabled||!work.id)return;
+ const message="確定刪除「"+work.title+"」？作品和專用封面將永久移除。\n作品內的 CG 和圖片會保留，移到「未分類」。";
+ if(!confirm(message))return;
+ control.disabled=true;
+ try{
+  await api("/api/cg-works/"+work.id,"DELETE");
+  await refresh();
+  navigate("cg");
+  notify("已刪除作品。");
+ }catch(err){notify(err.message,true);}
+ finally{control.disabled=false;}
+}
 function directory(){
  const searchAll=kind==="home",isCG=kind==="cg";
  const groups=isCG?groupCGWorks(cgWorks,records):[];
@@ -251,7 +264,10 @@ function directory(){
  text.append(make("h1","",label));header.append(text);
  if(authorized&&!searchAll){
   if(showWorks)actions.append(button("新增作品","subtle",()=>openWorkDialog()));
-  if(work?.id)actions.append(button("作品封面","subtle",()=>openWorkDialog(null,work.id)));
+  if(work?.id){
+   const remove=button("刪除作品","danger delete-work",()=>deleteWork(work,remove));
+   actions.append(button("作品封面","subtle",()=>openWorkDialog(null,work.id)),remove);
+  }
   actions.append(addButton(()=>editor(kind)));
  }
  header.append(actions);content.append(header);
