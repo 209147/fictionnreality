@@ -12,6 +12,10 @@ export const schema = [
     zoom REAL NOT NULL DEFAULT 100, created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS fiction_photos_record ON fiction_photos(record_id,position)`,
+  `CREATE TABLE IF NOT EXISTS fiction_gallery_frames (
+    photo_id TEXT PRIMARY KEY REFERENCES fiction_photos(id) ON DELETE CASCADE,
+    x REAL NOT NULL, y REAL NOT NULL, zoom REAL NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS login_attempts (
     fingerprint TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL
   )`

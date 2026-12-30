@@ -35,13 +35,13 @@ test("all long text fields remain mounted while switching tabs",()=>{
  assert.equal(panels[2].hidden,false);assert.equal(doc.activeElement,list.children[2]);
  result.reset();assert.equal(panels[0].hidden,false);
 });
-test("profile tabs show one panel, retain the gallery and allow keyboard navigation",()=>{
+test("profile tabs show one text panel and allow keyboard navigation",()=>{
  const doc={createElement:tag=>new El(tag,doc)},container=doc.createElement("article");
- const entries=["外貌","性格","經歷","關係","照片收錄"].map((label,i)=>({name:"section"+i,label,wrapper:doc.createElement("div"),focusable:i<4}));
+ const entries=["外貌","性格","經歷","關係"].map((label,i)=>({name:"section"+i,label,wrapper:doc.createElement("div"),focusable:true}));
  const {section}=mountEditorTextTabs(container,entries,"人物資料分頁"),[list,...panels]=section.children;
  assert.equal(list.attrs["aria-label"],"人物資料分頁");
  assert.equal(panels[0].tabIndex,0);
- assert.equal(panels[4].tabIndex,undefined);
+ assert.equal(list.children.length,4);
  const check=selected=>{
   assert.deepEqual(panels.filter(p=>!p.hidden),[panels[selected]]);
   assert.equal(list.children[selected].attrs["aria-controls"],panels[selected].id);
@@ -49,10 +49,10 @@ test("profile tabs show one panel, retain the gallery and allow keyboard navigat
  };
  check(0);
  list.children[0].events.keydown({key:"ArrowLeft",preventDefault(){},stopPropagation(){}});
- check(4);
+ check(3);
  list.children[1].events.click();check(1);
- list.children[4].events.click();check(4);
- assert.equal(panels[4].children[0],entries[4].wrapper);
+ list.children[3].events.click();check(3);
+ assert.equal(panels[3].children[0],entries[3].wrapper);
  assert.equal(mountEditorTextTabs(container,[]),null);
 });
 import {CG_SYMBOL_GROUPS,cgTextParts,cgSymbolInsertion} from "../public/cg-symbols.js";

@@ -1,4 +1,4 @@
-// Keep all panels mounted so switching tabs preserves form values and gallery state.
+// Keep all panels mounted so switching tabs preserves form values and text content.
 let sequence=0;
 export function mountEditorTextTabs(container,entries,label="文字內容分頁"){
  if(!entries.length)return null;

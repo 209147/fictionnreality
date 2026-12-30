@@ -76,22 +76,31 @@ test("character basic fields and optional multi values save without requiring an
  assert.equal(all.find(x=>x.id===id).fields.alias,"甲⸝乙");assert.equal(all.find(x=>x.id===id).fields.role,"學生．作者");
 });
 
-test("only characters, scenes and CG accept new images; legacy photos stay intact",async()=>{
+test("detail galleries keep independent crops through reordering, legacy saves and removal",async()=>{
  const {req,env}=setup();
  assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,200);
  const img="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII=";
- const photo=await (await req("/api/photos","POST",{mime:"image/png",data:img})).json();
- for(const kind of ["world","script","timeline"]){
-  assert.equal((await req("/api/records","POST",payload(kind,"不新增圖片",[photo]))).status,400);
+ const upload=async()=> (await (await req("/api/photos","POST",{mime:"image/png",data:img})).json());
+ const frame={frameX:23,frameY:42,frameZoom:145};
+ for(const kind of ["characters","world","script","timeline"]){
+  const p=await upload(),q=await upload();
+  const created=await req("/api/records","POST",payload(kind,"測試",[{...p,galleryFrame:frame},q]));
+  assert.equal(created.status,201);
+  const {id}=await created.json(),path="/api/records/"+id;
+  const read=async()=> (await (await req("/api/records")).json()).records.find(r=>r.id===id);
+  const r=await read();
+  assert.deepEqual(r.photos[0].galleryFrame,frame);assert.equal(r.photos[0].frameZoom,100);
+  assert.equal(r.photos[1].galleryFrame,undefined);
+  const save=photos=>req(path,"PUT",payload(kind,"測試",photos,{updatedAt:r.updatedAt}));
+  assert.equal((await save([{...p,galleryFrame:{frameX:110}},q])).status,400);
+  assert.equal((await save([q,p])).status,200);
+  const result=await read();assert.deepEqual(result.photos[1].galleryFrame,frame);assert.equal(result.photos[1].id,p.id);
+  assert.equal((await req(path,"PUT",payload(kind,"測試",[q],{updatedAt:result.updatedAt}))).status,200);
+  assert.equal(await env.DB.prepare("SELECT photo_id FROM fiction_gallery_frames WHERE photo_id=?").bind(p.id).first(),null);
  }
- const legacy=await (await req("/api/records","POST",payload("world","舊設定"))).json();
- await env.DB.prepare("UPDATE fiction_photos SET record_id=? WHERE id=?").bind(legacy.id,photo.id).run();
- const old=(await (await req("/api/records")).json()).records.find(r=>r.id===legacy.id);
- const saved=await req("/api/records/"+legacy.id,"PUT",payload("world","新名稱",old.photos,{updatedAt:old.updatedAt}));
- assert.equal(saved.status,200);
- assert.equal((await (await req("/api/records")).json()).records.find(r=>r.id===legacy.id).photos[0].id,photo.id);
- const next=await (await req("/api/photos","POST",{mime:"image/png",data:img})).json();
- assert.equal((await req("/api/records","POST",payload("cg","CG ♡",[next]))).status,201);
+ const scene=await upload();
+ assert.equal((await req("/api/records","POST",payload("scenes","場景",[{...scene,galleryFrame:frame}]))).status,400);
+ assert.equal((await req("/api/records","POST",payload("scenes","場景",[scene]))).status,201);
 });
 
 test("CG works are independent, authenticated, reusable and remain selectable without photos",async()=>{

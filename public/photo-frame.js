@@ -14,7 +14,7 @@ export function zoomFrame(frame,dimensions,newZoom,from,to=from){
   pct(((start+pct(pos)*oldOver/100)/(span+oldOver)*(span+newOver)-end)*100/newOver):pct(pos);
  return {frameX:axis(old.overX,next.overX,width,frame.frameX,from.x,to.x),frameY:axis(old.overY,next.overY,height,frame.frameY,from.y,to.y),frameZoom:z};
 }
-export function mountPhotoFrame(preview,photo,controls,onChange){
+export function mountPhotoFrame(preview,photo,controls,onChange,{zoomButtons=false}={}){
  const img=preview.querySelector("img");if(!img)return;
  img.draggable=false;preview.classList.add("photo-frame-edit");preview.tabIndex=0;
  preview.setAttribute("role","group");preview.setAttribute("aria-label","拖曳取景，滾輪或雙指縮放；也可使用方向鍵與加減鍵");
@@ -38,6 +38,11 @@ export function mountPhotoFrame(preview,photo,controls,onChange){
   setFrame(zoomFrame(f,d,f.frameZoom*factor,at));
  }
  reset.onclick=()=>setFrame({frameX:50,frameY:50,frameZoom:100});
+ if(zoomButtons){
+  for(const [text,label,factor] of [["−","縮小",1/1.15],["＋","放大",1.15]]){
+   const b=doc.createElement("button");b.type="button";b.className="subtle";b.textContent=text;b.setAttribute("aria-label",label);b.onclick=()=>zoomBy(factor);controls.append(b);
+  }
+ }
  controls.append(reset);paint();
  const pointers=new Map();let start=null,suppressClick=false;
  // A pure click selects the card; a crop drag or pinch must not trigger a swap.
