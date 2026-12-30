@@ -351,7 +351,7 @@ html,body,*{scrollbar-width:none!important}
 
 /* Character artwork is portrait-oriented; scene and CG artwork retain their landscape frames. */
 .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,166px),1fr));gap:clamp(10px,1.4vw,16px)}
-.character-record .cover,.character-detail .detail-photo .cover{aspect-ratio:2/3}
+.character-record .cover,.character-detail .detail-hero .detail-photo .cover{aspect-ratio:2/3}
 .character-record .record-body{padding:12px 13px}
 .character-record .record-body h2{font-size:19px}
 .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,205px);gap:clamp(14px,2.5vw,28px)}
