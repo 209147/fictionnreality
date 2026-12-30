@@ -3,9 +3,9 @@ import {initScrollButtons} from "./page-scroll.js?v=work-50";
 import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30";
 import {parseInline} from "./format.js";
 import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=floating-30";
-import {createMarkdownEditor} from "./markdown-editor.js?v=floating-30";
+import {createMarkdownEditor} from "./markdown-editor.js?v=detail-52";
 import {mountEditorTextTabs} from "./editor-tabs.js?v=gallery-41";
-import {characterMultiField,formatCharacterField,characterHeadingParts} from "./character-fields.js?v=profile-heading-38";
+import {characterMultiField,formatCharacterField,splitCharacterField} from "./character-fields.js?v=profile-heading-38";
 import {mountPhotoFrame} from "./photo-frame.js?v=gallery-41";
 import {prepareCharacterPhoto} from "./character-photo.js";
 import {wrapPhotoIndex,createWheelPager,installPhotoNavigation,installThumbnailDrag} from "./photo-viewer.js?v=portrait-43";
@@ -282,9 +282,11 @@ function directory(){
  if(pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1)goToPage(page-1)}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{goToPage(i)}));}pager.append(button("›","",()=>{if(page<pages)goToPage(page+1)}));content.append(pager);}
 }
 function characterHeading(r){
- const h=make("h1","character-heading"),[name,...extra]=characterHeadingParts(displayTitle(r),r.fields);
- h.append(make("span","character-heading-name",name||displayTitle(r)));
- extra.forEach(part=>h.append(make("span","character-heading-extra","．"+part)));return h;
+ const h=make("h1","character-heading"),name=displayTitle(r).trim(),age=String(r.fields.age??"").trim(),aliases=splitCharacterField("alias",r.fields.alias);
+ h.append(make("span","character-heading-name",name));
+ if(age)h.append(make("span","character-heading-extra"," ⸝ "+age));
+ if(aliases.length)h.append(make("span","character-heading-aliases",aliases.join("．")));
+ return h;
 }
 function worldHeading(r){
  const h=recordTitle("h1",r),subtitle=(r.fields.subtitle||"").trim();h.classList.add("world-heading");
@@ -592,6 +594,7 @@ function selectThumbnail(strip,index){
 }
 function viewer(r,i){
  if(!r.photos.length)return;viewerPhotos=r.photos;viewerIndex=i;viewerTitle=displayTitle(r);wheel.reset();photoNav.reset();
+ $("#viewer").classList.toggle("character-viewer",r.kind==="characters");
  mountThumbnails($("#viewer-thumbnails"),viewerPhotos,i=>{viewerIndex=i;showPhoto();},r.kind==="characters");showPhoto();$("#viewer").showModal();selectThumbnail($("#viewer-thumbnails"),viewerIndex);
 }
 function showPhoto(){

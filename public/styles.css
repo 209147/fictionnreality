@@ -305,8 +305,7 @@ html,body,*{scrollbar-width:none!important}
 .markdown-editor-inline-u{text-decoration:underline}
 .markdown-editor-inline-s{text-decoration:line-through}
 .markdown-editor-inline-code{font-family:monospace;background:#f0e9f5;border-radius:3px;padding:1px 3px}
-.markdown-editor-marker{color:#88769a;font-size:.85em;opacity:.8;font-weight:400;font-style:normal}
-.markdown-editor:not(:focus) .markdown-editor-marker{display:none}
+.markdown-editor-marker{font-size:0;line-height:0;color:transparent;opacity:0;letter-spacing:0;user-select:none}
 @media(max-width:760px){
  .editor-text-tablist{flex-wrap:nowrap;gap:2px;padding:3px}
  .editor-text-tablist button{flex:1 1 0;min-width:0;min-height:44px;font-size:12px;padding:7px 1px;text-wrap:balance}
@@ -628,13 +627,14 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 /* Character header: name · age · aliases, with three readable inline information rows. */
 .character-detail .character-heading,.detail .world-heading{line-height:1.45;overflow-wrap:anywhere}
 .character-heading-name{font-size:inherit}
-.character-heading-extra,.world-heading-extra{font-family:var(--sans);font-size:clamp(17px,1.7vw,21px);font-weight:500;color:var(--heading);letter-spacing:0}
+.character-heading-extra,.character-heading-aliases,.world-heading-extra{font-family:var(--sans);font-size:clamp(17px,1.7vw,21px);font-weight:500;color:var(--heading);letter-spacing:0}
+.character-heading-aliases{display:block;overflow-wrap:anywhere;line-height:1.5}
 .detail-meta{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:14px}
 .detail-meta>div{display:grid;grid-template-columns:var(--detail-label-width,5em) minmax(0,1fr);gap:10px;align-items:baseline}
 .character-detail,.scene-detail{--detail-label-width:3em}
 .detail-meta dt,.detail-meta dd{font-size:16px;line-height:1.65}
 .detail-meta dt{font-weight:600;color:var(--sub)}
-@media(max-width:760px){.character-heading-extra,.world-heading-extra{font-size:16px}.detail-meta dt,.detail-meta dd{font-size:15px}.detail-meta>div{gap:7px}}
+@media(max-width:760px){.character-heading-extra,.character-heading-aliases,.world-heading-extra{font-size:16px}.detail-meta dt,.detail-meta dd{font-size:15px}.detail-meta>div{gap:7px}}
 
 /* One CG image, with an exact live thumbnail title overlay. */
 #editor-photos.cg-single-photo-section{display:grid;gap:8px}
@@ -772,3 +772,6 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 }
 @media(max-width:580px){.page-scroll-controls{bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.page-scroll-controls button{transition:none}}
+
+/* Translucent frosted glass for the enlarged character photo dialog only. */
+.viewer.character-viewer{background:rgba(39,33,49,.72);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%)}

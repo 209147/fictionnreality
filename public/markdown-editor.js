@@ -5,7 +5,7 @@ export function markdownBlock(line){
   return {prefix:match?.[0]||"",kind:({"#":"h1","##":"h2","###":"h3",">":"quote","-#":"subtext","-":"list"})[match?.[1]]||"plain",text:String(line).slice(match?.[0].length||0)};
 }
 // Inline styles retain their original delimiters in the editable source. The
-// delimiters are muted while editing and hidden when the editor loses focus.
+// rendered delimiters stay invisible even while editing, preserving raw offsets.
 const MARKERS=[["***","strong-em"],["**","strong"],["__","u"],["~~","s"],["*","em"],["_","em"],["`","code"]];
 export function markdownInlineParts(text,depth=0,highlight=false){
  const ranges=new Map();if(highlight){let offset=0;for(const part of cgTextParts(text)){if(part.symbol)ranges.set(offset,offset+part.text.length);offset+=part.text.length;}}
@@ -36,6 +36,7 @@ function paintInline(doc,target,parts){
   if(part.type==="symbol"){const span=doc.createElement("span");span.className="cg-text-symbol";span.textContent=part.text;target.append(span);continue;}
   const start=doc.createElement("span"),end=doc.createElement("span"),formatted=doc.createElement("span");
   start.className=end.className="markdown-editor-marker";start.textContent=end.textContent=part.mark;
+  start.setAttribute("aria-hidden","true");end.setAttribute("aria-hidden","true");
   formatted.className="markdown-editor-inline-"+part.type;
   paintInline(doc,formatted,part.children);target.append(start,formatted,end);
  }
