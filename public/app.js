@@ -15,7 +15,7 @@ const CATEGORIES={
   world:{label:"世界設定",glyph:"◉",desc:"故事的世界觀、文化與運行規則。",fields:[["subtitle","副標題"],["summary","設定摘要",1],["description","世界背景",1],["rules","世界規則",1],["notes","其他設定",1]]},
   script:{label:"原著劇本",glyph:"▱",desc:"記錄原著故事中被預先安排的情節與命運。",fields:[["summary","劇情摘要",1],["original","原著劇情",1],["originalFate","既定結局",1],["notes","補充設定",1]]},
   timeline:{label:"命運軌跡",glyph:"⌘",desc:"對照原著劇情與實際發展的重要轉折。",fields:[["time","發生時序"],["location","發生地點"],["summary","事件摘要",1],["original","原著發展",1],["actual","實際發展",1],["notes","影響及補充",1]]},
-  scenes:{label:"場景收錄",glyph:"◇",desc:"收錄故事中的場景背景及地點設定。",fields:[["location","地點"],["subtitle","場景分類"],["summary","場景簡介",1],["description","詳細介紹",1],["notes","補充設定",1]]},
+  scenes:{label:"場景收錄",glyph:"◇",desc:"收錄故事中的場景背景及地點設定。",fields:[["subtitle","分類"],["location","地點"],["summary","簡介",1]]},
   cg:{label:"CG 大賞",glyph:"▧",desc:"收錄重要的劇情畫面與人物互動。",fields:[["subtitle","CG 分類"],["summary","說明",1]]}
 };
 const PAGE_SIZE=18;
@@ -153,7 +153,7 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
  body.append(make("div","category",titleFor(r)),recordTitle("h2",r));
  const small=r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||(r.kind==="timeline"?r.fields.time:"");
  if(r.kind==="cg"){const meta=[workTitle(r),small].filter(Boolean).join(" · ");if(meta)body.append(make("small","",meta));}else if(small)body.append(make("small","",small));
- const summary=r.fields.summary||(r.kind!=="cg"&&(r.fields.description||r.fields.original||r.fields.originalFate));if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,value,true);else p.textContent=value;body.append(p);}
+ const summary=r.fields.summary||(r.kind!=="cg"&&r.kind!=="scenes"&&(r.fields.description||r.fields.original||r.fields.originalFate));if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,value,true);else p.textContent=value;body.append(p);}
  if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));b.append(body);card.append(b);
  grid.append(card);
  }return grid;
@@ -197,6 +197,11 @@ function field(label,name,value,long=false){
  if(long){input.rows=8;input.setAttribute("aria-label",label);input.placeholder="輸入"+label;createMarkdownEditor(input);}
  return wrap;
 }
+function sceneBriefField(value,signal){
+ const wrap=make("div","field scene-brief-field"),input=make("textarea");
+ input.name="summary";input.value=value||"";input.maxLength=24000;input.rows=1;input.setAttribute("aria-label","簡介");
+ wrap.append(make("span","","簡介"),input);createMarkdownEditor(input,{signal});return wrap;
+}
 function cgField(label,name,value,long,controls,signal){
  const wrapper=make("div","field cg-symbol-field"+(long?" full":"")),caption=make("span","",label),input=make(long?"textarea":"input");
  input.id="cg-field-"+name;input.name=name;input.value=value||"";input.maxLength=long?24000:160;input.spellcheck=false;input.setAttribute("aria-label",label);if(long)input.rows=5;
@@ -235,15 +240,16 @@ function editor(k,r=null){
  editing={kind:k,id:r?.id||null,updatedAt:r?.updatedAt,originalFields:{...(r?.fields||{})}};editPhotos=(r?.photos||[]).map(x=>({...x}));editLinks=new Set(r?.links||[]);dirty=false;
  $("#editor-title").textContent=(r?"編輯":"新增")+CATEGORIES[k].label;
  const fields=$("#fields");fields.replaceChildren();const title=k==="cg"?cgField("CG 名稱（選填）","title",r?.title,false,symbolControls,symbolController.signal):field(k==="characters"?"姓名":"名稱","title",r?.title);title.querySelector("input").required=k!=="cg";
- const grid=make("div","field-grid"),longFields=[];
+ const grid=make("div","field-grid"+(k==="scenes"?" scene-field-grid":"")),longFields=[];
  if(k==="cg")grid.append(cgWorkField(r?.workId??""));else{
   // One companion field (such as world subtitle) pairs with the title.
   // With two companion fields, leave the title full-width and pair the companions.
   const shortCount=CATEGORIES[k].fields.filter(([, ,long])=>!long).length;
-  if(k!=="characters"&&shortCount!==1)title.classList.add("full");
+  if(k!=="characters"&&k!=="scenes"&&shortCount!==1)title.classList.add("full");
   grid.append(title);
  }
  for(const [key,label,long] of CATEGORIES[k].fields){
+  if(k==="scenes"&&key==="summary"){grid.append(sceneBriefField(r?.fields[key],symbolController.signal));continue;}
   const multi=k==="characters"&&(key==="alias"||key==="role");
   const wrapper=k==="cg"?(long?cgField("圖片說明（選填）",key,r?.fields[key],true,symbolControls,symbolController.signal):cgCategoryField(r?.fields[key])):multi?characterMultiField(document,key,label,r?.fields[key]):field(label,key,r?.fields[key],!!long);
   if(long)longFields.push({name:key,label,wrapper});else grid.append(wrapper);

@@ -473,7 +473,7 @@ html,body,*{scrollbar-width:none!important}
 .field{gap:4px;margin:8px 0}
 .field>span,.character-multi-head>span{line-height:1.5}
 .field-grid{gap:12px 14px}
-#fields{display:grid;gap:12px;min-width:0}
+#fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 #fields .field{margin:0}
 #fields .field-grid:empty{display:none}
 #fields .editor-text-tabs{margin-top:0}
@@ -507,7 +507,7 @@ html,body,*{scrollbar-width:none!important}
 .empty{padding:clamp(30px,5svh,48px) 16px}
 .pagination{margin-top:20px}
 @media(min-width:761px){
- .sidebar:not(.is-welcome .sidebar){gap:clamp(10px,2.8svh,28px);padding-block:clamp(12px,3svh,28px) 18px}
+ .archive-shell:not(.is-welcome) .sidebar{gap:clamp(10px,2.8svh,28px);padding-block:clamp(12px,3svh,28px) 18px}
  .sidebar nav{gap:5px}
  .nav-link{padding-block:clamp(8px,1.1svh,10px)}
  .archive-shell:not(.is-welcome) main{padding-inline:clamp(20px,2.6vw,34px)}
@@ -522,3 +522,7 @@ html,body,*{scrollbar-width:none!important}
  .character-detail .detail-images{gap:8px}
  .record-body{padding:10px}
 }
+
+/* Scene entries: two balanced rows, followed immediately by the photo section. */
+.scene-field-grid{align-items:start}
+.scene-brief-field .markdown-editor{height:47px;min-height:47px;padding:10px 12px;line-height:1.8;resize:vertical}
