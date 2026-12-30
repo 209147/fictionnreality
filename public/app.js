@@ -53,7 +53,10 @@ function transitionPage(update,direction=1,whole=false){
  root.classList.remove(...flipClasses);
  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){update();return;}
  const side=direction<0?-1:1,origin=side===1?"left center":"right center";
- if(typeof document.startViewTransition==="function"){
+ // Mobile view-transition snapshots can morph between differently sized pages.
+ // Use the live outgoing element on touch/narrow screens instead, so its height never interpolates.
+ const mobileFlip=window.matchMedia("(max-width:760px), (pointer:coarse)").matches;
+ if(typeof document.startViewTransition==="function"&&!mobileFlip){
   root.classList.add(whole?"flip-scene":"flip-content",side===1?"flip-forward":"flip-backward");
   const transition=document.startViewTransition(()=>{if(serial===transitionSerial)update();});
   activeTransition=transition;
@@ -64,9 +67,10 @@ function transitionPage(update,direction=1,whole=false){
  }
  const target=whole?$(".archive-shell"):content;
  if(!target.animate){update();return;}
+ const projection=mobileFlip?"":"perspective(1800px) ";
  const outgoing=target.animate([
-  {opacity:1,transformOrigin:origin,transform:"perspective(1800px) rotateY(0deg)"},
-  {opacity:0,transformOrigin:origin,transform:"perspective(1800px) rotateY("+(-side*90)+"deg)"}
+  {opacity:1,transformOrigin:origin,transform:projection+"rotateY(0deg)"},
+  {opacity:0,transformOrigin:origin,transform:projection+"rotateY("+(-side*90)+"deg)"}
  ],{duration:320,easing:"cubic-bezier(.42,0,.22,1)",fill:"forwards"});
  pageTurn=outgoing;
  outgoing.finished.then(()=>{

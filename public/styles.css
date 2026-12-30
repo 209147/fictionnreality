@@ -289,6 +289,6 @@ html,body,*{scrollbar-width:none!important}
 @media(max-width:760px){
  .editor-text-tablist{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
  .editor-text-tablist button{flex:0 0 auto;min-width:85px;font-size:12px;padding:7px 10px;white-space:nowrap}
- .markdown-editor{height:clamp(150px,42dvh,350px);min-height:140px;font-size:16px}
+ .markdown-editor{height:clamp(150px,42svh,350px);min-height:140px;font-size:16px}
 }
-@media(max-height:700px){.markdown-editor{height:clamp(150px,42dvh,350px);min-height:140px}}
+@media(max-height:700px){.markdown-editor{height:clamp(150px,42svh,350px);min-height:140px}}
