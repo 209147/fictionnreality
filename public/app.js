@@ -53,8 +53,9 @@ function navigate(k,work=selectedWork){kind=k;selectedWork=work;detailId="";quer
 function openRecord(id){const r=records.find(x=>x.id===id);if(!r){notify("此資料已不存在。",true);return;}navStack.push(state());kind=r.kind;detailId=r.id;render();updateHash();window.scrollTo(0,0);}
 function back(){const s=navStack.pop();if(s)restore(s);else navigate(kind,selectedWork);}
 function nav(){const n=$("#nav");n.replaceChildren();
+  $(".archive-shell").classList.toggle("is-welcome",kind==="home"&&!detailId&&!query.trim());
   for(const [k,v] of Object.entries(CATEGORIES)){
-    const b=button("","nav-link"+(kind===k?" active":""),()=>navigate(k));
+    const b=button("","nav-link"+(kind===k?" active":""),()=>navigate(k,k==="home"?"":selectedWork));
     b.append(make("span","nav-glyph",v.glyph),make("span","",v.label));if(kind===k)b.setAttribute("aria-current","page");n.append(b);
   }
   $("#crumb").textContent=[currentWork()?.title,detailId?CATEGORIES[kind].label+" / "+(records.find(r=>r.id===detailId)?.title||""):CATEGORIES[kind].label].filter(Boolean).join("　/　");
@@ -79,16 +80,21 @@ function filtered(k){const q=query.trim().toLocaleLowerCase();let out=records.fi
  if(sort==="name")out.sort((a,b)=>compareNames(a.title,b.title));else if(sort==="recent")out.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));return out;
 }
 function empty(title,desc,onAdd){const e=make("div","empty");e.append(make("h2","",title),make("p","",desc));if(onAdd)e.append(button("新增資料","primary",onAdd));return e;}
-function home(){const hero=make("section","hero"),art=make("div","hero-art");art.setAttribute("aria-hidden","true");for(let i=0;i<3;i++)art.append(make("div","sheet"));
- const body=make("div","hero-content");body.append(make("div","hero-eyebrow","BETWEEN THE LINES"),make("h1","","虛實之間"),make("p","","故事可以由作者開始，\n但結局未必由作者決定。"),button("探索系列作品　→","primary",()=>navigate("works")));
- hero.append(art,body);content.append(hero);
- const head=make("div","section-head");head.append(make("h2","","圖鑑收錄"));content.append(head);
- const grid=make("div","home-grid");
+function home(){
+ const welcome=make("section","welcome-entry");
+ const hero=make("section","welcome-hero"),body=make("div","welcome-hero-content");
+ const actions=make("div","welcome-actions");
+ const admin=button(authorized?"登出管理":"管理圖鑑","welcome-manage",()=>$("#manage").click());
+ actions.append(admin);
+ body.append(make("div","welcome-eyebrow","BETWEEN THE LINES"),make("h1","","虛實之間"),make("p","","故事可以由作者開始，\n但結局未必由作者決定。"),button("閱讀故事","welcome-enter",()=>navigate("works","")));
+ hero.append(actions,body);welcome.append(hero);
+ const grid=make("nav","welcome-grid");grid.setAttribute("aria-label","圖鑑分類");
  for(const [k,v] of Object.entries(CATEGORIES).filter(([k])=>k!=="home")){
-   const b=button("","home-card",()=>navigate(k)),left=make("div","home-icon",v.glyph),body=make("div");
-   const count=filtered(k).length;body.append(make("h3","",v.label),make("p","",count+" 筆收錄"));b.append(left,body,make("span","arrow","›"));grid.append(b);
- }content.append(grid);
- const works=filtered("works");if(works.length){const h=make("div","section-head");h.append(make("h2","","系列作品"));content.append(h,recordGrid(works.slice(0,6)));}else if(authorized){content.append(make("div","section-head"),empty("建立第一部作品","新增作品後，就可以為它收錄人物、設定、事件及 CG。",()=>editor("works")));}
+   const b=button("","welcome-category",()=>navigate(k,""));
+   const icon=make("span","welcome-icon welcome-icon-"+k,v.glyph);icon.setAttribute("aria-hidden","true");
+   b.append(icon,make("span","welcome-category-label",v.label));grid.append(b);
+ }
+ welcome.append(grid);content.append(welcome);
 }
 function recordGrid(list,allowSort=false){const grid=make("div","records");
  for(const r of list){const card=make("article","record-card"),b=button("","record-open",()=>openRecord(r.id));
