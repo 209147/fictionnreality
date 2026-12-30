@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f2eef7">
+<title>虛實之間｜系列世界圖鑑</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="archive-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span><strong>虛實之間</strong><small>BETWEEN THE LINES</small></span></a>
+    <nav id="nav" aria-label="圖鑑分類"></nav>
+    <div class="sidebar-bottom"><button class="account" id="manage">管理圖鑑</button><span id="session-note" class="muted">唯讀瀏覽</span></div>
+  </aside>
+  <main>
+    <header class="toolbar">
+      <div class="crumb" id="crumb">首頁</div>
+      <div class="toolbar-actions">
+        <label class="filter-label"><span>作品</span><select id="work-filter" aria-label="選擇作品"><option value="">全系列</option></select></label>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋圖鑑" aria-label="搜尋圖鑑"></label>
+      </div>
+    </header>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="content" aria-live="polite"><div class="loading">正在載入圖鑑…</div></div>
+    <footer>虛實之間 · 系列世界圖鑑</footer>
+  </main>
+</div>
+<button id="top-button" aria-label="回到最上方" hidden>↑</button>
+<dialog id="login-dialog">
+ <form id="login-form">
+  <div class="dialog-head"><h2>圖鑑管理</h2><button type="button" class="close" data-close aria-label="關閉">×</button></div>
+  <p class="muted" id="login-note">請輸入編輯密碼。</p>
+  <label class="field"><span>編輯密碼</span><input name="password" type="password" autocomplete="current-password" required></label>
+  <p class="form-error" id="login-error" role="alert"></p>
+  <button class="primary" type="submit">登入管理</button>
+ </form>
+</dialog>
+<dialog id="editor-dialog" class="editor">
+ <form id="editor-form">
+  <div class="dialog-head"><h2 id="editor-title">新增資料</h2><button type="button" class="close" data-close aria-label="關閉">×</button></div>
+  <div id="fields"></div>
+  <section class="edit-section">
+   <h3>關聯資料</h3><p class="muted">選擇可從詳情直接跳轉的作品、人物或設定。</p>
+   <input type="search" id="relation-search" placeholder="搜尋關聯資料" aria-label="搜尋關聯資料">
+   <div id="relations-list"></div>
+  </section>
+  <section class="edit-section">
+   <div class="section-head"><h3>圖片</h3><label class="button subtle">加入圖片<input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>
+   <p class="muted">最多 20 張，第一張為封面；可排序、調整取景及填寫說明。</p>
+   <div id="photo-list"></div>
+  </section>
+  <p class="form-error" id="editor-error" role="alert"></p>
+  <div class="form-actions"><button id="delete-button" type="button" class="danger" hidden>刪除資料</button><button type="button" class="subtle" data-close>取消</button><button type="submit" class="primary" id="save-button">儲存</button></div>
+ </form>
+</dialog>
+<dialog id="viewer" class="viewer">
+ <div class="viewer-head"><span id="viewer-count"></span><button class="close" data-close aria-label="關閉">×</button></div>
+ <div class="viewer-stage"><button id="prev-photo" aria-label="上一張">‹</button><img id="viewer-image" alt=""><button id="next-photo" aria-label="下一張">›</button></div>
+ <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
+</dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

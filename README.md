@@ -1,1 +1,32 @@
-# fictionnreality
+# 虛實之間 ｜ Between the Lines
+
+獨立系列世界圖鑑。以《雙城之下》的通用登入、圖片處理、Markdown 格式解析及圖片瀏覽工具為基礎，重新設計適合不同獨立作品的資料結構及霧白灰紫介面。
+
+## 圖鑑
+
+系列作品、人物名錄、世界設定、原著劇本、命運軌跡、場景收錄、CG 大賞。每筆非作品資料均須指定所屬作品。支援全系列／單作品切換、關鍵字搜尋、自訂及名稱／更新時間排序、詳情關聯跳轉、返回上一層、Markdown 即時預覽、圖集、圖片排序及封面取景。每筆可收錄最多 20 張圖片，一般圖片可保留小型原圖，較大檔案會在上傳前壓縮，GIF 上限 100 KB。下載靜態圖片轉為 PNG，並非還原壓縮前畫質。
+
+初始內容為空白，不包含雙城的故事、人物、場景、圖片、資料庫或密鑰。
+
+## Cloudflare
+
+- Worker: `fictionnreality`
+- D1: `fictionnreality`，使用本專案 wrangler.toml 中的新資料庫 ID，綁定 `DB`。
+- 靜態網站和 API 皆在同一 Worker；不使用 GitHub Pages、Codespaces、R2 或另一個專案的資料庫。
+- 所有實際圖鑑資料與圖片均存入獨立 D1，GitHub 只保存程式及資料表結構。
+- 唯讀頁面提供已收錄資料給知道網址的讀者，noindex 不等於私密網站；若不希望公眾存取內容，須另設 Cloudflare Access 等保護。
+
+### 第一次部署
+
+Cloudflare Workers & Pages 的已連線專案選用 `209147/fictionnreality` 的 main 分支。根目錄 /，部署指令 `npx wrangler deploy`。Worker 會在第一次 API 請求時以 IF NOT EXISTS 建立所需資料表，不需另外手動執行遷移；也提供 migrations/0001_fiction.sql 作為明確的資料表結構。
+
+部署後於該 Worker 的「設定／變數和密鑰」加入兩個 **Secret**：
+
+- `EDIT_PASSWORD`：獨立編輯密碼，至少 8 字元，建議 12 字元以上。
+- `SESSION_SECRET`：新產生的隨機密鑰，至少 32 字元；不得沿用雙城密鑰。例如在本機以 Node 產生：`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`。
+
+勿將上述密鑰寫入公開儲存庫或傳到聊天室。未設定時網站允許唯讀瀏覽，但拒絕登入。設定完後使用 Worker 網址加 `#edit`，或使用頁面中「管理圖鑑」。登入後建立第一部作品，再開始新增所屬人物、設定、事件及圖片。
+
+### 開發與測試
+
+`npm install` 與 `npm run dev` 可啟動 Wrangler 開發環境；`npm test` 用 Node 22+ 內建 SQLite 模擬 D1 驗證 API。正式站部署、密鑰與實際瀏覽器仍須獨立驗證。
