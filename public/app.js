@@ -202,6 +202,21 @@ $("#editor-form").onsubmit=async e=>{e.preventDefault();if(busy)return;const fd=
 $("#delete-button").onclick=async()=>{if(busy||!editing.id||!confirm("確定刪除這筆資料及其圖片？此動作無法復原。"))return;setBusy(true);try{await api("/api/records/"+editing.id,"DELETE");dirty=false;$("#editor-dialog").close();await refresh();if(detailId===editing.id){detailId="";navStack=[];}render();updateHash();notify("資料已刪除。");}catch(e){$("#editor-error").textContent=e.message;}finally{setBusy(false)}};
 function closeDialog(d){if(d.id==="editor-dialog"){if(busy)return;if(dirty&&!confirm("尚未儲存變更，確定離開？"))return;dirty=false;}d.close();}
 for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>closeDialog(b.closest("dialog"));
+function onBackdrop(dialog,e){
+ const r=dialog.getBoundingClientRect();
+ return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+}
+for(const dialog of document.querySelectorAll("dialog")){
+ let startedOutside=false;
+ dialog.addEventListener("pointerdown",e=>{startedOutside=e.isPrimary&&e.button===0&&onBackdrop(dialog,e);});
+ dialog.addEventListener("pointercancel",()=>{startedOutside=false;});
+ dialog.addEventListener("click",e=>{
+  const close=startedOutside&&onBackdrop(dialog,e);
+  startedOutside=false;
+  if(close&&dialog.open)closeDialog(dialog);
+ });
+ dialog.addEventListener("close",()=>{startedOutside=false;});
+}
 $("#editor-dialog").addEventListener("cancel",e=>{e.preventDefault();closeDialog(e.target);});
 
 function viewer(r,i){viewerPhotos=r.photos;viewerIndex=i;viewerTitle=r.title;wheel.reset();$("#viewer").showModal();showPhoto();}
