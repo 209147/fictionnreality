@@ -2,8 +2,8 @@ import {parseInline} from "./format.js";
 import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=portrait-cg-27";
 import {createMarkdownEditor} from "./markdown-editor.js?v=portrait-cg-27";
 import {mountEditorTextTabs} from "./editor-tabs.js?v=editor-tabs-21";
-import {characterMultiField,formatCharacterField} from "./character-fields.js?v=characters-24";
-import {mountPhotoFrame} from "./photo-frame.js?v=compact-photos-28";
+import {characterMultiField,formatCharacterField} from "./character-fields.js?v=feather-29";
+import {mountPhotoFrame} from "./photo-frame.js?v=feather-29";
 import {prepareCharacterPhoto} from "./character-photo.js";
 import {wrapPhotoIndex,createWheelPager,swipePhotoStep} from "./photo-viewer.js";
 import {movePhotoRecord} from "./photo-sort.js";
@@ -131,7 +131,7 @@ function cover(photo,glyph){const d=make("div","cover");
 function filtered(k){const q=query.trim().toLocaleLowerCase();let out=records.filter(r=>(k==="home"||r.kind===k)&&(k!=="cg"||cgWorkFilter==="all"||r.workId===cgWorkFilter)&&(!q||[displayTitle(r),titleFor(r),workTitle(r),...CATEGORIES[r.kind].fields.map(([key])=>r.fields[key]),...r.photos.map(p=>p.caption)].some(x=>String(x||"").toLocaleLowerCase().includes(q))));
  return out;
 }
-function addButton(fn){const b=button("+","primary add-record",fn);b.setAttribute("aria-label","新增資料");b.title="新增資料";return b;}
+function addButton(fn){const b=button("+","primary add-record",fn);b.setAttribute("aria-label","新增資料");return b;}
 function empty(title,desc,action,actionLabel="新增資料"){const e=make("div","empty");e.append(make("h2","",title),make("p","",desc));if(action)e.append(actionLabel==="新增資料"?addButton(action):button(actionLabel,"primary",action));return e;}
 function home(){
  const welcome=make("section","welcome-entry");
@@ -208,7 +208,7 @@ function cgField(label,name,value,long,controls,signal){
 }
 function cgWorkField(selected){
  const wrap=make("div","field"),label=make("span","","所屬作品"),row=make("div","cg-work-select-row"),select=make("select");select.name="workId";select.id="cg-work-select";select.setAttribute("aria-label","所屬作品");workOptions(select,selected);
- const add=button("+","subtle cg-work-add",()=>openWorkDialog(select));add.title="新增作品";add.setAttribute("aria-label","新增作品");row.append(select,add);wrap.append(label,row);return wrap;
+ const add=button("+","subtle cg-work-add",()=>openWorkDialog(select));add.setAttribute("aria-label","新增作品");row.append(select,add);wrap.append(label,row);return wrap;
 }
 function cgCategoryField(value){
  const wrap=make("div","field"),select=make("select"),custom=make("input");select.name="subtitle";select.setAttribute("aria-label","CG 類別");const values=[...new Set([...CG_CATEGORIES,...records.filter(x=>x.kind==="cg").map(x=>x.fields.subtitle).filter(Boolean),value].filter(Boolean))];

@@ -14,7 +14,7 @@ export function characterMultiField(doc,kind,label,value){
  const wrap=doc.createElement("div");wrap.className="field full character-multi-field";
  const header=doc.createElement("div");header.className="character-multi-head";
  const heading=doc.createElement("span");heading.textContent=label;
- const add=doc.createElement("button");add.type="button";add.className="subtle character-multi-add";add.textContent="+";add.title="新增"+label;add.setAttribute("aria-label","新增"+label);
+ const add=doc.createElement("button");add.type="button";add.className="subtle character-multi-add";add.textContent="+";add.setAttribute("aria-label","新增"+label);
  header.append(heading,add);
  const hidden=doc.createElement("input");hidden.type="hidden";hidden.name=kind;hidden.value=value||"";
  const list=doc.createElement("div");list.className="character-multi-rows";

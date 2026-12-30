@@ -20,7 +20,7 @@ export function mountPhotoFrame(preview,photo,controls,onChange,{compact=false}=
  preview.setAttribute("role","group");preview.setAttribute("aria-label","拖曳取景，滾輪或雙指縮放；也可使用方向鍵與加減鍵");
  const doc=preview.ownerDocument,toolbar=doc.createElement("div"),out=doc.createElement("output");
  toolbar.className="photo-frame-toolbar";out.className="photo-zoom-value";out.setAttribute("aria-label","目前縮放比例");
- const button=(label,title,fn)=>{const b=doc.createElement("button");b.type="button";b.className="subtle";b.textContent=label;b.title=title;b.setAttribute("aria-label",title);b.onclick=fn;return b;};
+ const button=(label,title,fn)=>{const b=doc.createElement("button");b.type="button";b.className="subtle";b.textContent=label;if(label!=="+")b.title=title;b.setAttribute("aria-label",title);b.onclick=fn;return b;};
  function dimensions(){return {width:preview.clientWidth,height:preview.clientHeight,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight};}
  function usable(d){return d.width>0&&d.height>0&&d.naturalWidth>0&&d.naturalHeight>0;}
  function current(){return {frameX:pct(photo.frameX),frameY:pct(photo.frameY),frameZoom:zoom(photo.frameZoom??100)};}
