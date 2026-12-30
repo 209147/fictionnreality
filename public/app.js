@@ -98,7 +98,7 @@ function transitionPage(update,direction=1,whole=false){
 function goToPage(n){if(n===page)return;const direction=n>page?1:-1;transitionPage(()=>{page=n;render();window.scrollTo({top:0,behavior:"instant"});},direction);}
 function restore(s){const whole=$(".archive-shell").classList.contains("is-welcome")||(s.kind==="home"&&!s.detailId&&!s.query.trim());transitionPage(()=>{({kind,query,page,detailId}=s);syncControls();render();updateHash();window.scrollTo({top:s.scroll,behavior:"instant"});},-1,whole);}
 function navigate(k){const direction=Object.keys(CATEGORIES).indexOf(k)<Object.keys(CATEGORIES).indexOf(kind)?-1:1,whole=$(".archive-shell").classList.contains("is-welcome")||k==="home";transitionPage(()=>{kind=k;detailId="";query="";page=1;navStack=[];syncControls();render();updateHash();window.scrollTo({top:0,behavior:"instant"});},direction,whole);}
-function openRecord(id){const r=records.find(x=>x.id===id);if(!r){notify("此資料已不存在。",true);return;}transitionPage(()=>{navStack.push(state());kind=r.kind;detailId=r.id;render();updateHash();window.scrollTo({top:0,behavior:"instant"});},1);}
+function openRecord(id){const r=records.find(x=>x.id===id);if(!r){notify("此資料已不存在。",true);return;}if(r.kind==="scenes"&&r.photos.length){viewer(r,0);return;}transitionPage(()=>{navStack.push(state());kind=r.kind;detailId=r.id;render();updateHash();window.scrollTo({top:0,behavior:"instant"});},1);}
 function back(){const s=navStack.pop();if(s)restore(s);else navigate(kind);}
 function nav(){const n=$("#nav"),left=n.scrollLeft,top=n.scrollTop;n.replaceChildren();
   const welcome=kind==="home"&&!detailId&&!query.trim();
@@ -342,21 +342,36 @@ function selectViewerThumbnail(){
  if(rect.left<bounds.left)strip.scrollLeft+=rect.left-bounds.left-3;
  else if(rect.right>bounds.right)strip.scrollLeft+=rect.right-bounds.right+3;
 }
+let viewerRecord=null;
+function configureViewer(r){
+ viewerRecord=r;
+ const scene=r.kind==="scenes",dialog=$("#viewer"),title=$("#viewer-record-title"),meta=$("#viewer-record-meta"),summary=$("#viewer-scene-summary");
+ dialog.classList.toggle("scene-photo-viewer",scene);
+ title.textContent=scene?displayTitle(r):"";title.hidden=!scene;
+ meta.textContent=scene?[r.fields.subtitle,r.fields.location].filter(Boolean).join(" · "):"";meta.hidden=!meta.textContent;
+ summary.replaceChildren();summary.hidden=!scene||!r.fields.summary;dialog.classList.toggle("has-scene-summary",!summary.hidden);
+ if(!summary.hidden)md(summary,r.fields.summary);
+ $("#viewer-edit").hidden=!scene||!authorized;
+}
+$("#viewer-edit").onclick=()=>{
+ const record=viewerRecord;if(!authorized||record?.kind!=="scenes")return;
+ $("#viewer").close();editor(record.kind,record);
+};
 function viewer(r,i){
- if(!r.photos.length)return;viewerPhotos=r.photos;viewerIndex=i;viewerTitle=displayTitle(r);wheel.reset();photoNav.reset();
+ if(!r.photos.length)return;viewerPhotos=r.photos;viewerIndex=i;viewerTitle=displayTitle(r);wheel.reset();photoNav.reset();configureViewer(r);
  mountViewerThumbnails();showPhoto();$("#viewer").showModal();selectViewerThumbnail();
 }
 function showPhoto(){
  const p=viewerPhotos[viewerIndex];if(!p)return;
  const image=$("#viewer-image");if(image.getAttribute("src")!==p.url)image.src=p.url;
  image.alt=p.caption||viewerTitle;$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;
- $("#viewer-caption").textContent=p.caption||viewerTitle;photoNav.setCount(viewerPhotos.length);
+ const caption=$("#viewer-caption");caption.textContent=p.caption||(viewerRecord?.kind==="scenes"?"":viewerTitle);caption.hidden=!caption.textContent;photoNav.setCount(viewerPhotos.length);
  $("#download-photo").textContent=p.mime==="image/gif"?"下載 GIF":"下載 PNG";selectViewerThumbnail();
 }
 function step(delta){if(viewerPhotos.length<2)return;viewerIndex=wrapPhotoIndex(viewerIndex,delta,viewerPhotos.length);showPhoto();}
 const wheel=createWheelPager(step),photoNav=installPhotoNavigation($("#viewer-image"),step);
-$("#viewer").addEventListener("wheel",e=>wheel.handle(e),{passive:false});
-$("#viewer").addEventListener("close",()=>{$("#viewer-thumbnails").replaceChildren();$("#viewer-thumbnails").hidden=true;});
+$("#viewer").addEventListener("wheel",e=>{if(e.target.closest("#viewer-scene-summary"))return;wheel.handle(e);},{passive:false});
+$("#viewer").addEventListener("close",()=>{if(!$("#viewer").open){viewerRecord=null;$("#viewer-thumbnails").replaceChildren();$("#viewer-thumbnails").hidden=true;}});
 $("#download-photo").onclick=async()=>{const p=viewerPhotos[viewerIndex];try{let blob,ext;if(p.mime==="image/gif"){blob=await (await fetch(p.url)).blob();ext="gif";}else{const img=$("#viewer-image");await img.decode();const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext("2d").drawImage(img,0,0);blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));ext="png";canvas.width=0;canvas.height=0;}if(!blob)throw Error();const url=URL.createObjectURL(blob),a=make("a");a.href=url;a.download=(p.caption||viewerTitle||"圖鑑圖片").replace(/[\\/:*?"<>|]/g,"_")+"."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}catch{alert("圖片下載失敗，請稍後再試。");}};
 function loginDialog(){if(!configured)$("#login-note").textContent="尚未設定編輯密碼及工作階段密鑰，請先完成 Cloudflare Secrets 設定。";else $("#login-note").textContent="請輸入編輯密碼。";$("#login-error").textContent="";$("#login-form").reset();$("#login-dialog").showModal();}
 $("#manage").onclick=async()=>{if(!authorized){loginDialog();return;}try{await api("/api/logout","POST");authorized=false;syncControls();render();updateHash();notify("已登出管理。");}catch(e){notify(e.message,true)}};

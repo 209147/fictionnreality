@@ -588,3 +588,28 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .viewer-stage .photo-nav{font-size:0}
 .viewer-stage .photo-nav::before{content:"";position:absolute;top:50%;left:50%;width:8px;height:14px;background:currentColor;clip-path:polygon(76% 0,100% 13%,33% 50%,100% 87%,76% 100%,0 50%);transform:translate(-50%,-50%);pointer-events:none}
 .viewer-stage #next-photo::before{transform:translate(-50%,-50%) scaleX(-1)}
+
+/* Scene cards open their full-size photo viewer directly; thumbnails remain below the image. */
+.viewer-heading{min-width:0}
+.viewer-heading:has(> [hidden]:first-child):has(> [hidden]:last-child){display:none}
+.viewer-heading h2{font-size:clamp(18px,2.1vw,25px);line-height:1.35;color:#f6edf9;overflow-wrap:anywhere}
+#viewer-record-meta{color:#d5c4e3;font-size:12px;line-height:1.5;overflow-wrap:anywhere;margin-top:2px}
+.viewer-actions{display:flex;flex:none;align-items:center;gap:10px;margin-left:auto}
+.viewer-actions .subtle{padding:6px 10px}
+.scene-photo-viewer .viewer-stage{height:min(65dvh,calc(100dvh - 220px))}
+.scene-photo-viewer.has-scene-summary .viewer-stage{height:min(65dvh,calc(100dvh - 294px))}
+.viewer-scene-summary.markdown{max-height:66px;overflow:auto;overscroll-behavior:contain;padding:5px 8px;color:#e8dcee;scrollbar-width:thin;font-size:13px;line-height:1.6}
+.viewer-foot #download-photo{margin-left:auto}
+@media(max-width:620px){.viewer-head{flex-wrap:wrap;gap:5px}.viewer-heading{flex:1 1 100%}.viewer-actions{gap:8px}.scene-photo-viewer .viewer-stage{height:min(60dvh,calc(100dvh - 240px))}.scene-photo-viewer.has-scene-summary .viewer-stage{height:min(58dvh,calc(100dvh - 310px))}}
+
+/* Deep muted violet for headings and readable purple-gray for light-theme text. */
+:root{--ink:#584369;--heading:#694982;--sub:#78638a;--muted:#816d91;--accent:#806398;--accent-dark:#614977}
+.archive-shell:not(.is-welcome) .brand strong,.page-header h1,.record-body h2,.detail h1,.detail h2,.detail h3,.empty h2,.section-head h2,.section-head h3,dialog:not(.viewer) h2{color:var(--heading)}
+.archive-shell:not(.is-welcome) .nav-link{color:var(--sub)}
+.archive-shell:not(.is-welcome) .nav-link.active{color:var(--heading)}
+.detail,.detail-meta dd,.markdown,.markdown-editor{color:var(--ink)}
+.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3,.detail .markdown h1,.detail .markdown h2,.detail .markdown h3,.detail .markdown h4{color:var(--heading)}
+.field>span,.character-multi-head>span{color:var(--sub)}
+.detail-meta dt,.record-body small,.crumb,.muted{color:var(--sub)}
+.markdown blockquote,.markdown-editor-quote{color:#705984}
+.viewer .viewer-scene-summary,.viewer .viewer-scene-summary *{color:#e8dcee}

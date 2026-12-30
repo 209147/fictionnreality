@@ -8,7 +8,7 @@
 <style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100vh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
 <link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間 Between Fiction &amp; Reality</title>
-<link rel="stylesheet" href="/styles.css?v=arrow-36">
+<link rel="stylesheet" href="/styles.css?v=scene-view-37">
 </head>
 <body>
 <div class="archive-shell is-welcome">
@@ -63,11 +63,12 @@
  </form>
 </dialog>
 <dialog id="viewer" class="viewer">
- <div class="viewer-head"><span id="viewer-count"></span><button class="close" data-close aria-label="關閉">×</button></div>
+ <div class="viewer-head"><div class="viewer-heading"><h2 id="viewer-record-title" hidden></h2><p id="viewer-record-meta" hidden></p></div><div class="viewer-actions"><span id="viewer-count"></span><button id="viewer-edit" type="button" class="subtle" hidden>編輯資料</button><button class="close" data-close aria-label="關閉">×</button></div></div>
  <div class="viewer-stage"><button id="prev-photo" class="photo-nav" aria-label="上一張">‹</button><img id="viewer-image" alt="" draggable="false"><button id="next-photo" class="photo-nav" aria-label="下一張">›</button></div>
  <div id="viewer-thumbnails" class="viewer-thumbnails" hidden></div>
+ <div id="viewer-scene-summary" class="markdown viewer-scene-summary" hidden></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載 PNG</button></div>
 </dialog>
-<script type="module" src="/app.js?v=arrow-36"></script>
+<script type="module" src="/app.js?v=scene-view-37"></script>
 </body>
 </html>
