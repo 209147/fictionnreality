@@ -166,3 +166,73 @@ dialog{--dialog-pad:clamp(14px,3vw,25px);padding:var(--dialog-pad);max-height:ca
  .photo-edit .cover{max-width:230px;width:100%}
  .editor input,.editor textarea,.editor select,#login-dialog input{font-size:16px}
 }
+
+/* Six visible collections; the internal work directory is available only from
+   the separate management shortcut, so existing records keep their work IDs. */
+.welcome-category{width:33.333%}
+@media(max-width:760px){
+ .sidebar-bottom{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px}
+ .sidebar-bottom .account{white-space:nowrap}
+ #manage-works{padding:7px 8px;font-size:11px}
+}
+@media(max-width:380px){
+ .sidebar-bottom{flex-direction:column;align-items:stretch}
+ .brand strong{font-size:17px}
+}
+
+/* Colour and feather pointer follow the book's misty lavender palette. */
+::selection{background:#c4b5da;color:#352a45;text-shadow:none}
+.welcome-entry ::selection{background:#c8b6df;color:#30263d;text-shadow:none}
+@media(pointer:fine){
+ :root{--feather-cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M6.7%2024.8C4.5%2016.4%2010.7%205.1%2029%202.1c-1.2%207.2-4.5%2013.1-10%2017.2l-4.8.3-1.6%203.1-5.9%202.1Z%22%20fill%3D%22%23ece4f4%22%20stroke%3D%22%2351435f%22%20stroke-width%3D%221.1%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%2029.3C10%2021.1%2018.1%2014.6%2025.8%205.5M10.6%2021.5l-.3-5.6M14%2017.9l.1-6.2M18%2013.8l.6-5.3M12.2%2020.2l5.6-1.8M17.1%2015.7l5-2.6%22%20stroke%3D%22%2371607f%22%20stroke-width%3D%22.9%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22m3%2029.3%202.6-3.2%22%20stroke%3D%22%2343344e%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") 3 29;--feather-active:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M6.7%2024.8C4.5%2016.4%2010.7%205.1%2029%202.1c-1.2%207.2-4.5%2013.1-10%2017.2l-4.8.3-1.6%203.1-5.9%202.1Z%22%20fill%3D%22%23c9b4e2%22%20stroke%3D%22%2351435f%22%20stroke-width%3D%221.1%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%2029.3C10%2021.1%2018.1%2014.6%2025.8%205.5M10.6%2021.5l-.3-5.6M14%2017.9l.1-6.2M18%2013.8l.6-5.3M12.2%2020.2l5.6-1.8M17.1%2015.7l5-2.6%22%20stroke%3D%22%2371607f%22%20stroke-width%3D%22.9%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22m3%2029.3%202.6-3.2%22%20stroke%3D%22%2343344e%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") 3 29}
+ html,body{cursor:var(--feather-cursor),auto}
+ a,button,select,summary,.button,input[type=checkbox],input[type=radio],input[type=range],input[type=file]{cursor:var(--feather-active),pointer}
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,[contenteditable=true]{cursor:text}
+ button:disabled{cursor:not-allowed}
+}
+
+/* Native view transitions capture both sides of the page. Flip the outgoing
+   leaf over the newly revealed page. Only the content turns within a section;
+   the entire scene turns at the entrance, where the shell itself changes. */
+@media(prefers-reduced-motion:no-preference){
+ html.flip-content #content{view-transition-name:archive-leaf}
+ html.flip-content::view-transition-group(root){animation:none}
+ html.flip-content::view-transition-old(root){animation:none;opacity:0}
+ html.flip-content::view-transition-new(root){animation:none;opacity:1}
+ html.flip-content::view-transition-group(archive-leaf),
+ html.flip-scene::view-transition-group(root){animation-duration:640ms;animation-timing-function:cubic-bezier(.42,0,.22,1)}
+ html.flip-content::view-transition-image-pair(archive-leaf),
+ html.flip-scene::view-transition-image-pair(root){isolation:isolate;overflow:visible}
+ html.flip-content::view-transition-old(archive-leaf),
+ html.flip-scene::view-transition-old(root){
+  z-index:2;mix-blend-mode:normal;backface-visibility:hidden;
+  transform-origin:left center;animation:leaf-out-forward 640ms cubic-bezier(.42,0,.22,1) both;
+ }
+ html.flip-content::view-transition-new(archive-leaf),
+ html.flip-scene::view-transition-new(root){
+  z-index:1;mix-blend-mode:normal;backface-visibility:hidden;
+  transform-origin:right center;animation:leaf-in-forward 640ms cubic-bezier(.2,.7,.24,1) both;
+ }
+ html.flip-backward.flip-content::view-transition-old(archive-leaf),
+ html.flip-backward.flip-scene::view-transition-old(root){transform-origin:right center;animation-name:leaf-out-backward}
+ html.flip-backward.flip-content::view-transition-new(archive-leaf),
+ html.flip-backward.flip-scene::view-transition-new(root){transform-origin:left center;animation-name:leaf-in-backward}
+}
+@keyframes leaf-out-forward{
+ 0%{transform:perspective(1800px) rotateY(0deg);opacity:1;filter:brightness(1);box-shadow:0 0 0 #241a3500}
+ 55%{transform:perspective(1800px) rotateY(-57deg);opacity:1;filter:brightness(.84);box-shadow:18px 0 38px #241a3540}
+ 100%{transform:perspective(1800px) rotateY(-90deg);opacity:0;filter:brightness(.68);box-shadow:0 0 15px #241a3500}
+}
+@keyframes leaf-out-backward{
+ 0%{transform:perspective(1800px) rotateY(0deg);opacity:1;filter:brightness(1);box-shadow:0 0 0 #241a3500}
+ 55%{transform:perspective(1800px) rotateY(57deg);opacity:1;filter:brightness(.84);box-shadow:-18px 0 38px #241a3540}
+ 100%{transform:perspective(1800px) rotateY(90deg);opacity:0;filter:brightness(.68);box-shadow:0 0 15px #241a3500}
+}
+@keyframes leaf-in-forward{
+ 0%{transform:perspective(1800px) rotateY(12deg);opacity:.68;filter:brightness(.88)}
+ 100%{transform:perspective(1800px) rotateY(0deg);opacity:1;filter:brightness(1)}
+}
+@keyframes leaf-in-backward{
+ 0%{transform:perspective(1800px) rotateY(-12deg);opacity:.68;filter:brightness(.88)}
+ 100%{transform:perspective(1800px) rotateY(0deg);opacity:1;filter:brightness(1)}
+}
