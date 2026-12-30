@@ -725,7 +725,7 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
  opacity:0;visibility:hidden;transform:translateX(calc(-50% - 26px));
  transition:opacity .28s ease,transform .28s ease,visibility 0s linear .28s;
 }
-.page-scroll-controls #bottom-button{transform:translateX(calc(-50% + 26px))}
+.page-scroll-controls #bottom-button:not(.is-visible){transform:translateX(calc(-50% + 26px))}
 .page-scroll-controls button.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%);transition-delay:0s}
 .page-scroll-controls:has(#top-button.is-visible):has(#bottom-button.is-visible) #top-button{transform:translateX(calc(-50% - 26px))}
 .page-scroll-controls:has(#top-button.is-visible):has(#bottom-button.is-visible) #bottom-button{transform:translateX(calc(-50% + 26px))}

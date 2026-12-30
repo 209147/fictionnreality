@@ -182,21 +182,26 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
  if(TEXT_KINDS.has(r.kind)){
   card.classList.add("text-record");b.append(recordTitle("h2",r));card.append(b);grid.append(card);continue;
  }
- const portrait=cover(r.photos[0],CATEGORIES[r.kind].glyph);b.append(portrait);const body=make("div","record-body");
- if(r.kind==="cg"&&r.photos.length){
-  const overlay=make("div","cg-photo-title");paintCGPhotoTitle(overlay,r.title);portrait.append(overlay);
+ const portrait=cover(r.photos[0],CATEGORIES[r.kind].glyph);b.append(portrait);
+ const cgCard=r.kind==="cg"&&kind==="cg";
+ if(r.kind==="cg"&&(cgCard||r.photos.length)){
+  const overlay=make("div","cg-photo-title");paintCGPhotoTitle(overlay,cgCard?displayTitle(r):r.title);portrait.append(overlay);
   b.setAttribute("aria-label",displayTitle(r));
  }
- if(r.kind==="characters"&&kind==="characters"){
-  body.classList.add("character-name-strip");body.append(recordTitle("h2",r));
- }else{
-  body.append(make("div","category",titleFor(r)));if(r.kind!=="cg"||!r.photos.length)body.append(recordTitle("h2",r));
-  const small=r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||(r.kind==="timeline"?r.fields.time:"");
-  if(r.kind==="cg"){const meta=[workTitle(r),small].filter(Boolean).join(" · ");if(meta)body.append(make("small","",meta));}else if(small)body.append(make("small","",small));
-  const summary=r.fields.summary||(r.kind!=="cg"&&r.kind!=="scenes"&&(r.fields.description||r.fields.original||r.fields.originalFate));if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,value,true);else p.textContent=value;body.append(p);}
-  if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));
+ if(!cgCard){
+  const body=make("div","record-body");
+  if(r.kind==="characters"&&kind==="characters"){
+   body.classList.add("character-name-strip");body.append(recordTitle("h2",r));
+  }else{
+   body.append(make("div","category",titleFor(r)));if(r.kind!=="cg"||!r.photos.length)body.append(recordTitle("h2",r));
+   const small=r.kind==="characters"&&r.fields.role?formatCharacterField("role",r.fields.role):r.fields.subtitle||r.fields.role||(r.kind==="timeline"?r.fields.time:"");
+   if(r.kind==="cg"){const meta=[workTitle(r),small].filter(Boolean).join(" · ");if(meta)body.append(make("small","",meta));}else if(small)body.append(make("small","",small));
+   const summary=r.fields.summary||(r.kind!=="cg"&&r.kind!=="scenes"&&(r.fields.description||r.fields.original||r.fields.originalFate));if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,value,true);else p.textContent=value;body.append(p);}
+   if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));
+  }
+  b.append(body);
  }
- b.append(body);card.append(b);grid.append(card);
+ card.append(b);grid.append(card);
  if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:applyPhotoFrame});
  }return grid;
 }
