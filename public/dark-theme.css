@@ -212,6 +212,8 @@ body:has(.archive-shell:not(.is-welcome)) .search input{
   font-style:normal;
   font-weight:400;
   font-display:swap;
+  /* The original glyphs occupy a small part of the em square. */
+  size-adjust:130%;
 }
 body:has(.archive-shell:not(.is-welcome)){
   --sans:"ChenYuluoyan","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
@@ -245,6 +247,5 @@ body:has(.archive-shell:not(.is-welcome)){
   body:has(.archive-shell:not(.is-welcome)) footer{font-size:10px}
   /* Preserve icon-only actions and 16px editable inputs (iOS zoom prevention). */
   body:has(.archive-shell:not(.is-welcome)) :is(.primary.add-record,.cg-work-add,.character-multi-add){font-size:23px}
-  body:has(.archive-shell:not(.is-welcome)) .primary.add-record{font-size:23px}
   body:has(.archive-shell:not(.is-welcome)) :is(.editor input:not([type=range]),.editor textarea,.editor select,.markdown-editor,#login-dialog input,#cg-work-dialog input:not([type=file])){font-size:16px}
 }
