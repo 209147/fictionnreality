@@ -233,9 +233,9 @@ body .character-detail .character-heading{font-size:40px}
   body:has(.archive-shell:not(.is-welcome)) :is(.primary,.subtle,.danger,.button,.account,.cg-category-tab){font-size:12px}
   body:has(.archive-shell:not(.is-welcome)) .scene-caption{font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) .detail .markdown{font-size:13px;line-height:1.9}
-  body :is(.markdown h3,.markdown-editor-h1){font-size:18px}
-  body :is(.markdown h4,.markdown-editor-h2){font-size:16px}
-  body :is(.markdown h5,.markdown-editor-h3){font-size:14px}
+  body :is(.markdown h3,.markdown-editor-h1){font-size:17px}
+  body :is(.markdown h4,.markdown-editor-h2){font-size:15px}
+  body :is(.markdown h5,.markdown-editor-h3){font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) footer{font-size:10px}
   /* Preserve icon-only actions and 16px editable inputs (iOS zoom prevention). */
   body:has(.archive-shell:not(.is-welcome)) :is(.primary.add-record,.cg-work-add,.character-multi-add){font-size:23px}
@@ -253,7 +253,7 @@ body:has(.archive-shell:not(.is-welcome)) .detail-meta{gap:5px}
 body:has(.archive-shell:not(.is-welcome)) .detail-meta :is(dt,dd){line-height:1.55}
 body:has(.archive-shell:not(.is-welcome)) .detail-meta>div{gap:7px}
 body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.75}
-body:has(.archive-shell:not(.is-welcome)) .markdown :is(h3,h4,h5){margin-top:10px}
+body:has(.archive-shell:not(.is-welcome)) .markdown :is(h3,h4,h5){margin-top:8px;margin-bottom:4px}
 body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.75em}
 body :is(.cg-symbol-option,.nav-glyph,.welcome-icon){letter-spacing:normal;word-spacing:normal}
 
@@ -436,15 +436,31 @@ body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.mar
 body :is(.markdown,.markdown-editor) :is(strong,b,.markdown-editor-inline-strong,.markdown-editor-inline-strong-em){
   font-family:var(--sans);
   font-weight:700;
-  font-size:calc(1em - 1px);
+  font-size:calc(1em - 2px);
 }
-/* Match the card scale rather than inheriting the oversized detail heading. */
-.cg-detail-meta h1 .cg-text-symbol{font-size:min(1em,20px)}
+/* Keep Markdown heading levels distinct, each one pixel smaller. */
+@media(min-width:761px){
+  body :is(.markdown h3,.markdown-editor-h1){font-size:22px}
+  body :is(.markdown h4,.markdown-editor-h2){font-size:18px}
+  body :is(.markdown h5,.markdown-editor-h3){font-size:15px}
+}
+body :is(.markdown h3,.markdown h4,.markdown h5,.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){line-height:1.4}
+body :is(.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){margin:.25em 0 .12em}
+
+/* The fallback glyphs used by kaomoji look larger than the surrounding font.
+   Scale them relative to the adjacent text in cards, captions and editors. */
+body .cg-text-symbol,
+body .cg-symbol-editor .cg-text-symbol{font-size:.85em;vertical-align:baseline}
+body .cg-detail-meta h1 .cg-text-symbol{font-size:min(.85em,17px)}
 @media(max-width:760px){
-  .cg-detail-meta h1 .cg-text-symbol{font-size:min(1em,16px)}
+  body .cg-detail-meta h1 .cg-text-symbol{font-size:min(.85em,14px)}
 }
-body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.8}
-body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.8em}
+body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.7}
+body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.7em}
+body:has(.archive-shell:not(.is-welcome)) :is(.markdown blockquote,.markdown-editor-quote){line-height:1.6}
+@media(max-width:760px){
+  body:has(.archive-shell:not(.is-welcome)) .detail .markdown{line-height:1.7}
+}
 
 /* Reading and editing share a quiet baseline and a short active underline. */
 body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist{
