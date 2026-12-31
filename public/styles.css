@@ -288,7 +288,7 @@ html,body,*{scrollbar-width:none!important}
  color:var(--sub);font-size:14px;line-height:1.4;text-align:center;white-space:normal;
  text-wrap:balance;overflow-wrap:anywhere;transition:color .15s;
 }
-.editor-text-tablist button:hover,.editor-text-tablist button[aria-selected=true]{color:var(--heading,var(--ink))}
+.editor-text-tablist button:not(:disabled):hover,.editor-text-tablist button[aria-selected=true]{color:var(--heading,var(--ink))}
 .editor-text-tablist button[aria-selected=true]::after{
  content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
  width:min(78%,5em);height:2px;border-radius:2px;background:var(--accent);
@@ -433,6 +433,10 @@ html,body,*{scrollbar-width:none!important}
 .cg-symbol-input-wrap{position:relative;min-width:0}
 .cg-symbol-editor{padding-right:46px}
 .cg-symbol-editor .cg-text-symbol{font:inherit;letter-spacing:inherit;line-height:inherit}
+/* Kaomoji have taller glyphs than the handwritten title. Size them for each surface. */
+.cg-text-symbol.cg-face{font-size:.94em;line-height:1.2;vertical-align:middle}
+.cg-photo-title .cg-face{font-size:clamp(12px,.92em,15px)}
+.cg-detail-meta h1 .cg-face{font-size:clamp(16px,.78em,23px)}
 .cg-symbol-single{height:47px;min-height:47px;max-height:47px;resize:none;white-space:pre;overflow-x:auto;overflow-y:hidden;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
 .cg-symbol-single .markdown-editor-line{white-space:pre;overflow-wrap:normal}
 .cg-symbol-toggle{position:absolute;right:8px;top:8px;width:32px;height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--accent-dark);font-size:18px;line-height:1}
@@ -552,8 +556,9 @@ html,body,*{scrollbar-width:none!important}
  .record-body{padding:10px}
 }
 
-/* Scene entries: two balanced rows, followed immediately by the photo section. */
+/* Scene entries: name and introduction, followed by the photo section. */
 .scene-field-grid{align-items:start}
+@media(max-width:620px){.scene-field-grid{grid-template-columns:minmax(0,1fr)}}
 .scene-brief-field .markdown-editor{height:47px;min-height:47px;padding:10px 12px;line-height:1.8;resize:vertical}
 
 /* All upload cards use a compact vertical layout, with only reset and remove controls. */
@@ -578,7 +583,7 @@ html,body,*{scrollbar-width:none!important}
  #photo-list.compact-photo-grid .photo-edit{padding:8px}
  .photo-card-actions .subtle{width:34px;height:33px}
 }
-.character-record .character-name-strip{display:grid;place-items:center;min-height:54px;text-align:center;padding:9px 8px}
+.character-record .character-name-strip{display:grid;place-items:center;text-align:center}
 .character-name-strip h2{line-height:1.35;margin:0}
 /* Two Cities photo navigation behavior; retain Fiction & Reality's colors. */
 .card-carousel{touch-action:pan-y pinch-zoom}
@@ -660,16 +665,13 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .cg-photo-title{position:absolute;inset:auto 0 0;z-index:3;width:100%;max-height:100%;overflow:hidden;background:#2f2543a8;backdrop-filter:blur(8px);border-top:1px solid #ffffff24;color:#f7effb;text-shadow:0 1px 3px #251d36a0;text-align:center;padding:5px 8px;font:600 16px/1.4 var(--serif);overflow-wrap:anywhere;pointer-events:none}
 @media(max-width:620px){.cg-photo-title{font-size:14px;padding:3px 6px}}
 
-/* Keep the portrait inside the card rather than flush with its outer edge. */
-.character-record .record-open{padding:9px 9px 0}
-.character-record .cover{border-radius:9px}
-.character-record .character-name-strip{min-height:48px;padding:8px 0}
-.detail-single{margin-top:18px;min-width:0}
-.detail-single>h2{font-size:20px;line-height:1.35;margin:0 0 8px}
+/* Use the same inset and rounded corners on every image card. */
+.record-card:not(.text-record) .record-open{padding:9px 9px 0}
+.record-card .cover{border-radius:9px}
+.record-card :is(.scene-card-info,.character-name-strip),.cg-work-card .record-body{min-height:48px;padding:8px 3px}
 .detail-tabs .editor-text-panel{margin-top:14px}
 @media(max-width:620px){
- .character-record .record-open{padding:6px 6px 0}
- .detail-single>h2{font-size:18px;margin-bottom:6px}
+ .record-card:not(.text-record) .record-open{padding:6px 6px 0}
 }
 
 
@@ -699,7 +701,7 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 
 /* Scenes use a full-width in-page stage, with a single row of previews below. */
 .scene-card-info{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.scene-card-info h2{min-width:0;line-height:1.4}
+.scene-card-info h2{min-width:0;line-height:1.4;font-size:clamp(17px,1.6vw,21px)}
 .scene-card-info small{flex:none;white-space:nowrap;font-size:12px}
 .scene-brief{margin-top:6px;color:var(--sub);font-size:15px}
 @media(max-width:760px){.scene-brief{font-size:13px}}
@@ -734,7 +736,7 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 /* The work directory presents only the cover and the work title. */
 .cg-work-card .record-open{height:100%;display:flex;flex-direction:column}
 .cg-work-card .cover{width:100%;flex:none}
-.cg-work-card .record-body{display:grid;place-items:center;text-align:center;width:100%;flex:1;padding:12px}
+.cg-work-card .record-body{display:grid;place-items:center;text-align:center;width:100%;flex:1}
 .cg-work-card h2{line-height:1.4;font-size:clamp(17px,1.6vw,21px)}
 .page-header>div>button+h1{margin-top:10px}
 @media(max-width:760px){

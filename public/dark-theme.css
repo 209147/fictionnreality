@@ -218,9 +218,9 @@ body .character-detail .character-heading{font-size:40px}
 body :is(.character-heading-extra,.character-heading-aliases){font-size:clamp(19px,1.9vw,23px)}
 
 /* Match the three Markdown levels in the reader and the editor. */
-body :is(.markdown h3,.markdown-editor-h1){font-size:27px}
-body :is(.markdown h4,.markdown-editor-h2){font-size:23px}
-body :is(.markdown h5,.markdown-editor-h3){font-size:20px}
+body :is(.markdown h3,.markdown-editor-h1){font-size:29px}
+body :is(.markdown h4,.markdown-editor-h2){font-size:25px}
+body :is(.markdown h5,.markdown-editor-h3){font-size:22px}
 
 @media(max-width:760px){
   body .welcome-hero-content h1{font-size:clamp(40px,9.5vw,54px)}
@@ -229,7 +229,7 @@ body :is(.markdown h5,.markdown-editor-h3){font-size:20px}
     -webkit-text-size-adjust:100%;
     text-size-adjust:100%;
   }
-  body:has(.archive-shell:not(.is-welcome)) .brand strong{font-size:17px}
+  body:has(.archive-shell:not(.is-welcome)) .brand strong{font-size:20px}
   body:has(.archive-shell:not(.is-welcome)) .brand small{font-size:8px}
   body:has(.archive-shell:not(.is-welcome)) .page-header h1{font-size:24px}
   body:has(.archive-shell:not(.is-welcome)) .detail h1{font-size:24px}
@@ -244,9 +244,9 @@ body :is(.markdown h5,.markdown-editor-h3){font-size:20px}
   body:has(.archive-shell:not(.is-welcome)) :is(.primary,.subtle,.danger,.button,.account,.cg-category-tab){font-size:12px}
   body:has(.archive-shell:not(.is-welcome)) :is(.scene-caption,.cg-photo-title){font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) .detail .markdown{font-size:13px;line-height:1.9}
-  body :is(.markdown h3,.markdown-editor-h1){font-size:22px}
-  body :is(.markdown h4,.markdown-editor-h2){font-size:20px}
-  body :is(.markdown h5,.markdown-editor-h3){font-size:18px}
+  body :is(.markdown h3,.markdown-editor-h1){font-size:24px}
+  body :is(.markdown h4,.markdown-editor-h2){font-size:22px}
+  body :is(.markdown h5,.markdown-editor-h3){font-size:20px}
   body:has(.archive-shell:not(.is-welcome)) footer{font-size:10px}
   /* Preserve icon-only actions and 16px editable inputs (iOS zoom prevention). */
   body:has(.archive-shell:not(.is-welcome)) :is(.primary.add-record,.cg-work-add,.character-multi-add){font-size:23px}
@@ -409,7 +409,8 @@ body:has(.archive-shell:not(.is-welcome)) .sidebar .nav-link.active{
 body .brand .brand-lockup{
   display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;
 }
-body .brand .brand-lockup strong{display:block;flex:none;white-space:nowrap;line-height:1.15}
+body .brand .brand-lockup strong{display:block;flex:none;white-space:nowrap;line-height:1.15;font-size:28px}
+@media(max-width:1100px){body .brand .brand-lockup strong{font-size:24px}}
 body .brand .brand-lockup small{
   display:flex;flex-direction:column;justify-content:center;gap:0;
   min-width:0;font-size:10px;line-height:1.15;letter-spacing:0;white-space:nowrap
@@ -421,7 +422,7 @@ body .brand .brand-lockup small span{display:block;white-space:nowrap}
 }
 @media(max-width:340px){
   body .brand .brand-lockup{gap:4px}
-  body:has(.archive-shell:not(.is-welcome)) .brand .brand-lockup strong{font-size:15px}
+  body:has(.archive-shell:not(.is-welcome)) .brand .brand-lockup strong{font-size:17px}
   body .brand .brand-lockup small{font-size:7px}
 }
 
@@ -442,6 +443,7 @@ body :is(.markdown,.markdown-editor){
   letter-spacing:0;
 }
 body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){
+  color:var(--cg-symbol-color);
   font-family:var(--serif);
   font-weight:400;
 }
@@ -459,8 +461,11 @@ body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist{
 body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button{
   color:var(--muted);font-weight:400;
 }
-body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:is(:hover,[aria-selected=true]){
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:not(:disabled):is(:hover,[aria-selected=true]){
   color:var(--heading);
+}
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:disabled{
+  color:var(--muted);opacity:.54;cursor:default;
 }
 body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button[aria-selected=true]::after{
   background:#b6a6bf;

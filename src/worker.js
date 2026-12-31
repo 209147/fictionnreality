@@ -128,7 +128,7 @@ async function save(env,recordId,body){
   if(!Array.isArray(body.links)||body.links.length>100)fail(400,"關聯格式不正確。");
   const links=[...new Set(body.links.map(id))].filter(x=>x!==recordId);
   if(!Array.isArray(body.photos)||body.photos.length>LIMIT)fail(400,"每筆最多 20 張照片。");
-  if(kind==="cg"&&!title&&!body.photos.length)fail(400,"請輸入 CG 名稱或加入圖片。");
+  if(kind==="cg"&&!title&&!body.photos.length)fail(400,"請輸入 ＣＧ 名稱或加入圖片。");
   const seen=new Set(),photos=[];
   for(let i=0;i<body.photos.length;i++){
     const p=body.photos[i],pid=id(p?.id);
@@ -143,7 +143,7 @@ async function save(env,recordId,body){
     if(!PHOTO_KINDS.has(kind)&&rows.results.some(r=>!recordId||r.record_id!==recordId))fail(400,"此分類不支援新增圖片。");
     // Older multi-photo CG entries are not truncated. They may retain or remove
     // their already-attached images, but a new CG can attach only one photo.
-    if(kind==="cg"&&photos.length>1&&(!old||rows.results.some(r=>r.record_id!==recordId)))fail(400,"每筆 CG 最多一張照片。");
+    if(kind==="cg"&&photos.length>1&&(!old||rows.results.some(r=>r.record_id!==recordId)))fail(400,"每筆 ＣＧ 最多一張照片。");
   }
   const rid=recordId||crypto.randomUUID(),now=new Date().toISOString(),stamp=JSON.stringify(fields),rel=JSON.stringify(links);
   const statements=[old?

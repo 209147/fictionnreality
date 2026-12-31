@@ -48,10 +48,17 @@ test("empty space after content cannot trigger or sustain a scroll button",()=>{
 test("CG categories and previews follow the selected work and category",()=>{
  const r=(id,subtitle,photos=[])=>({id,kind:"cg",fields:{subtitle},photos});
  const entries=[r("a","劇情CG",[{id:"pa"}]),r("b","人物CG",[{id:"pb"}]),r("c","劇情CG",[{id:"pc"},{id:"pc2"}]),r("d","")];
- assert.deepEqual(cgCategories(entries),[null,"劇情CG","人物CG",""]);
+ assert.deepEqual(cgCategories(entries),[null,"劇情ＣＧ","人物ＣＧ",""]);
  assert.deepEqual(filterCGCategory(entries,"劇情CG").map(r=>r.id),["a","c"]);
  assert.equal(filterCGCategory(entries,null),entries);
  assert.deepEqual(cgGalleryEntries(entries,"劇情CG").map(e=>[e.record.id,e.photo.id,e.photoIndex]),[["a","pa",0],["c","pc",0],["c","pc2",1]]);
  assert.deepEqual(cgGalleryEntries(entries,"").map(e=>[e.record.id,e.photo]),[["d",null]]);
  assert.deepEqual(cgCategories([]),[null]);
+});
+test("both CG widths resolve to the same category and work search result",()=>{
+ const entries=["劇情CG","劇情ＣＧ"].map((subtitle,i)=>({id:i,kind:"cg",fields:{subtitle},photos:[]}));
+ assert.deepEqual(cgCategories(entries),[null,"劇情ＣＧ"]);
+ for(const name of ["劇情CG","劇情ＣＧ"])assert.deepEqual(filterCGCategory(entries,name),entries);
+ const groups=[{title:"第一幕CG",entries:[]},{title:"第二幕ＣＧ",entries:[]}];
+ for(const q of ["ＣＧ","CG","cg"])assert.deepEqual(findCGWorks(groups,[],q),groups);
 });

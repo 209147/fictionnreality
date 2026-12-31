@@ -36,17 +36,25 @@ test("all long text fields remain mounted while switching tabs",()=>{
  assert.equal(panels[2].hidden,false);assert.equal(doc.activeElement,list.children[2]);
  result.reset();assert.equal(panels[0].hidden,false);
 });
-test("reading sections omit empty content and show a single populated section as a heading",()=>{
+test("reading keeps all tabs, opens the first populated entry and skips blank panels",()=>{
  const doc={createElement:tag=>new El(tag,doc)},container=doc.createElement("article");
  assert.equal(mountReadingSections(container,[]),null);
- assert.equal(container.children.length,0);
- const wrapper=doc.createElement("div");
- const section=mountReadingSections(container,[{name:"summary",label:"設定摘要",wrapper,focusable:true}]);
- assert.equal(section.className,"detail-single");
- assert.deepEqual(container.children,[section]);
- assert.equal(section.children[0].tag,"h2");
- assert.equal(section.children[0].textContent,"設定摘要");
- assert.equal(section.children[1],wrapper);
+ const entries=["設定摘要","世界背景","世界規則","其他設定"].map((label,i)=>({name:"field"+i,label,wrapper:i===1?doc.createElement("div"):null,focusable:true}));
+ const section=mountReadingSections(container,entries,"世界設定內容分頁"),[list,...panels]=section.children;
+ assert.deepEqual(list.children.map(b=>b.textContent),entries.map(e=>e.label));
+ assert.deepEqual(list.children.map(b=>b.attrs["aria-selected"]),["false","true","false","false"]);
+ assert.deepEqual(panels.filter(p=>!p.hidden),[panels[1]]);
+ assert.equal(list.children[0].disabled,true);
+ list.children[0].events.click();assert.equal(panels[1].hidden,false);
+ entries[3].wrapper=doc.createElement("div");
+ const [tabs,...next]=mountReadingSections(container,entries).children;
+ const keydown=key=>tabs.children[1].events.keydown({key,preventDefault(){},stopPropagation(){}});
+ keydown("ArrowRight");assert.equal(doc.activeElement,tabs.children[3]);assert.equal(next[3].hidden,false);
+ keydown("ArrowRight");assert.equal(doc.activeElement,tabs.children[1]);
+ keydown("ArrowLeft");assert.equal(doc.activeElement,tabs.children[3]);
+ keydown("Home");assert.equal(doc.activeElement,tabs.children[1]);
+ const [empty,...blank]=mountReadingSections(container,entries.map(e=>({...e,wrapper:null}))).children;
+ assert.ok(empty.children.every(b=>b.disabled&&b.tabIndex===-1));assert.ok(blank.every(p=>p.hidden));
 });
 test("profile tabs show one text panel and allow keyboard navigation",()=>{
  const doc={createElement:tag=>new El(tag,doc)},container=doc.createElement("article");
@@ -69,7 +77,7 @@ test("profile tabs show one text panel and allow keyboard navigation",()=>{
  assert.equal(panels[3].children[0],entries[3].wrapper);
  assert.equal(mountEditorTextTabs(container,[]),null);
 });
-import {CG_SYMBOL_GROUPS,cgTextParts,cgSymbolInsertion} from "../public/cg-symbols.js";
+import {CG_SYMBOL_GROUPS,cgTextParts,cgSymbolClass,cgSymbolInsertion} from "../public/cg-symbols.js";
 test("CG symbols include the current Two Cities palette and preserve the complete source",()=>{
  const faces=CG_SYMBOL_GROUPS.find(g=>g.name==="顏文字").symbols;
  for(const face of ["♡(ӦｖӦ｡)","(҂ `з´ )","ଘ(੭ˊᵕˋ)੭","(づ♡ ᵕ ♡)づ","(*´艸`*)"]){
@@ -84,4 +92,13 @@ test("CG symbols include the current Two Cities palette and preserve the complet
  }
  assert.deepEqual(cgSymbolInsertion("甲乙",1,1,"♡",5),{value:"甲♡乙",caret:2,start:1,end:1});
  assert.equal(cgSymbolInsertion("甲乙",1,1,"♡",2),null);
+});
+test("face sizing is independent of hearts and stars, including inside bold captions",()=>{
+ const face="｡ﾟ(ﾟ´ω`ﾟ)ﾟ｡",text="TEST "+face+" ♡ ✧";
+ const parts=cgTextParts(text).filter(p=>p.symbol);
+ assert.deepEqual(parts.map(cgSymbolClass),["cg-text-symbol cg-face","cg-text-symbol","cg-text-symbol"]);
+ const inline=markdownInlineParts("**"+text+"**",0,true);
+ assert.deepEqual(inline[0].children.filter(p=>p.type==="symbol").map(p=>p.face),[true,false,false]);
+ assert.equal(markdownInlineRaw(inline),"**"+text+"**");
+ assert.ok(cgTextParts("（ˊωˋ）").some(p=>p.face));
 });
