@@ -201,7 +201,7 @@ body:has(.archive-shell:not(.is-welcome)) .search input{
   background:transparent;border:0;color:var(--ink)
 }
 
-/* ChenYuluoyan for titles and emphasis, Huninn for regular text. */
+/* ChenYuluoyan for titles, Huninn for regular and bold text. */
 body{
   --sans:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --serif:"辰宇落雁體 Thin","ChenYuluoyan 2.0 Thin","Noto Serif TC","Songti TC","PMingLiU",serif;
@@ -211,9 +211,19 @@ body{
   font-kerning:normal;
 }
 
-/* Keep tap targets and input sizes comfortable while reducing mobile
-   display typography. No changes to desktop dimensions or welcome page. */
+/* Give the thin handwritten titles more space without enlarging body text. */
+body .welcome-hero-content h1{font-size:clamp(40px,min(6.65vw,9.2svh),84px)}
+body .character-name-strip h2{font-size:22px}
+body .character-detail .character-heading{font-size:40px}
+body :is(.character-heading-extra,.character-heading-aliases){font-size:clamp(19px,1.9vw,23px)}
+
+/* Match the three Markdown levels in the reader and the editor. */
+body :is(.markdown h3,.markdown-editor-h1){font-size:27px}
+body :is(.markdown h4,.markdown-editor-h2){font-size:23px}
+body :is(.markdown h5,.markdown-editor-h3){font-size:20px}
+
 @media(max-width:760px){
+  body .welcome-hero-content h1{font-size:clamp(40px,9.5vw,54px)}
   body:has(.archive-shell:not(.is-welcome)){
     font-size:13px;
     -webkit-text-size-adjust:100%;
@@ -223,17 +233,20 @@ body{
   body:has(.archive-shell:not(.is-welcome)) .brand small{font-size:8px}
   body:has(.archive-shell:not(.is-welcome)) .page-header h1{font-size:24px}
   body:has(.archive-shell:not(.is-welcome)) .detail h1{font-size:24px}
-  body:has(.archive-shell:not(.is-welcome)) :is(.character-heading-extra,.character-heading-aliases,.world-heading-extra){font-size:13px}
+  body:has(.archive-shell:not(.is-welcome)) .character-detail .character-heading{font-size:28px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.character-heading-extra,.character-heading-aliases){font-size:16px}
+  body:has(.archive-shell:not(.is-welcome)) .world-heading-extra{font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) :is(.detail-meta dt,.detail-meta dd){font-size:13px;line-height:1.65}
   body:has(.archive-shell:not(.is-welcome)) :is(.record-body h2,.text-record h2,.cg-work-card h2){font-size:16px}
+  body:has(.archive-shell:not(.is-welcome)) .character-name-strip h2{font-size:19px}
   body:has(.archive-shell:not(.is-welcome)) :is(.section-head h2,.detail-section h2,.dialog-head h2){font-size:19px}
   body:has(.archive-shell:not(.is-welcome)) .sidebar nav .nav-link{font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) :is(.primary,.subtle,.danger,.button,.account,.cg-category-tab){font-size:12px}
   body:has(.archive-shell:not(.is-welcome)) :is(.scene-caption,.cg-photo-title){font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) .detail .markdown{font-size:13px;line-height:1.9}
-  body:has(.archive-shell:not(.is-welcome)) .markdown h3{font-size:18px}
-  body:has(.archive-shell:not(.is-welcome)) .markdown h4{font-size:16px}
-  body:has(.archive-shell:not(.is-welcome)) .markdown h5{font-size:14px}
+  body :is(.markdown h3,.markdown-editor-h1){font-size:22px}
+  body :is(.markdown h4,.markdown-editor-h2){font-size:20px}
+  body :is(.markdown h5,.markdown-editor-h3){font-size:18px}
   body:has(.archive-shell:not(.is-welcome)) footer{font-size:10px}
   /* Preserve icon-only actions and 16px editable inputs (iOS zoom prevention). */
   body:has(.archive-shell:not(.is-welcome)) :is(.primary.add-record,.cg-work-add,.character-multi-add){font-size:23px}
@@ -433,7 +446,7 @@ body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.mar
   font-weight:400;
 }
 body :is(.markdown,.markdown-editor) :is(strong,b,.markdown-editor-inline-strong,.markdown-editor-inline-strong-em){
-  font-family:var(--serif);
+  font-family:var(--sans);
   font-weight:700;
 }
 body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.8}
