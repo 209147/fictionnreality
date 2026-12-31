@@ -814,12 +814,12 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 #photo-list .character-photo-edit .photo-card-actions{flex-wrap:wrap}
 #photo-list .character-photo-edit .photo-card-actions :is([aria-label="放大"],[aria-label="縮小"]){width:var(--action-square);height:var(--action-square);min-width:var(--action-square);padding:0;flex:none;font-size:20px}
 
-/* Keep the three identity rows anchored to the portrait's lower edge. */
+/* Center the three identity rows in the space between the heading and the photo strip. */
 .character-detail .detail-hero:not(.single)>.character-hero-meta{
  display:flex;flex-direction:column;align-self:stretch;min-width:0
 }
 .character-detail .detail-hero:not(.single)>.character-hero-meta>.detail-meta{
- margin-top:auto;margin-bottom:0;padding-top:14px
+ margin-top:auto;margin-bottom:auto;padding-top:14px
 }
 .character-detail .detail-hero:not(.single)>.detail-photo{align-self:end}
 @container archive-content (max-width:300px){
@@ -1151,8 +1151,8 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 
 
 /* Directory cards remain in their existing grid during sorting. */
-.page-actions .directory-sort-button{box-sizing:border-box;width:var(--action-square);height:var(--action-square);min-width:var(--action-square);padding:0;flex:0 0 var(--action-square);font:500 24px/1 var(--sans);border-radius:8px}
-.page-actions .directory-sort-button[aria-pressed="true"]{outline:1px solid #c6b6df;outline-offset:2px;background:#65576f;color:#f3eafa}
+.page-actions .directory-sort-button{box-sizing:border-box;width:var(--action-square);height:var(--action-square);min-width:var(--action-square);padding:0;flex:0 0 var(--action-square);font:500 16px/1 var(--sans);border-radius:8px}
+.page-actions .directory-sort-button[aria-pressed="true"]{outline:1px solid #c6b6df;outline-offset:2px}
 .directory-sort-hint{font-size:12px;color:var(--sub);margin:0 0 12px}
 .directory-sorting .record-card,.directory-sorting .record-open{cursor:grab;user-select:none}
 .directory-sorting .record-card:hover{transform:none}

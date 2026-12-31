@@ -35,7 +35,7 @@ let sortScope=null,sortSaving=false;
 const directoryScope=()=>JSON.stringify([kind,activeWork,activeCGCategory,activePersona,query,detailId]);
 function exitDirectorySort(){sortScope=null;}
 function sortButton(){
- const active=sortScope===directoryScope(),b=button("⇅","subtle directory-sort-button",()=>{
+ const active=sortScope===directoryScope(),b=button("⇅","primary directory-sort-button",()=>{
   if(sortSaving)return;
   sortScope=active?null:directoryScope();render();
   content.querySelector(".directory-sort-button")?.focus({preventScroll:true});

@@ -608,3 +608,6 @@ body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:not(:disab
  background:transparent;box-shadow:none;
 }
 body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button::after{background:#b6a6bf}
+
+/* Keep the sort glyph compact at all widths, with the same primary action palette as +. */
+body:has(.archive-shell:not(.is-welcome)) .page-actions .directory-sort-button{font-size:16px}
