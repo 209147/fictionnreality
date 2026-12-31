@@ -848,7 +848,7 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 
 /* Stable text and gallery slots: absent metadata remains an empty space. */
 .detail .gallery-title{height:1.42em;line-height:1.42;overflow:auto;scrollbar-width:thin}
-.scene-detail .scene-brief{height:3.4em;line-height:1.7;overflow:auto;scrollbar-width:thin}
+.scene-detail .scene-brief{height:1.7em;line-height:1.7;overflow:auto;scrollbar-width:thin}
 .scene-gallery .viewer-thumbnails{min-height:73px}
 @media(max-width:620px){.scene-gallery .viewer-thumbnails{min-height:59px}}
 .record-card .scene-card-info,.cg-work-card .record-open>.record-body{height:48px;min-height:48px;flex:0 0 48px}
