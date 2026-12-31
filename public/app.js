@@ -268,8 +268,8 @@ function personaGrid(list){
  for(const r of list){
   const photos=r.personaPhotos||[],card=make("article","record-card character-record persona-record"),b=button("","record-open",()=>viewer({...r,photos},0,true));
   const image=cover(photos[0],"",false);image.classList.add("persona-cover");
-  const body=make("div","record-body character-name-strip");body.append(recordTitle("h2",r));
-  if(r.fields.persona)body.append(make("small","persona-label",r.fields.persona));
+  const body=make("div","record-body character-name-strip");
+  body.append(make("h2","persona-name",String(r.fields.persona||"").trim()||"未設定人素名"),make("small","persona-label",displayTitle(r)));
   if(photos.length>1)body.append(make("small","",photos.length+" 張人素"));
   b.append(image,body);card.append(b);grid.append(card);
   // GIFs retain their original frame and animation; no portrait crop.
@@ -316,12 +316,13 @@ function directory(){
  }
  header.append(actions);content.append(header);
  if(kind==="characters"){
+  text.classList.add("character-directory-heading");header.classList.add("character-directory-header");
   const tabs=make("div","cg-category-tabs persona-tabs");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","人物名錄顯示方式");
-  for(const [on,label] of [[false,"全部人物"],[true,"人素"]]){
+  for(const [on,label] of [[false,"人物"],[true,"人素"]]){
    const tab=button(label,"cg-category-tab",()=>{if(activePersona===on)return;activePersona=on;page=1;render();updateHash();window.scrollTo({top:0,behavior:"instant"});});
    tab.setAttribute("aria-pressed",String(activePersona===on));tabs.append(tab);
   }
-  content.append(tabs);
+  text.append(tabs);
  }
  if(work){
   const categories=cgCategories(work.entries);

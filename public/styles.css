@@ -1018,3 +1018,35 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
   border-radius:4px;background:#30273fba;color:#fff;
  }
 }
+
+/* Character directory switch shares the title row without adding vertical space. */
+.page-header.character-directory-header{align-items:center;gap:10px}
+.character-directory-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.character-directory-heading .persona-tabs{margin:0;gap:6px;flex-wrap:nowrap}
+.character-directory-heading .persona-tabs .cg-category-tab{min-height:34px;padding:5px 12px;white-space:nowrap}
+@media(max-width:760px){
+ .character-directory-heading{gap:8px}
+ .character-directory-heading .persona-tabs{gap:4px}
+ .character-directory-heading .persona-tabs .cg-category-tab{min-height:30px;padding:4px 9px;font-size:11px}
+}
+
+/* Reading and editing tabs: the underline expands from its own centre. */
+.editor-text-tablist button::after{
+ content:"";position:absolute;bottom:-1px;left:50%;width:min(78%,5em);height:2px;
+ border-radius:2px;background:var(--accent);pointer-events:none;
+ transform:translateX(-50%) scaleX(0);transform-origin:center;opacity:0;
+ transition:transform .22s ease,opacity .22s ease;
+}
+.editor-text-tablist button[aria-selected=true]::after,
+.editor-text-tablist button:not(:disabled):focus-visible::after{
+ transform:translateX(-50%) scaleX(1);opacity:1;
+}
+@media(hover:hover) and (pointer:fine){
+ .editor-text-tablist button:not(:disabled):hover::after{
+  transform:translateX(-50%) scaleX(1);opacity:.85;
+ }
+ .editor-text-tablist button[aria-selected=true]:hover::after{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .editor-text-tablist button::after{transition:none}
+}

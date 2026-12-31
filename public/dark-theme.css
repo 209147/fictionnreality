@@ -542,12 +542,12 @@ body:has(.archive-shell:not(.is-welcome)) .detail h1{color:var(--cg-symbol-color
    editing controls, page titles, navigation and metadata. */
 body .detail .markdown .subtext{font-size:14px}
 @media(min-width:761px){
- body .detail .markdown:not(.scene-brief,.scene-caption){font-size:16px}
- body .detail .scene-brief{font-size:17px}
- body .detail .scene-caption{font-size:19px}
+ body .detail .markdown:not(.scene-brief,.scene-caption){font-size:17px}
+ body .detail .scene-brief{font-size:18px}
+ body .detail .scene-caption{font-size:20px}
  body .detail .markdown h3{font-size:24px}
- body .detail .markdown h4{font-size:20px}
- body .detail .markdown h5{font-size:17px}
+ body .detail .markdown h4{font-size:21px}
+ body .detail .markdown h5{font-size:19px}
 }
 @media(max-width:760px){
  body:has(.archive-shell:not(.is-welcome)) .detail .markdown,
@@ -568,3 +568,42 @@ body .detail .markdown .subtext{font-size:14px}
  #editor-dialog #fields .markdown-editor-h3{font-size:15px}
  #editor-dialog #fields .markdown-editor-subtext{font-size:12px}
 }
+
+/* Desktop editors use readable full-size controls. Compact mobile rules remain
+   isolated below 761px. Interior titles follow the desktop reading hierarchy. */
+@media(min-width:761px){
+ :is(#editor-dialog,#cg-work-dialog){font-size:14px;--action-square:40px}
+ :is(#editor-dialog,#cg-work-dialog) .dialog-head h2{font-size:22px}
+ :is(#editor-dialog,#cg-work-dialog) :is(.field>span,.character-multi-head>span){font-size:13px;line-height:1.45}
+ :is(#editor-dialog,#cg-work-dialog) :is(input:not([type=range],[type=file],[type=checkbox],[type=radio]),textarea,select,.archive-select-trigger){
+  font-size:15px;line-height:1.45;
+ }
+ #editor-dialog #fields :is(input:not([type=range],[type=file],[type=checkbox],[type=radio]),select,.archive-select-trigger),
+ #cg-work-dialog #cg-work-form input:not([type=file],[type=range],[type=checkbox],[type=radio]){
+  height:40px;min-height:40px;padding:7px 10px;
+ }
+ #editor-dialog :is(.field-grid,#fields){gap:8px 10px}
+ #editor-dialog .character-multi-rows{gap:5px}
+ #editor-dialog .character-multi-remove{width:32px;height:32px;min-width:32px;min-height:32px;font-size:16px}
+ #editor-dialog .editor-text-tablist button{font-size:13px;min-height:38px}
+ #editor-dialog #fields .markdown-editor{font-size:17px;line-height:1.65;padding:10px 12px}
+ #editor-dialog #fields .markdown-editor-line{min-height:1.65em}
+ #editor-dialog #fields .markdown-editor-h1{font-size:24px}
+ #editor-dialog #fields .markdown-editor-h2{font-size:21px}
+ #editor-dialog #fields .markdown-editor-h3{font-size:19px}
+ #editor-dialog #fields .markdown-editor-subtext{font-size:15px}
+ #editor-dialog #fields .editor-text-panel .markdown-editor{height:clamp(180px,32svh,310px);min-height:180px}
+ #editor-dialog #fields :is(.scene-brief-field .markdown-editor,.cg-symbol-single){
+  font-size:15px;line-height:1.45;height:40px;min-height:40px;padding:8px 10px;
+ }
+ #editor-dialog #fields .cg-symbol-single{max-height:40px;padding-right:40px}
+ #editor-dialog .cg-symbol-toggle{height:32px;width:32px;top:4px;right:4px}
+ #editor-dialog #photo-list input.photo-caption{font-size:15px;height:38px;min-height:38px;padding:6px 8px}
+ :is(#editor-dialog,#cg-work-dialog) .form-actions button{min-height:38px;font-size:13px;padding:6px 12px}
+}
+
+/* Remove the filled hover rectangle; retain only the expanding underline. */
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:not(:disabled):is(:hover,:focus-visible,[aria-selected=true]){
+ background:transparent;box-shadow:none;
+}
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button::after{background:#b6a6bf}
