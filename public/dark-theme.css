@@ -211,16 +211,9 @@ body{
   font-kerning:normal;
 }
 
-/* Give the thin handwritten titles more space without enlarging body text. */
+/* Only the site name, directory titles and individual record names use handwriting. */
 body .welcome-hero-content h1{font-size:clamp(40px,min(6.65vw,9.2svh),84px)}
-body .character-record .character-name-strip h2{font-size:22px}
 body .character-detail .character-heading{font-size:40px}
-body :is(.character-heading-extra,.character-heading-aliases){font-size:clamp(19px,1.9vw,23px)}
-
-/* Match the three Markdown levels in the reader and the editor. */
-body :is(.markdown h3,.markdown-editor-h1){font-size:29px}
-body :is(.markdown h4,.markdown-editor-h2){font-size:25px}
-body :is(.markdown h5,.markdown-editor-h3){font-size:22px}
 
 @media(max-width:760px){
   body .welcome-hero-content h1{font-size:clamp(40px,9.5vw,54px)}
@@ -234,19 +227,17 @@ body :is(.markdown h5,.markdown-editor-h3){font-size:22px}
   body:has(.archive-shell:not(.is-welcome)) .page-header h1{font-size:24px}
   body:has(.archive-shell:not(.is-welcome)) .detail h1{font-size:24px}
   body:has(.archive-shell:not(.is-welcome)) .character-detail .character-heading{font-size:28px}
-  body:has(.archive-shell:not(.is-welcome)) :is(.character-heading-extra,.character-heading-aliases){font-size:16px}
-  body:has(.archive-shell:not(.is-welcome)) .world-heading-extra{font-size:13px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.character-heading-extra,.world-heading-extra){font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) :is(.detail-meta dt,.detail-meta dd){font-size:13px;line-height:1.65}
-  body:has(.archive-shell:not(.is-welcome)) :is(.record-body h2,.text-record h2,.cg-work-card h2){font-size:16px}
-  body .character-record .character-name-strip h2{font-size:19px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.record-body h2,.text-record h2,.cg-preview-title){font-size:16px}
   body:has(.archive-shell:not(.is-welcome)) :is(.section-head h2,.detail-section h2,.dialog-head h2){font-size:19px}
   body:has(.archive-shell:not(.is-welcome)) .sidebar nav .nav-link{font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) :is(.primary,.subtle,.danger,.button,.account,.cg-category-tab){font-size:12px}
-  body:has(.archive-shell:not(.is-welcome)) :is(.scene-caption,.cg-photo-title){font-size:13px}
+  body:has(.archive-shell:not(.is-welcome)) .scene-caption{font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) .detail .markdown{font-size:13px;line-height:1.9}
-  body :is(.markdown h3,.markdown-editor-h1){font-size:24px}
-  body :is(.markdown h4,.markdown-editor-h2){font-size:22px}
-  body :is(.markdown h5,.markdown-editor-h3){font-size:20px}
+  body :is(.markdown h3,.markdown-editor-h1){font-size:18px}
+  body :is(.markdown h4,.markdown-editor-h2){font-size:16px}
+  body :is(.markdown h5,.markdown-editor-h3){font-size:14px}
   body:has(.archive-shell:not(.is-welcome)) footer{font-size:10px}
   /* Preserve icon-only actions and 16px editable inputs (iOS zoom prevention). */
   body:has(.archive-shell:not(.is-welcome)) :is(.primary.add-record,.cg-work-add,.character-multi-add){font-size:23px}
@@ -255,8 +246,7 @@ body :is(.markdown h5,.markdown-editor-h3){font-size:22px}
 
 /* Keep the new handwriting font at its natural, compact spacing. */
 body :is(button,input,select,textarea){letter-spacing:inherit;word-spacing:inherit}
-body :is(.brand strong,.page-header h1,.section-head h2,.home-card h3,.hero h1,
-  .character-heading-extra,.character-heading-aliases,.world-heading-extra){letter-spacing:-.015em}
+body :is(.brand strong,.page-header h1,.detail h1){letter-spacing:-.015em}
 body :is(.brand small,footer,.archive-shell.is-welcome footer){letter-spacing:0}
 body .welcome-hero-content h1{letter-spacing:0;margin-left:0}
 body .welcome-hero-content p{letter-spacing:-.015em;line-height:1.75}
@@ -347,9 +337,6 @@ body:has(.archive-shell:not(.is-welcome)) .cg-single-photo-section #photo-upload
 body:has(.archive-shell:not(.is-welcome)) .cg-single-photo-section #photo-upload:hover{
   background:var(--action-fill);border-color:#655c70
 }
-body:has(.archive-shell:not(.is-welcome)) .cg-photo-title{
-  color:#e1dae6;background:#272332bd;font-weight:500
-}
 body:has(.archive-shell:not(.is-welcome)) .scene-card-info small{color:var(--sub)}
 body:has(.archive-shell:not(.is-welcome)) :is(.empty,.photo-edit,.preview,.relation-option,.markdown blockquote,.markdown-editor-quote){
   border-color:var(--glass-edge);
@@ -426,14 +413,11 @@ body .brand .brand-lockup small span{display:block;white-space:nowrap}
   body .brand .brand-lockup small{font-size:7px}
 }
 
-/* The handwritten face is a display accent, not the reading face. No
-   synthetic bolding on the wordmark, large titles, or character names. */
-body :is(h1,h2,h3,.brand strong,.cg-photo-title,.world-heading-extra,.character-heading-extra,.character-heading-aliases){
+/* Keep the display face out of cards, menus, subtitles and formatted text. */
+body :is(.brand .brand-lockup strong,.welcome-hero-content h1,.page-header h1,.detail h1){
   font-family:var(--serif);
   font-weight:400;
 }
-body .welcome-hero-content h1,
-body .brand .brand-lockup strong{font-family:var(--serif);font-weight:400}
 body :is(.welcome-hero-content p,.brand small,.detail-meta,.scene-caption){
   font-family:var(--sans);
   letter-spacing:0;
@@ -444,8 +428,8 @@ body :is(.markdown,.markdown-editor){
 }
 body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){
   color:var(--cg-symbol-color);
-  font-family:var(--serif);
-  font-weight:400;
+  font-family:var(--sans);
+  font-weight:600;
 }
 body :is(.markdown,.markdown-editor) :is(strong,b,.markdown-editor-inline-strong,.markdown-editor-inline-strong-em){
   font-family:var(--sans);

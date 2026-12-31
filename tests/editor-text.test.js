@@ -77,7 +77,7 @@ test("profile tabs show one text panel and allow keyboard navigation",()=>{
  assert.equal(panels[3].children[0],entries[3].wrapper);
  assert.equal(mountEditorTextTabs(container,[]),null);
 });
-import {CG_SYMBOL_GROUPS,cgTextParts,cgSymbolClass,cgSymbolInsertion} from "../public/cg-symbols.js";
+import {CG_SYMBOL_GROUPS,cgTextParts,cgSymbolInsertion} from "../public/cg-symbols.js";
 test("CG symbols include the current Two Cities palette and preserve the complete source",()=>{
  const faces=CG_SYMBOL_GROUPS.find(g=>g.name==="顏文字").symbols;
  for(const face of ["♡(ӦｖӦ｡)","(҂ `з´ )","ଘ(੭ˊᵕˋ)੭","(づ♡ ᵕ ♡)づ","(*´艸`*)"]){
@@ -93,12 +93,12 @@ test("CG symbols include the current Two Cities palette and preserve the complet
  assert.deepEqual(cgSymbolInsertion("甲乙",1,1,"♡",5),{value:"甲♡乙",caret:2,start:1,end:1});
  assert.equal(cgSymbolInsertion("甲乙",1,1,"♡",2),null);
 });
-test("face sizing is independent of hearts and stars, including inside bold captions",()=>{
+test("faces and decorations keep the same symbol treatment in bold captions",()=>{
  const face="｡ﾟ(ﾟ´ω`ﾟ)ﾟ｡",text="TEST "+face+" ♡ ✧";
  const parts=cgTextParts(text).filter(p=>p.symbol);
- assert.deepEqual(parts.map(cgSymbolClass),["cg-text-symbol cg-face","cg-text-symbol","cg-text-symbol"]);
+ assert.deepEqual(parts.map(p=>p.text),[face,"♡","✧"]);
  const inline=markdownInlineParts("**"+text+"**",0,true);
- assert.deepEqual(inline[0].children.filter(p=>p.type==="symbol").map(p=>p.face),[true,false,false]);
+ assert.deepEqual(inline[0].children.filter(p=>p.type==="symbol").map(p=>p.text),[face,"♡","✧"]);
  assert.equal(markdownInlineRaw(inline),"**"+text+"**");
- assert.ok(cgTextParts("（ˊωˋ）").some(p=>p.face));
+ assert.ok(cgTextParts("（ˊωˋ）").some(p=>p.symbol));
 });

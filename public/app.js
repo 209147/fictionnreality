@@ -2,10 +2,10 @@ import {groupCGWorks,findCGWorks,cgLabel,searchKey,cgCategory,cgCategories,filte
 import {initScrollButtons} from "./page-scroll.js?v=work-50";
 import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30";
 import {parseInline} from "./format.js";
-import {cgTextParts,cgSymbolClass,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=face-31";
-import {createMarkdownEditor} from "./markdown-editor.js?v=face-53";
+import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=type-32";
+import {createMarkdownEditor} from "./markdown-editor.js?v=type-54";
 import {mountEditorTextTabs,mountReadingSections} from "./editor-tabs.js?v=reader-43";
-import {characterMultiField,formatCharacterField,splitCharacterField} from "./character-fields.js?v=profile-heading-38";
+import {characterMultiField,formatCharacterField,characterHeadingParts} from "./character-fields.js?v=profile-heading-39";
 import {mountPhotoFrame} from "./photo-frame.js?v=gallery-41";
 import {prepareCharacterPhoto,photoExtension} from "./character-photo.js?v=r2-original-57";
 import {wrapPhotoIndex,createWheelPager,installPhotoNavigation,installThumbnailDrag} from "./photo-viewer.js?v=portrait-43";
@@ -174,18 +174,18 @@ function nav(){
 
 }
 function inline(target,text,highlight=false){
- const refs=[];let offset=0;if(highlight)for(const part of cgTextParts(text)){if(part.symbol)refs.push({start:offset,end:offset+part.text.length,face:part.face});offset+=part.text.length;}
+ const refs=[];let offset=0;if(highlight)for(const part of cgTextParts(text)){if(part.symbol)refs.push({start:offset,end:offset+part.text.length});offset+=part.text.length;}
  renderTokens(target,parseInline(text,refs));
 }
-function renderTokens(target,nodes){for(const n of nodes||[]){if(n.type==="text"){target.append(document.createTextNode(n.text));continue;}if(n.type==="mention"){target.append(make("span",cgSymbolClass(n.ref),n.text));continue;}const e=make(({strong:"strong",em:"em",u:"u",s:"s",code:"code","strong-em":"strong"})[n.type]||"span");let dest=e;if(n.type==="strong-em"){dest=make("em");e.append(dest);}renderTokens(dest,n.children);target.append(e);}}
+function renderTokens(target,nodes){for(const n of nodes||[]){if(n.type==="text"){target.append(document.createTextNode(n.text));continue;}if(n.type==="mention"){target.append(make("span","cg-text-symbol",n.text));continue;}const e=make(({strong:"strong",em:"em",u:"u",s:"s",code:"code","strong-em":"strong"})[n.type]||"span");let dest=e;if(n.type==="strong-em"){dest=make("em");e.append(dest);}renderTokens(dest,n.children);target.append(e);}}
 function md(target,value,highlight=false){target.replaceChildren();for(const line of String(value||"").split(/\r?\n/)){
   const match=line.match(/^(#{1,3}|-#|>|-) +/);
   const type=match?.[1],txt=match?line.slice(match[0].length):line;
   const e=make(({ "#":"h3","##":"h4","###":"h5",">":"blockquote" })[type]||"div",type==="-"?"list-line":type==="-#"?"subtext":"");
   if(txt)inline(e,txt,highlight);else e.append(make("br"));target.append(e);
 }}
-function recordTitle(tag,r){const title=make(tag,"",displayTitle(r));if(r.kind==="cg")renderCGSymbolText(title,displayTitle(r));return title;}
-function paintCGPhotoTitle(target,value){
+function recordTitle(tag,r){const title=make(tag,"",displayTitle(r));if(r.kind==="cg")renderCGSymbolText(title,displayTitle(r).trim());return title;}
+function paintCGPreviewTitle(target,value){
  const title=String(value??"").trim();target.hidden=!title;
  renderCGSymbolText(target,title);
 }
@@ -223,13 +223,13 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
  }
  const portrait=cover(r.photos[0],CATEGORIES[r.kind].glyph);b.append(portrait);
  const cgCard=r.kind==="cg"&&kind==="cg";
- if(r.kind==="cg"&&(cgCard||r.photos.length)){
-  if(r.title.trim()){
-   const overlay=make("div","cg-photo-title");paintCGPhotoTitle(overlay,displayTitle(r));portrait.append(overlay);
-  }
-  b.setAttribute("aria-label",displayTitle(r)||"查看 ＣＧ");
- }
- if(!cgCard){
+ if(cgCard){
+  card.classList.add("cg-work-card");
+  const body=make("div","record-body");
+  if(r.title.trim())body.append(recordTitle("h2",r));
+  else b.setAttribute("aria-label","查看 ＣＧ");
+  b.append(body);
+ }else{
   const body=make("div","record-body");
   if(r.kind==="scenes"){
    body.classList.add("scene-card-info");
@@ -237,7 +237,7 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
   }else if(r.kind==="characters"&&kind==="characters"){
    body.classList.add("character-name-strip");body.append(recordTitle("h2",r));
   }else{
-   body.append(make("div","category",titleFor(r)));if(r.kind!=="cg"||!r.photos.length)body.append(recordTitle("h2",r));
+   body.append(make("div","category",titleFor(r)));if(r.kind!=="cg"||r.title.trim())body.append(recordTitle("h2",r));
    if(r.kind==="characters"&&r.fields.role)body.append(make("small","",formatCharacterField("role",r.fields.role)));
    const summary=r.fields.summary||(r.kind!=="cg"&&r.fields.description);if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,cgLabel(value),true);else p.textContent=value;body.append(p);}
    if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));
@@ -307,12 +307,10 @@ function directory(){
  const pages=Math.ceil(results.length/PAGE_SIZE);page=Math.min(page,pages);const items=results.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);content.append(showWorks?workGrid(items):recordGrid(items));
  if(pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1)goToPage(page-1)}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{goToPage(i)}));}pager.append(button("›","",()=>{if(page<pages)goToPage(page+1)}));content.append(pager);}
 }
-function characterHeading(r){
- const h=make("h1","character-heading"),name=displayTitle(r).trim(),age=String(r.fields.age??"").trim(),aliases=splitCharacterField("alias",r.fields.alias);
- h.append(make("span","character-heading-name",name));
- if(age)h.append(make("span","character-heading-extra"," ⸝ "+age));
- if(aliases.length)h.append(make("span","character-heading-aliases",aliases.join("．")));
- return h;
+function appendCharacterHeading(meta,r){
+ const [name,info]=characterHeadingParts(displayTitle(r),r.fields);
+ meta.append(make("h1","character-heading",name));
+ if(info)meta.append(make("p","character-heading-extra",info));
 }
 function worldHeading(r){
  const h=recordTitle("h1",r),subtitle=(r.fields.subtitle||"").trim();h.classList.add("world-heading");
@@ -323,7 +321,10 @@ function detail(r){if(r.kind==="cg"){cgDetail(r);return;}const head=make("div","
  head.append(actions);content.append(head);
  const scene=r.kind==="scenes",hasCover=r.photos.length&&r.kind==="characters";
  const wrap=make("article","detail"+(r.kind==="characters"?" character-detail":scene?" scene-detail":"")),hero=make("div","detail-hero"+(hasCover?"":" single")),meta=make("div",r.kind==="characters"?"character-hero-meta":"");
- if(r.title)meta.append(r.kind==="characters"?characterHeading(r):r.kind==="world"?worldHeading(r):recordTitle("h1",r));
+ if(r.title){
+  if(r.kind==="characters")appendCharacterHeading(meta,r);
+  else meta.append(r.kind==="world"?worldHeading(r):recordTitle("h1",r));
+ }
  if(scene&&r.fields.summary?.trim()){
   const brief=make("div","markdown scene-brief");
   md(brief,r.fields.summary);meta.append(brief);
@@ -577,7 +578,7 @@ function editor(k,r=null){
 let photoSorter=null;
 function updateCGFrameTitle(){
  const title=$("#cg-field-title")?.value||"";
- $("#photo-list").querySelectorAll(".cg-preview-title").forEach(overlay=>paintCGPhotoTitle(overlay,cgLabel(title)));
+ $("#photo-list").querySelectorAll(".cg-preview-title").forEach(label=>paintCGPreviewTitle(label,cgLabel(title)));
 }
 function renderCGPhotos(target){
  target.classList.remove("compact-photo-grid","portrait-photo-grid");target.classList.add("cg-single-photo-list");
@@ -588,8 +589,8 @@ function renderCGPhotos(target){
   head.append(make("span","",editPhotos.length>1?"縮圖取景 "+(i+1):"縮圖取景"),tools);
   mountPhotoFrame(preview,p,tools,()=>{dirty=true;});
   const remove=button("×","subtle photo-remove",()=>{if(busy)return;editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除 ＣＧ 照片");tools.append(remove);
-  preview.classList.add("cg-frame-preview");preview.append(make("div","cg-photo-title cg-preview-title"));
-  section.append(head,preview);target.append(section);
+  preview.classList.add("cg-frame-preview");
+  section.append(head,preview,make("div","cg-preview-title"));target.append(section);
  });
  updateCGFrameTitle();
 }

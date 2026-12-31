@@ -273,8 +273,7 @@ const pattern=new RegExp([...highlightTokens.filter(s=>s.length>1).map(escapeReg
 // Recognize edited and recombined faces, even when the exact string is not
 // present in the picker. Only known face glyphs are accepted within brackets;
 // normal words, numbers and Chinese/English punctuation remain uncolored.
-const faceSymbols=new Set([...CG_SYMBOL_GROUPS.find(group=>group.name==="顏文字").symbols,...legacyByCategory[5],...retiredFaces]);
-const faceGlyphs=new Set([...faceSymbols,...CG_SYMBOL_GROUPS.flatMap(group=>group.symbols)].flatMap(value=>Array.from(value)));
+const faceGlyphs=new Set([...CG_SYMBOL_GROUPS.find(group=>group.name==="顏文字").symbols,...legacyByCategory[5],...retiredFaces,...CG_SYMBOL_GROUPS.flatMap(group=>group.symbols)].flatMap(value=>Array.from(value)));
 const customFacePattern=/[（(]([^()（）\r\n]{1,64})[)）]/gu;
 function customFaceRanges(source){
   const ranges=[];
@@ -291,8 +290,7 @@ function customFaceRanges(source){
 export function cgTextParts(text){
   const source=String(text??""),parts=[];let last=0;
   const ranges=[...source.matchAll(pattern)].map(match=>[match.index,match.index+match[0].length]);
-  const faces=customFaceRanges(source);
-  ranges.push(...faces);
+  ranges.push(...customFaceRanges(source));
   ranges.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
   const merged=[];
   for(const range of ranges){
@@ -302,20 +300,17 @@ export function cgTextParts(text){
   }
   for(const [start,end] of merged){
     if(start>last)parts.push({text:source.slice(last,start),symbol:false});
-    const text=source.slice(start,end);
-    const face=faceSymbols.has(text)||faces.some(([a,b])=>a>=start&&b<=end);
-    parts.push({text,symbol:true,face});last=end;
+    parts.push({text:source.slice(start,end),symbol:true});last=end;
   }
   if(last<source.length)parts.push({text:source.slice(last),symbol:false});
   return parts;
 }
 // Unrelated punctuation remains ordinary caption text; decorations use the existing warm-gold span.
-export const cgSymbolClass=part=>part.face?"cg-text-symbol cg-face":"cg-text-symbol";
 export function renderCGSymbolText(target,text){
   const doc=target.ownerDocument;
   target.replaceChildren(...cgTextParts(text).map(part=>{
     if(!part.symbol)return doc.createTextNode(part.text);
-    const span=doc.createElement("span");span.className=cgSymbolClass(part);span.textContent=part.text;return span;
+    const span=doc.createElement("span");span.className="cg-text-symbol";span.textContent=part.text;return span;
   }));
 }
 
