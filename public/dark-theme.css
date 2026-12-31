@@ -196,14 +196,13 @@ body:has(.archive-shell:not(.is-welcome)) .search input{
   background:transparent;border:0;color:var(--ink)
 }
 
-/* Yozai (悠哉字體) 0.868, SIL OFL 1.1. Loaded as split webfonts so
-   mobile browsers only retrieve the character ranges in use. System fonts
-   remain available for glyphs outside the font's repertoire. */
+/* Yozai (悠哉字體) for names/headings and Huninn (粉圓) for readable
+   general text. Both are split webfonts released under SIL OFL 1.1. */
 body{
-  --sans:"Yozai","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --sans:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --serif:"Yozai","Noto Serif TC","Songti TC","PMingLiU",serif;
   font-family:var(--sans);
-  letter-spacing:-.015em;
+  letter-spacing:0;
   word-spacing:normal;
   font-kerning:normal;
 }
@@ -270,18 +269,20 @@ body:has(.archive-shell:not(.is-welcome)){
   --glass-field:linear-gradient(145deg,#a797c019,#3b315720),#221e2dc4;
 }
 body:has(.archive-shell:not(.is-welcome))::before{
-  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  content:"";position:fixed;inset:-25px;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at 24% 70%,#61588926,transparent 58%),
              radial-gradient(ellipse at 80% 90%,#77649d22,transparent 56%),
-             linear-gradient(180deg,#191b29 0%,#252639 46%,#383247 100%);
+             linear-gradient(180deg,#191b29f0 0%,#252639d4 42%,#302b4194 72%,#38324785 100%),
+             url("/welcome-art.webp");
   background-repeat:no-repeat;
-  background-size:140% 140%,140% 140%,100% 100%;
-  background-position:0% 100%,100% 100%,center;
+  background-size:140% 140%,140% 140%,100% 100%,cover;
+  background-position:0% 100%,100% 100%,center,center;
+  filter:blur(18px);
   animation:archive-glow-flow 26s ease-in-out infinite alternate;
 }
 @keyframes archive-glow-flow{
-  0%{background-position:0% 100%,100% 100%,center}
-  100%{background-position:100% 85%,0% 95%,center}
+  0%{background-position:0% 100%,100% 100%,center,center}
+  100%{background-position:100% 85%,0% 95%,center,center}
 }
 @media(prefers-reduced-motion:reduce){
   body:has(.archive-shell:not(.is-welcome))::before{animation:none}
@@ -394,3 +395,26 @@ body .brand .brand-lockup small span{display:block;white-space:nowrap}
   body:has(.archive-shell:not(.is-welcome)) .brand .brand-lockup strong{font-size:15px}
   body .brand .brand-lockup small{font-size:7px}
 }
+
+/* The handwritten face is a display accent, not the reading face. No
+   synthetic bolding on the wordmark, large titles, or character names. */
+body :is(h1,h2,.brand strong,.home-card h3){
+  font-family:var(--serif);
+  font-weight:400;
+}
+body .welcome-hero-content h1,
+body .brand .brand-lockup strong{font-family:var(--serif);font-weight:400}
+body :is(.welcome-hero-content p,.brand small,.detail-meta,.cg-photo-title,.scene-caption){
+  font-family:var(--sans);
+  letter-spacing:0;
+}
+body :is(.markdown,.markdown-editor){
+  font-family:var(--sans);
+  letter-spacing:0;
+}
+body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){
+  font-family:var(--sans);
+  font-weight:600;
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.8}
+body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.8em}
