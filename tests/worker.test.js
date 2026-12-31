@@ -279,6 +279,13 @@ test("original raw uploads preserve bytes in R2, including large PNG and animate
  const image=await req(p.url,"GET",undefined,false);
  assert.equal(image.headers.get("Content-Type"),"image/png");
  assert.deepEqual(new Uint8Array(await image.arrayBuffer()),bytes);
+ const listed=(await (await req("/api/records")).json()).records.find(x=>x.id===r.id);
+ assert.equal(listed.photos[0].originalAvailable,true);
+ const download=await req(p.url+"/original?name="+encodeURIComponent("原圖"),"GET",undefined,false);
+ assert.equal(download.status,200);
+ assert.equal(download.headers.get("Content-Type"),"image/png");
+ assert.match(download.headers.get("Content-Disposition"),/attachment; filename=original.png; filename\*=UTF-8''/);
+ assert.deepEqual(new Uint8Array(await download.arrayBuffer()),bytes);
  assert.equal((await req("/api/records/"+r.id,"DELETE")).status,200);
  assert.equal(objects.has("photos/"+p.id),false);
  const gif= new Uint8Array(102401);gif.set(new TextEncoder().encode("GIF89a"));
@@ -288,6 +295,10 @@ test("original raw uploads preserve bytes in R2, including large PNG and animate
  const gifResponse=await req(cover.url,"GET",undefined,false);
  assert.equal(gifResponse.headers.get("Content-Type"),"image/gif");
  assert.deepEqual(new Uint8Array(await gifResponse.arrayBuffer()),gif);
+ const gifDownload=await req(cover.url+"/original","GET",undefined,false);
+ assert.equal(gifDownload.headers.get("Content-Type"),"image/gif");
+ assert.match(gifDownload.headers.get("Content-Disposition"),/filename=original.gif/);
+ assert.deepEqual(new Uint8Array(await gifDownload.arrayBuffer()),gif);
  const w=await work.json();assert.equal((await req("/api/cg-works/"+w.id,"DELETE")).status,200);
  assert.equal(objects.has("photos/"+cover.id),false);
 });
@@ -301,6 +312,9 @@ test("existing D1 image bytes remain readable after switching to R2",async()=>{
  const resp=await req("/api/photos/"+pid,"GET",undefined,false);
  assert.equal(resp.status,200);
  assert.deepEqual(Buffer.from(await resp.arrayBuffer()),Buffer.from(data,"base64"));
+ const listed=(await (await req("/api/records")).json()).records.find(x=>x.id===r.id);
+ assert.equal(listed.photos[0].originalAvailable,false);
+ assert.equal((await req("/api/photos/"+pid+"/original","GET",undefined,false)).status,404);
 });
 
 test("character persona GIF and PNG photos are separate, ordered, preserved by old clients, and removable",async()=>{

@@ -487,7 +487,7 @@ function cgDetail(r){
   meta.replaceChildren();
   meta.append(galleryTitle(record));
   image.hidden=!photo;emptyImage.hidden=!!photo;download.hidden=!photo;
-  if(photo){if(image.getAttribute("src")!==photo.url)image.src=photo.url;image.alt=photo.caption||displayTitle(record)||"ＣＧ";download.textContent="下載原圖";}
+  if(photo){if(image.getAttribute("src")!==photo.url)image.src=photo.url;image.alt=photo.caption||displayTitle(record)||"ＣＧ";updateDownloadButton(download,photo);}
   else{image.removeAttribute("src");image.alt="";}
   count.textContent=(index+1)+" / "+entries.length;
   selectThumbnail(strip,index);
@@ -533,7 +533,7 @@ function sceneGallery(r){
  foot.append(download);gallery.append(stage,caption,strip,foot);
  function select(i){
   index=i;const p=r.photos[index];image.src=p.url;image.alt=p.caption||displayTitle(r);
-  caption.textContent=p.caption||"";caption.scrollTop=0;caption.tabIndex=caption.scrollHeight>caption.clientHeight?0:-1;download.textContent="下載原圖";
+  caption.textContent=p.caption||"";caption.scrollTop=0;caption.tabIndex=caption.scrollHeight>caption.clientHeight?0:-1;updateDownloadButton(download,p);
   selectThumbnail(strip,index);
  }
  mountThumbnails(strip,r.photos,select);select(0);
@@ -849,17 +849,23 @@ function showPhoto(){
  const image=$("#viewer-image");if(image.getAttribute("src")!==p.url)image.src=p.url;
  image.alt=p.caption||viewerTitle||"ＣＧ";$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;
  const caption=$("#viewer-caption");caption.textContent=$("#viewer").classList.contains("character-viewer")?"":p.caption||"";caption.hidden=!caption.textContent;photoNav.setCount(viewerPhotos.length);
- $("#download-photo").textContent="下載原圖";selectThumbnail($("#viewer-thumbnails"),viewerIndex);
+ updateDownloadButton($("#download-photo"),p);selectThumbnail($("#viewer-thumbnails"),viewerIndex);
 }
 function step(delta){if(viewerPhotos.length<2)return;viewerIndex=wrapPhotoIndex(viewerIndex,delta,viewerPhotos.length);showPhoto();}
 const wheel=createWheelPager(step),photoNav=installPhotoNavigation($("#viewer-image"),step);
 bindPhotoWheel($("#viewer-image"),wheel,()=>$("#viewer").open&&viewerPhotos.length>1);
 $("#viewer").addEventListener("close",()=>{if(!$("#viewer").open){$("#viewer-thumbnails").replaceChildren();$("#viewer-thumbnails").hidden=true;}});
 $("#download-photo").onclick=()=>downloadImage(viewerPhotos[viewerIndex],$("#viewer-image"),viewerTitle);
+function updateDownloadButton(control,p){
+ const available=p?.originalAvailable===true;
+ control.disabled=!available;
+ control.textContent=available?"下載原圖":"原圖未存於 R2";
+ control.title=available?"下載 R2 未壓縮原檔":"此舊圖沒有保留 R2 原檔，需重新上傳。";
+}
 function downloadImage(p,img,title){
- if(!p?.url)return;
+ if(!p?.id||p.originalAvailable!==true)return;
  const ext=photoExtension(p.mime),a=make("a");
- a.href=p.url;a.download=(p.caption||title||"圖鑑圖片").replace(/[\\/:*?"<>|]/g,"_")+(ext?"."+ext:"");
+ a.href="/api/photos/"+encodeURIComponent(p.id)+"/original?"+new URLSearchParams({name:p.caption||title||"圖鑑圖片"});a.download=(p.caption||title||"圖鑑圖片").replace(/[\\/:*?"<>|]/g,"_")+(ext?"."+ext:"");
  a.click();
 }
 function loginDialog(){if(!configured)$("#login-note").textContent="尚未設定編輯密碼及工作階段密鑰，請先完成 Cloudflare Secrets 設定。";else $("#login-note").textContent="";$("#login-note").hidden=configured;$("#login-error").textContent="";$("#login-form").reset();$("#login-dialog").showModal();}

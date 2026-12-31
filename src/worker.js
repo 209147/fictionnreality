@@ -14,14 +14,14 @@ function id(v){if(typeof v!=="string"||!UUID.test(v))fail(400,"識別碼不正�
 function parse(v, fallback){try{return JSON.parse(v)}catch{return fallback}}
 function serialize(r){return {id:r.id,kind:r.kind,workId:r.work_id||"",title:r.title,fields:parse(r.fields,{}),links:parse(r.links,[]),position:r.position,updatedAt:r.updated_at,photos:[],...(r.kind==='characters'?{personaPhotos:[]}: {})};}
 function photoMeta(p){
-  const photo={id:p.id,caption:p.caption,frameX:p.x,frameY:p.y,frameZoom:p.zoom,mime:p.mime,url:"/api/photos/"+p.id};
+  const photo={id:p.id,caption:p.caption,frameX:p.x,frameY:p.y,frameZoom:p.zoom,mime:p.mime,originalAvailable:!!p.in_r2,url:"/api/photos/"+p.id};
   if(p.gx!=null)photo.galleryFrame={frameX:p.gx,frameY:p.gy,frameZoom:p.gz};
   return photo;
 }
 async function list(db){
   const [records,photos]=await Promise.all([
     db.prepare("SELECT * FROM fiction_records WHERE kind IN ('characters','world','script','timeline','scenes','cg') ORDER BY position,created_at,id").all(),
-    db.prepare("SELECT p.id,p.record_id,p.position,p.mime,p.caption,p.x,p.y,p.zoom,g.x AS gx,g.y AS gy,g.zoom AS gz FROM fiction_photos p LEFT JOIN fiction_gallery_frames g ON p.id=g.photo_id WHERE p.record_id IS NOT NULL AND p.position<>-1 ORDER BY CASE WHEN p.position<=-2 THEN -p.position ELSE p.position END,p.id").all()
+    db.prepare("SELECT p.id,p.record_id,p.position,p.mime,p.caption,p.x,p.y,p.zoom,p.payload='r2:' AS in_r2,g.x AS gx,g.y AS gy,g.zoom AS gz FROM fiction_photos p LEFT JOIN fiction_gallery_frames g ON p.id=g.photo_id WHERE p.record_id IS NOT NULL AND p.position<>-1 ORDER BY CASE WHEN p.position<=-2 THEN -p.position ELSE p.position END,p.id").all()
   ]);
   const out=records.results.map(serialize), byId=new Map(out.map(r=>[r.id,r]));
   for(const p of photos.results){
@@ -216,15 +216,22 @@ async function upload(env,req){
   }catch(e){await cleanupPhotos(env,[{id:p.id,payload}]);throw e;}
   return json({id:p.id,url:"/api/photos/"+p.id,mime:p.mime,caption:"",frameX:50,frameY:50,frameZoom:100},201);
 }
-async function getPhoto(req,env,pid){
+function originalDisposition(req,mime){
+  const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"}[mime]||"bin";
+  const title=Array.from((new URL(req.url).searchParams.get("name")||"圖鑑圖片").replace(/[\x00-\x1f\x7f\\/:*?"<>|]/g,"_").trim().replace(/\.(?:png|jpe?g|webp|gif)$/i,"")).slice(0,160).join("")||"圖鑑圖片";
+  const filename=encodeURIComponent(title+"."+ext).replace(/['()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
+  return "attachment; filename=original."+ext+"; filename*=UTF-8''"+filename;
+}
+async function getPhoto(req,env,pid,download=false){
   const p=await env.DB.prepare("SELECT mime,payload,record_id FROM fiction_photos WHERE id=?").bind(id(pid)).first();
   if(!p||(!p.record_id&&!await validSession(req,env)))fail(404,"找不到圖片。");
   if(p.payload===R2_MARKER){
     const object=await originalBucket(env).get(objectKey(pid));
     if(!object)fail(404,"找不到圖片檔案。");
-    return new Response(object.body,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(object.size)})});
+    return new Response(object.body,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(object.size),...(download?{"Content-Disposition":originalDisposition(req,p.mime)}:{})})});
   }
-  // Existing uploads are preserved byte-for-byte; older compression cannot be undone.
+  if(download)fail(404,"此圖片沒有 R2 原檔，請重新上傳原圖。");
+  // Existing uploads remain readable; older compression cannot be undone.
   const bytes=Uint8Array.from(atob(p.payload),c=>c.charCodeAt(0));
   return new Response(bytes,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(bytes.length)})});
 }
@@ -245,6 +252,8 @@ async function api(req,env,path){
     if(path==="/api/records")return list(env.DB);
     if(path==="/api/cg-works")return listCGWorks(env.DB);
     if(path==="/api/session")return json({configured:configured(env),authorized:await validSession(req,env)});
+    const originalRoute=path.match(/^\/api\/photos\/([^/]+)\/original$/);
+    if(originalRoute)return getPhoto(req,env,originalRoute[1],true);
     if(path.startsWith("/api/photos/"))return getPhoto(req,env,path.slice(12));
     fail(404,"找不到頁面。");
   }
