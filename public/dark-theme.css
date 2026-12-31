@@ -211,7 +211,7 @@ body{
 
 /* Keep the existing title sizes across screen widths. */
 body .welcome-hero-content h1{font-size:clamp(40px,min(6.65vw,9.2svh),84px)}
-body .character-detail .character-heading{font-size:40px}
+body .character-detail .character-heading{font-size:39px}
 
 @media(max-width:760px){
   body .welcome-hero-content h1{font-size:clamp(40px,9.5vw,54px)}
@@ -222,9 +222,9 @@ body .character-detail .character-heading{font-size:40px}
   }
   body:has(.archive-shell:not(.is-welcome)) .brand strong{font-size:18px}
   body:has(.archive-shell:not(.is-welcome)) .brand small{font-size:8px}
-  body:has(.archive-shell:not(.is-welcome)) .page-header h1{font-size:24px}
-  body:has(.archive-shell:not(.is-welcome)) .detail h1{font-size:24px}
-  body:has(.archive-shell:not(.is-welcome)) .character-detail .character-heading{font-size:28px}
+  body:has(.archive-shell:not(.is-welcome)) .page-header h1{font-size:23px}
+  body:has(.archive-shell:not(.is-welcome)) .detail h1{font-size:23px}
+  body:has(.archive-shell:not(.is-welcome)) .character-detail .character-heading{font-size:27px}
   body:has(.archive-shell:not(.is-welcome)) :is(.character-heading-extra,.world-heading-extra){font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) :is(.detail-meta dt,.detail-meta dd){font-size:13px;line-height:1.65}
   body:has(.archive-shell:not(.is-welcome)) :is(.record-body h2,.text-record h2,.cg-preview-title){font-size:16px}
