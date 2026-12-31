@@ -445,11 +445,11 @@ body :is(.markdown,.markdown-editor) :is(strong,b,.markdown-editor-inline-strong
 body :is(.markdown h3,.markdown h4,.markdown h5,.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){line-height:1.4}
 body :is(.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){margin:.25em 0 .12em}
 
-/* The smaller card glyphs retain optical compensation. Detail titles,
-   descriptions and their editors use the exact surrounding text size. */
+/* Optical compensation for taller kaomoji glyphs; keep all symbols
+   proportional to adjacent text without a hard pixel cap. */
 body .cg-text-symbol{font-size:.85em;vertical-align:baseline}
 body .cg-detail .cg-text-symbol,
-body .cg-symbol-editor .cg-text-symbol{font-size:inherit;vertical-align:baseline}
+body .cg-symbol-editor .cg-text-symbol{font-size:.9em;vertical-align:baseline}
 body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.7}
 body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.7em}
 body:has(.archive-shell:not(.is-welcome)) :is(.markdown blockquote,.markdown-editor-quote){line-height:1.6}
