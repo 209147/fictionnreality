@@ -34,7 +34,7 @@ async function list(db){
 // Position -1 is reserved for standalone work covers; -2/-3 are character persona GIFs.
 const CG_WORK_FILTER="(w.kind='cg-work' OR (w.kind='works' AND EXISTS(SELECT 1 FROM fiction_records c WHERE c.kind='cg' AND c.work_id=w.id)))";
 async function listCGWorks(db){
-  const rows=await db.prepare("SELECT w.id,w.title,p.id AS cover_id,p.mime FROM fiction_records w LEFT JOIN fiction_photos p ON p.record_id=w.id AND p.position=-1 WHERE "+CG_WORK_FILTER+" ORDER BY w.title,w.id").all();
+  const rows=await db.prepare("SELECT w.id,w.title,p.id AS cover_id,p.mime FROM fiction_records w LEFT JOIN fiction_photos p ON p.record_id=w.id AND p.position=-1 WHERE "+CG_WORK_FILTER+" ORDER BY w.position,w.title,w.id").all();
   return json({works:rows.results.map(({id,title,cover_id,mime})=>({id,title,...(cover_id?{cover:{id:cover_id,url:"/api/photos/"+cover_id,mime}}:{})}))});
 }
 async function workCoverStatement(env,rid,cover,now){
@@ -59,7 +59,7 @@ async function createCGWork(env,body){
   const existing=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.title=? AND "+CG_WORK_FILTER).bind(title).first();
   if(existing)fail(409,"已有同名作品。");
   const rid=crypto.randomUUID(),now=new Date().toISOString();
-  const statements=[db.prepare("INSERT INTO fiction_records(id,kind,title,created_at,updated_at) VALUES(?,?,?,?,?)").bind(rid,"cg-work",title,now,now)];
+  const statements=[db.prepare("INSERT INTO fiction_records(id,kind,title,position,created_at,updated_at) VALUES(?,?,?,COALESCE((SELECT MAX(w.position)+1 FROM fiction_records w WHERE "+CG_WORK_FILTER+"),0),?,?)").bind(rid,"cg-work",title,now,now)];
   if(body.cover!=null)statements.push(await workCoverStatement(env,rid,body.cover,now));
   await db.batch(statements);
   return json({id:rid,title},201);
@@ -229,11 +229,12 @@ async function getPhoto(req,env,pid){
   return new Response(bytes,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(bytes.length)})});
 }
 async function reorder(db,body){
-  if(!KINDS.has(body?.kind)||!Array.isArray(body.ids)||body.ids.length>500)fail(400,"排序資料不正確。");
+  const works=body?.kind==="cg-work";
+  if((!works&&!KINDS.has(body?.kind))||!Array.isArray(body.ids)||body.ids.length>500)fail(400,"排序資料不正確。");
   const ids=body.ids.map(id);if(new Set(ids).size!==ids.length)fail(400,"排序重複。");
-  const current=(await db.prepare("SELECT id FROM fiction_records WHERE kind=?").bind(body.kind).all()).results.map(r=>r.id);
+  const current=(await (works?db.prepare("SELECT w.id FROM fiction_records w WHERE "+CG_WORK_FILTER):db.prepare("SELECT id FROM fiction_records WHERE kind=?").bind(body.kind)).all()).results.map(r=>r.id);
   if(ids.length!==current.length||current.some(x=>!ids.includes(x)))fail(409,"資料已更新，請重新整理。");
-  if(ids.length)await db.batch(ids.map((v,i)=>db.prepare("UPDATE fiction_records SET position=? WHERE id=? AND kind=?").bind(i,v,body.kind)));
+  if(ids.length)await db.batch(ids.map((v,i)=>works?db.prepare("UPDATE fiction_records SET position=? WHERE id=? AND kind IN ('cg-work','works')").bind(i,v):db.prepare("UPDATE fiction_records SET position=? WHERE id=? AND kind=?").bind(i,v,body.kind)));
   return json({success:true});
 }
 async function api(req,env,path){

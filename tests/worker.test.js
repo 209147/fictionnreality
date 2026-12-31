@@ -327,3 +327,18 @@ test("character persona GIF and PNG photos are separate, ordered, preserved by o
  res=await req("/api/records/"+id,"PUT",payload("characters","刪人素",[ordinary],{personaPhotos:[b],updatedAt:r.updatedAt}));assert.equal(res.status,200);
  r=await read();assert.deepEqual(r.photos.map(p=>p.id),[ordinary.id]);assert.deepEqual(r.personaPhotos.map(p=>p.id),[b.id]);assert(!objects.has("photos/"+a.id));assert(objects.has("photos/"+ordinary.id));
 });
+
+test("CG work order is editor-only, validates the complete set and persists independently of CG records",async()=>{
+ const {req}=setup();
+ await req("/api/login","POST",{password:"independent-password"});
+ const a=(await (await req("/api/cg-works","POST",{title:"A"})).json()).id;
+ const b=(await (await req("/api/cg-works","POST",{title:"B"})).json()).id;
+ const cg=(await (await req("/api/records","POST",payload("cg","CG",[],{workId:a}))).json()).id;
+ assert.equal((await req("/api/order","POST",{kind:"cg-work",ids:[b,a]},false)).status,401);
+ assert.equal((await req("/api/order","POST",{kind:"cg-work",ids:[b,cg]})).status,409);
+ assert.equal((await req("/api/order","POST",{kind:"cg-work",ids:[b,a]})).status,200);
+ assert.deepEqual((await (await req("/api/cg-works")).json()).works.map(w=>w.id),[b,a]);
+ assert.equal((await (await req("/api/records")).json()).records[0].id,cg);
+ const c=(await (await req("/api/cg-works","POST",{title:"0"})).json()).id;
+ assert.deepEqual((await (await req("/api/cg-works")).json()).works.map(w=>w.id),[b,a,c]);
+});

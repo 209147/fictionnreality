@@ -1,3 +1,4 @@
+import {reorderVisible,mountDirectorySort} from "./directory-sort.js?v=directory-order-1";
 import {groupCGWorks,findCGWorks,cgLabel,searchKey,cgCategory,cgCategories,filterCGCategory,cgGalleryEntries,workImageCount} from "./cg-works.js?v=cg-56";
 import {initScrollButtons} from "./page-scroll.js?v=work-50";
 import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30";
@@ -30,6 +31,45 @@ let cgWorks=[],workDialogBusy=false,activeWork=null,activeCGCategory=null,active
 const CG_CATEGORIES=["劇情ＣＧ","人物ＣＧ","互動ＣＧ","特別ＣＧ"];
 let records=[],authorized=false,configured=false,loaded=false,loadError="",kind="home",query="",page=1,detailId="",navStack=[],editing=null,editPhotos=[],editPersonaPhotos=[],editLinks=new Set(),busy=false,dirty=false,viewerPhotos=[],viewerIndex=0,viewerTitle="";
 const content=$("#content");
+let sortScope=null,sortSaving=false;
+const directoryScope=()=>JSON.stringify([kind,activeWork,activeCGCategory,activePersona,query,detailId]);
+function exitDirectorySort(){sortScope=null;}
+function sortButton(){
+ const active=sortScope===directoryScope(),b=button("⇅","subtle directory-sort-button",()=>{
+  if(sortSaving)return;
+  sortScope=active?null:directoryScope();render();
+  content.querySelector(".directory-sort-button")?.focus({preventScroll:true});
+ });
+ b.title=active?"結束排序":"調整排序";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(active));b.disabled=sortSaving;return b;
+}
+async function saveDirectoryOrder(results,showWorks,from,to,swap){
+ if(sortSaving||!authorized)return;
+ const scope=sortScope,orderKind=showWorks?"cg-work":kind;
+ const all=(showWorks?cgWorks:records.filter(r=>r.kind===kind)).map(r=>r.id);
+ const visible=results.map(r=>r.id).filter(Boolean),ids=reorderVisible(all,visible,from,to,swap);
+ if(ids.every((id,i)=>id===all[i]))return;
+ sortSaving=true;
+ content.querySelector(".directory-sorting")?.setAttribute("aria-busy","true");
+ content.querySelector(".directory-sort-button")?.setAttribute("disabled","");
+ try{
+  await api("/api/order","POST",{kind:orderKind,ids});
+  // Keep local order in sync without re-fetching or touching photos.
+  const rank=new Map(ids.map((id,i)=>[id,i]));
+  if(showWorks)cgWorks.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
+  else{
+   const ordered=ids.map(id=>records.find(r=>r.id===id));let i=0;
+   records=records.map(r=>r.kind===orderKind?ordered[i++]:r);
+  }
+  notify("排序已儲存。");
+ }catch(err){notify(err.message,true);if(sortScope===scope)exitDirectorySort();try{await refresh();}catch{}}
+ finally{sortSaving=false;render();}
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&sortScope!==null&&!document.querySelector("dialog[open]")){
+  e.preventDefault();exitDirectorySort();render();
+  content.querySelector(".directory-sort-button")?.focus({preventScroll:true});
+ }
+});
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 function glyphSpan(cls,glyph){
  const icon=make("span",cls,glyph==="person-outline"?undefined:glyph);
@@ -96,6 +136,7 @@ function state(){return {kind,query,page,detailId,activeWork,activeCGCategory,ac
 let pageTurn=null,activeTransition=null,transitionSerial=0;
 const flipClasses=["flip-scene","flip-content","flip-forward","flip-backward"];
 function transitionPage(update,direction=1,whole=false){
+ exitDirectorySort();
  const serial=++transitionSerial,root=document.documentElement;
  if(activeTransition){activeTransition.skipTransition();activeTransition=null;}
  if(pageTurn){pageTurn.cancel();pageTurn=null;}
@@ -261,7 +302,7 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
   b.append(body);
  }
  card.append(b);grid.append(card);
- if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:framed?applyPhotoFrame:()=>{}});
+ if(sortScope===null&&r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:framed?applyPhotoFrame:()=>{}});
  }return grid;
 }
 function personaGrid(list){
@@ -277,7 +318,7 @@ function personaGrid(list){
   b.setAttribute("aria-label","查看人素 "+personaName+"，人物 "+characterName+"，"+photos.length+" 張圖片");
   b.append(image,body);card.append(b);grid.append(card);
   // GIFs retain their original frame and animation; no portrait crop.
-  if(photos.length>1)installCardCarousel(b,image,photos,{prepareImage:()=>{},exclusive:true});
+  if(sortScope===null&&photos.length>1)installCardCarousel(b,image,photos,{prepareImage:()=>{},exclusive:true});
  }
  return grid;
 }
@@ -316,7 +357,7 @@ function directory(){
  if(authorized&&!searchAll){
   if(showWorks)actions.append(button("新增作品","subtle",()=>openWorkDialog()));
   if(work?.id)actions.append(button("編輯","subtle",()=>openWorkDialog(null,work.id)));
-  actions.append(addButton(()=>editor(kind)));
+  actions.append(sortButton(),addButton(()=>{exitDirectorySort();render();editor(kind);}));
  }
  header.append(actions);content.append(header);
  if(kind==="characters"){
@@ -348,8 +389,17 @@ function directory(){
   results=filterCGCategory(work.entries,activeCGCategory).filter(r=>ids.has(r.id));
  }
  if(!results.length){content.append(empty(query?"找不到符合的資料":showPersona?"尚未收錄人素照片":work?"尚無 ＣＧ":"尚未收錄資料",""));return;}
- const pages=Math.ceil(results.length/PAGE_SIZE);page=Math.min(page,pages);const items=results.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);content.append(showWorks?workGrid(items):showPersona?personaGrid(items):recordGrid(items));
- if(pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1)goToPage(page-1)}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{goToPage(i)}));}pager.append(button("›","",()=>{if(page<pages)goToPage(page+1)}));content.append(pager);}
+ const sorting=authorized&&!searchAll&&sortScope===directoryScope();
+ const pages=Math.ceil(results.length/PAGE_SIZE);page=Math.min(page,pages);
+ const items=sorting?results:results.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+ const grid=showWorks?workGrid(items):showPersona?personaGrid(items):recordGrid(items);
+ if(sorting){
+  const hint=make("p","directory-sort-hint","拖曳卡片調整順序，或點選兩張卡片交換位置。完成後自動儲存。");
+  content.append(hint);
+  mountDirectorySort(grid,items,(from,to,swap)=>saveDirectoryOrder(results,showWorks,from,to,swap),{isBusy:()=>sortSaving||sortScope!==directoryScope()});
+ }
+ content.append(grid);
+ if(!sorting&&pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1)goToPage(page-1)}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{goToPage(i)}));}pager.append(button("›","",()=>{if(page<pages)goToPage(page+1)}));content.append(pager);}
 }
 function appendCharacterHeading(meta,r){
  const [name,info]=characterHeadingParts(displayTitle(r),r.fields);
@@ -496,7 +546,7 @@ function sceneGallery(r){
  }
  return gallery;
 }
-function render(){closeFloatingMenu();if(pageTurn)pageTurn.cancel();nav();content.replaceChildren();
+function render(){if(!authorized||sortScope!==directoryScope())exitDirectorySort();closeFloatingMenu();if(pageTurn)pageTurn.cancel();nav();content.replaceChildren();
  if(!loaded){content.append(loadError?empty("圖鑑暫時無法載入",loadError,()=>location.reload(),"重新整理"):make("div","loading","正在載入圖鑑…"));return;}
  if(detailId){const r=records.find(x=>x.id===detailId);if(r){detail(r);return;}detailId="";}
  if(kind==="home"&&!query.trim())home();else directory();
@@ -536,6 +586,7 @@ function cgCategoryField(value){
 }
 let workDialogTarget=null,editingWork=null;
 function openWorkDialog(select=null,workId=null){
+ if(sortScope!==null){exitDirectorySort();render();}
  if(!authorized)return;
  closeFloatingMenu();workDialogTarget=select;editingWork=cgWorks.find(w=>w.id===workId)||null;
  const form=$("#cg-work-form");form.reset();

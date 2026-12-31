@@ -1148,3 +1148,16 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
  content:"";position:absolute;left:1px;bottom:2px;width:6px;height:1.7px;
  border-radius:2px;background:currentColor;transform:rotate(-45deg);
 }
+
+
+/* Directory cards remain in their existing grid during sorting. */
+.page-actions .directory-sort-button{box-sizing:border-box;width:var(--action-square);height:var(--action-square);min-width:var(--action-square);padding:0;flex:0 0 var(--action-square);font:500 24px/1 var(--sans);border-radius:8px}
+.page-actions .directory-sort-button[aria-pressed="true"]{outline:1px solid #c6b6df;outline-offset:2px;background:#65576f;color:#f3eafa}
+.directory-sort-hint{font-size:12px;color:var(--sub);margin:0 0 12px}
+.directory-sorting .record-card,.directory-sorting .record-open{cursor:grab;user-select:none}
+.directory-sorting .record-card:hover{transform:none}
+.directory-sorting .record-card.directory-sort-selected,.directory-sorting .record-card.directory-sort-target{outline:2px solid #c7b4e7;outline-offset:2px}
+.directory-sorting .record-card.directory-sort-dragging{opacity:.55}
+.directory-sorting[aria-busy="true"] .record-card{cursor:wait}
+.directory-sorting .directory-sort-fixed{opacity:.75;cursor:default}
+.directory-sorting .directory-sort-fixed .record-open{cursor:default}
