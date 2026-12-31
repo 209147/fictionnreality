@@ -71,7 +71,8 @@ export function mountPhotoCardSort(list,records,onSort,{canSort=()=>true}={}){
   drag.frame=win.requestAnimationFrame(pulse);
  }
  function begin(e){
-  if(e.button!==0||!e.isPrimary||!enabled()||drag||e.target.closest(interactive)||e.target.closest(".photo-frame-edit"))return;
+  const handle=e.target.closest("[data-photo-sort-handle]");
+  if(e.button!==0||!e.isPrimary||!enabled()||drag||(!handle&&(e.target.closest(interactive)||e.target.closest(".photo-frame-edit"))))return;
   const tile=e.target.closest("[data-photo-sort-index]");
   if(!tile||tile.parentElement!==list)return;
   e.preventDefault();tile.focus({preventScroll:true});
@@ -112,7 +113,7 @@ export function mountPhotoCardSort(list,records,onSort,{canSort=()=>true}={}){
  list.addEventListener("lostpointercapture",e=>finish(false,e),opts);
  list.addEventListener("click",e=>{
   if(suppressClick){suppressClick=false;e.preventDefault();e.stopImmediatePropagation();return;}
-  if(e.target.closest(interactive))return;
+  if(e.target.closest(interactive)&&!e.target.closest("[data-photo-sort-handle]"))return;
   if(e.target.closest(".photo-frame-edit[data-crop-gesture]"))return;
   const tile=e.target.closest("[data-photo-sort-index]");
   if(tile?.parentElement===list)choose(indexOf(tile));

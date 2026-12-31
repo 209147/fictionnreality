@@ -178,7 +178,7 @@ dialog{--dialog-pad:clamp(14px,3vw,25px);padding:var(--dialog-pad);max-height:ca
 ::selection{background:transparent;color:#574653;text-shadow:none}
 .archive-shell.is-welcome ::selection{background:transparent;color:#201d28;text-shadow:none}
 @media(any-pointer:fine){
- :root{--feather-cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22pearl%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fffafc%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23f0eaf6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b9accb%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M9%2026.5C6.8%2023.6%208.2%2019%2010.6%2015.8L10.3%2018.6C12.7%2011.8%2019.6%205.8%2026.1%203.5C28.2%202.7%2030.9%202.1%2033%202.2C31.5%205.7%2029.6%209.2%2027.8%2011.4L25.8%2012.4L26.9%2012.7C24.9%2015.6%2021.8%2018.8%2019%2020.9L16.9%2021.1L17.8%2022C14.9%2024.5%2011.7%2026.1%209%2026.5Z%22%20fill%3D%22url(%23pearl)%22%20stroke%3D%22%2365556f%22%20stroke-width%3D%22.82%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9.8%2025.5Q9.3%2020.6%2012.2%2016.5M12%2022.9Q11.2%2016.5%2015.8%2011.8M15.3%2018.9Q14.7%2013.7%2020.3%208M19.7%2014.2Q20%209.7%2025.7%205.2M12%2022.9Q16.5%2023%2019.5%2020.4M15.8%2018.7Q21.1%2018.3%2023.7%2015.8M20%2014.2Q24.4%2013.8%2027%2010.7M23.5%2010.4Q27.6%209%2029.3%206.8%22%20fill%3D%22none%22%20stroke%3D%22%239c88ae%22%20stroke-width%3D%22.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2032.1C8.4%2027.3%2012.1%2022.4%2017.2%2016.5C22.1%2010.8%2027.1%206.2%2032.1%202.8%22%20fill%3D%22none%22%20stroke%3D%22%2357465f%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M5%2030.9L9.3%2025.7%22%20stroke%3D%22%23f9f1fc%22%20stroke-width%3D%22.45%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") 4 30;--feather-active:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22pearl%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fffafc%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23e5d5f4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a58bbc%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M9%2026.5C6.8%2023.6%208.2%2019%2010.6%2015.8L10.3%2018.6C12.7%2011.8%2019.6%205.8%2026.1%203.5C28.2%202.7%2030.9%202.1%2033%202.2C31.5%205.7%2029.6%209.2%2027.8%2011.4L25.8%2012.4L26.9%2012.7C24.9%2015.6%2021.8%2018.8%2019%2020.9L16.9%2021.1L17.8%2022C14.9%2024.5%2011.7%2026.1%209%2026.5Z%22%20fill%3D%22url(%23pearl)%22%20stroke%3D%22%2365556f%22%20stroke-width%3D%22.82%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9.8%2025.5Q9.3%2020.6%2012.2%2016.5M12%2022.9Q11.2%2016.5%2015.8%2011.8M15.3%2018.9Q14.7%2013.7%2020.3%208M19.7%2014.2Q20%209.7%2025.7%205.2M12%2022.9Q16.5%2023%2019.5%2020.4M15.8%2018.7Q21.1%2018.3%2023.7%2015.8M20%2014.2Q24.4%2013.8%2027%2010.7M23.5%2010.4Q27.6%209%2029.3%206.8%22%20fill%3D%22none%22%20stroke%3D%22%239c88ae%22%20stroke-width%3D%22.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2032.1C8.4%2027.3%2012.1%2022.4%2017.2%2016.5C22.1%2010.8%2027.1%206.2%2032.1%202.8%22%20fill%3D%22none%22%20stroke%3D%22%2357465f%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M5%2030.9L9.3%2025.7%22%20stroke%3D%22%23f9f1fc%22%20stroke-width%3D%22.45%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") 4 30}
+ :root{--feather-cursor:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA3lAAAN5QHm6mmvAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAABWBJREFUWIXdl2lMVGcUht87M8zCXAYGhr1SlcoyFjeC1ppiG23VUoEqoSyNWHELWCQEq2lDzRgb2sbiUtGoWFpsVLBVsBUDKuISRASRTYYBWSLbMAvMMMwCM/f2R0PSUBZBsEnP7/u9z5Nzbs53L0HTNP7LYr0KiEQiYXTUaHxpgvZmMGlHkuQ3/ZDxza0ZFYgPjyeZHP4Ga5K/iWXF8gpYsYSj1+uFlY8eW9kJbFIBzIxAbFjSXJHI9qDIbdbKt1cusxcvEHO5XA5+PXsebc2tEDk59yjlxtTh54npegfiouOEJOl0yE4oWBcaHuxKDRKY5emKzvYunDxyCm94ecJv0ZuW63mFx74/LUkaPjctHUjYtG+9ndD1xMbIEBcfsTertqIRQpEA9TX1yDiRiY8jQrFs+VIc/S5drlBoD/zz7EsJSN6TsHRelsz5C3zXbYwOceBxeah8WA+P2a6oq63F5excbNsVC73GjOrKuiG9wfBb5pXDfdMiEBuy18bRm5e/bv0HS9gEaU2bCUirW+A+ywnFRbfx6EEFtsVvh67PCE+fWTh59FSXUaP6amTOlATiouOEDi6OJVFbIueZ9Bamk7M9dNoBMBkEbhXeRG3VUwStDwaHzYXnsjm4nJ3bazQak9Nz0nUjsxiThe8I32fLJx3ubt4ePY9jxWWSJA8OznZofdaJsvKHqK9rQMzWGLz1rj9oEKh+XGturG+6dyQz9dJoeZPqgEQiYQiEnPzgkI/EAls7RktDBxYv90V3uwIV5aVQKZXYk5IELo+H6kf1eFJerX3e3vpAbtJHjZU5KQFdp+WHwMB3FrFYXEZHaw+8/GaDBpB76Q8oFAok7k2AWtGP7uctsLXn07KmeiujybwrKydtYKzMFx5BfERygJub26c2NkJrH785oCwUrEkebhcWo7GhAaveX4NmaTtYViz4LfWGTNbYz+FyUjNy0prGy32hRbQzImGhrVB4ITg01NfT2wNKuQYCIYlGmQzZWdn44utkiJycQFEUhgaHUFdVb7qWl38n7ezBtfQEgAlHkLB5XxBNM6/6Byw1URaAFPDR3NAOg0mLiz9fROKXiX/DLRT61P2oKqujSx+WyIY6NcETwScUSPgwgWPlbnsGFlBMM5vn7OoAGoCmT4MrZy8hZmcMXFyc0dkmh7xTBaNxgH5Qcl+qUPYFZuYfM00En1CA7SbYHbDc32HQAMLeWQhHN3sY9QZczc3FosX+wCAL0upmCEV2YFvDnP/njadKpW7lyG03ZQEWm7N1TdAqdm1FEwgGAQaDgdM/ZkDs54Oo2HBQFgoWC4WSu6UDd4vuPTFq1Wszr/x72UxJIDbyc7f5Pr5kn0oHkYs91D19uPBLNkymIUR+FoGujm5cyy3oYVjY/AFD//3n2oagnJwcy2Tg4wowKSvx7Lmvk2qVFu4eTigqLIZMKkVyShLUPVp0talg1lNCwmLxT0lLrAESJ8seX4CmaAGf5LMNA0a0NregvKwMG8LC0NbYDYo200VFN7p7e/u3pJ9LrZkSeUIBBuQqpXpgiE9z8i7/jh0J2+Du8Rqu511Xy6RNtbre/qiTOWkdLwMHxllE4eEStqeI0QpQruIFYuj1RuWzhmaFUW/Yc+zct9deFjxcY3aAr2hl+K0O4lQ+rtbWVj7NU/VqjmfkpJVNF3i4Ru0AQRDET4fP3enq7DIP8fWr9+/fT003eLhG7cChlKMZ/Tqdm7SqZmFWQdaMwYFRbsOU3Qd3C+2FIaXFFSuyCrLGvEZnROCTNZsDSYHNgdu3iledv3lGPtNwYMQICOB4VdmTsPMFmVWvAg5M44/JVGvSH6X/O4G/AIJoUaLKo6KQAAAAAElFTkSuQmCC") 4 28;--feather-active:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA3lAAAN5QHm6mmvAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAABU9JREFUWIXdlntMU3cUx7/39k1LoRTk4QNkAlYTH6AzcYvGuagIQqYGQSYYMdlEqW5zmcniTI0LW+JgLtMlooKQaVJhBhESgkQebiq6qrxaa0FAXuXR0hd90Hvv/mJZGA9BcMnO3/d+P5+ck5zzIxiGwX9Z7LcBUSgUZFeDScYQTATJYvz4fKHuXN63lXMqcDjhsIjFEe4UeApT2Cx2eOSa1bxh27Ckvv4JRyzyzAQwNwJpuz8Plfp4nZEGLNj47rp1PhEyGZ/L5UN5/RpedbRDKvXvM/Q7Mke/nzWB9OR0iYdw3tnFIQuiY+NiAxk3iaCFAeju7sWVnGwsDg1FTGwcVVFR8evl4u8tsyogTzmxw0sceCFuZ1xAeFg4W9Oog9hbDHWzBgX5eYiNjUNk5DpcvHhBPzhoPv3Pf99IQLFJwTYvoXJly5dGx8fHSXl8ARqfPkdQkD+a1U0oKSlGSuoBuIYpqJsaRxwOe2HuzeyhWRFIi//K0zdcULZ1y5ZILin0oGkCOk0b5gX4oqa2Ck9UKqSmHoTd6sLC4PnIu5rT47AMfj02Z0YC6cnpEh9/vz8SkhLDXA6KJZVKYLMMgyAIVN2thEbdjG1bdoDHFSB4eQhKb98yOu2O4+eV561js8jpwj9JOOEl9JDWJO9LDuNx+CyhQAAfqQQd7d14rHoIrVaLpMRUrF4TCYYB1M1N7pbWF7U/5mfeGC9vWh1QKBSk2JtXFh0ds0zs6UV2tHZh+SoZ9D39UD15CMPgADIyjoHHE0DdpEFjY725s6vtft+Ife9EmdMSsHZSP6xf//4qDptP9nT2ITQ8BAzNoPT2bQz09+HQoQwMDVnR3/sSIpGQ0bVqOA6X+0i+Mss2UeZrj+Bw4vG1AYGBH4s9JR5LwkJA0wz4fD5qq6uh0z3Hpo1b0d7WBTZJIkIWhpZWrYXH4WReUmbpJsslXucYfZooX+klllzfHhMvC168CMZBE0SeQuheaPFb0Q3I5V/AR+oLiqIx4hqBRqN2VlaWV2fnndnGTAGYcgTyfSdiGIZ1a3XkWidNA0KREB2tnbDazCgqVOJQuvxvuHnIArVazTxW3de69aa4qeBTCsi3y3mcIHEOAJrF8AS+fr5gaAYmkwm3SgqRtHcf/PwCoO/tw0CfAXanlamrq9UMGMwbcst+ck4Fn1KAGyA+GhkVJR1xEYRE6g2prwT2YQfKyoqxckUUSIaDlhet8PISg82m3dV3KpuNBuvGsdtuxgIsLvfgB5s3czWNLSAIgACBq3mXEb40Ah/t2g3KTYOiKDx69ND24MHvT502w7bcm/9eNjMSSEvKCJK9IxOZjFb4SL1hNJhQVHgDLqcLu/bvgb63BxUVFX1skie02S33Om3PY5RKJTUd+KQCLJqzbFHwItHQkBn+/n6oqamGVqvGkYzPYDSY0a83gHYzEjdNRX2TfawBODZd9uQCDM2IPQQeXPuwA+0d7VCpHmFH7C50vdKDokaY6nuVvSaL5cD5gsyGGZGnFCChHxw02igXwSspLUJqShoCg+aj8k65oeVlS6PNbNn7izKr603gwCSLKCFBwQ2VkG0g6cDwMBkcdsfAy7aWfpvD+eWFgu9K3xQ8WhN2QNjfRq7YHMNTqerNao262Dhk+vmSMqtutsCjNW4HCIIgrmQXVPd097hHhMMfnjp1ip5t8GiN24GzJ89dslitQZpnDSvzy/PnDA6Mcw1PHj1zVOIjiX9Q9ed7+eX5E57RORHYs3X/BpHY8/TdyqrN1+7k6OcaDowZAQH8/Kzu6e5r5bnP3gYceM33wFzWtB+l/zuBvwDt9VUwSIggRgAAAABJRU5ErkJggg==") 4 28}
  html,body{cursor:var(--feather-cursor),auto}
  a,button,select,summary,.button,input[type=checkbox],input[type=radio],input[type=range],input[type=file]{cursor:var(--feather-active),pointer}
  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,[contenteditable=true]{cursor:text}
@@ -475,8 +475,8 @@ html,body,*{scrollbar-width:none!important}
    editors, drag/zoom handles, buttons, disabled controls and dialog backdrops.
    This changes the pointer image only, not selection, keyboard or drag behavior. */
 @media(any-pointer:fine){
- :root.picker-returned{--feather-fallback:var(--feather-active),auto}
- :root,:root *,:root *::before,:root *::after,dialog::backdrop{cursor:var(--feather-cursor),var(--feather-fallback,auto) !important}
+ :root,:root *,:root *::before,:root *::after,dialog::backdrop{cursor:var(--feather-cursor),var(--feather-active),auto !important}
+ :root.picker-native,:root.picker-native *,:root.picker-native *::before,:root.picker-native *::after,:root.picker-native dialog::backdrop{cursor:auto !important}
 }
 
 /* A shared floating layer: the form's field positions never change on open. */
@@ -889,3 +889,42 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 #photo-list .landscape-photo-edit .photo-control{width:100%;min-width:0}
 #photo-list .landscape-photo-edit .photo-caption{width:100%;min-width:0}
 #photo-list .landscape-photo-edit .photo-caption::placeholder{color:#91889e;opacity:1}
+
+/* Portrait editor controls use their own card space, not the crop surface. */
+#photo-list.compact-photo-grid .character-photo-edit .photo-preview-stack{
+ width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+#photo-list .character-photo-edit .photo-overlay-actions{
+ position:static;flex-direction:row;justify-content:center;gap:4px;
+}
+#photo-list .character-photo-edit .photo-overlay-actions .subtle{
+ width:26px;height:32px;min-width:26px;min-height:32px;font-size:15px;
+ background:#302c3a;border-color:var(--line);backdrop-filter:none;
+}
+#photo-list .character-photo-edit .photo-overlay-actions .photo-remove{order:1;color:#dbb4c0}
+#photo-list .character-photo-edit .photo-sort-handle{display:none}
+@media(max-width:760px){
+ #photo-list.compact-photo-grid .character-photo-edit .photo-preview-stack{
+  display:grid;grid-template-columns:23px minmax(0,1fr) 23px;align-items:start;gap:4px;
+ }
+ #photo-list.compact-photo-grid .character-photo-edit .cover{grid-column:2;grid-row:1;justify-self:center}
+ #photo-list .character-photo-edit .photo-overlay-actions{
+  grid-column:3;grid-row:1;flex-direction:column;align-items:center;gap:4px;
+ }
+ #photo-list .character-photo-edit .photo-overlay-actions .subtle{
+  width:23px;height:23px;min-width:23px;min-height:23px;
+ }
+ #photo-list .character-photo-edit .photo-overlay-actions .photo-remove{order:0}
+ #photo-list .character-photo-edit .photo-sort-handle{
+  grid-column:1;grid-row:1;display:grid;place-items:center;box-sizing:border-box;
+  width:23px;height:23px;min-width:23px;min-height:23px;padding:0;line-height:1;
+  font-size:14px;border-radius:5px;touch-action:none;user-select:none;cursor:grab;
+ }
+}
+
+/* Use the extra desktop content width for readable character portraits. */
+@media(min-width:761px){
+ .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,clamp(155px,15vw,225px))}
+ .character-detail .detail-hero>.detail-photo{max-width:clamp(155px,15vw,225px)}
+ .character-detail .detail-gallery-strip .detail-photo{flex-basis:clamp(84px,6.5vw,108px)}
+}

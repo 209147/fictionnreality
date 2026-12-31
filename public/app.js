@@ -10,7 +10,7 @@ import {mountPhotoFrame} from "./photo-frame.js?v=gallery-41";
 import {prepareCharacterPhoto,photoExtension} from "./character-photo.js?v=r2-original-57";
 import {wrapPhotoIndex,createWheelPager,bindPhotoWheel,installPhotoNavigation,installThumbnailDrag} from "./photo-viewer.js?v=portrait-44";
 import {installCardCarousel} from "./card-carousel.js?v=photo-cards-34";
-import {mountPhotoCardSort} from "./photo-sort.js?v=photo-cards-34";
+import {mountPhotoCardSort} from "./photo-sort.js?v=photo-cards-96";
 
 const CATEGORIES={
   home:{label:"首頁",glyph:"⌂"},
@@ -524,13 +524,29 @@ function openWorkDialog(select=null,workId=null){
  $("#cg-work-dialog").showModal();
 }
 $("#cg-work-delete").onclick=()=>{if(editingWork)deleteWork(editingWork,$("#cg-work-delete"));};
-// The OS picker can leave the browser showing its default pointer. Refresh the
-// cursor list on return without changing the primary feather or moving focus.
-function refreshPickerCursor(){
- if(!window.matchMedia("(any-pointer:fine)").matches)return;
- requestAnimationFrame(()=>document.documentElement.classList.toggle("picker-returned"));
+// Native cursors remain visible during and immediately after an OS picker.
+ // Restore the small raster feather only after the user moves the mouse again.
+const cursorRoot=document.documentElement;
+let pickerCursorTimer=0,pickerOpen=false;
+function restoreFeatherCursor(e){
+ if(e.pointerType==="touch")return;
+ window.removeEventListener("pointermove",restoreFeatherCursor);
+ cursorRoot.classList.remove("picker-native");
 }
+function beginPickerCursor(){
+ if(!window.matchMedia("(any-pointer:fine)").matches)return;
+ clearTimeout(pickerCursorTimer);window.removeEventListener("pointermove",restoreFeatherCursor);
+ pickerOpen=true;cursorRoot.classList.add("picker-native");
+}
+function refreshPickerCursor(){
+ if(!cursorRoot.classList.contains("picker-native"))return;
+ pickerOpen=false;
+ clearTimeout(pickerCursorTimer);window.removeEventListener("pointermove",restoreFeatherCursor);
+ pickerCursorTimer=setTimeout(()=>window.addEventListener("pointermove",restoreFeatherCursor),200);
+}
+window.addEventListener("focus",()=>{if(pickerOpen)refreshPickerCursor();});
 for(const input of [$("#photo-input"),$("#cg-work-image")]){
+ input.addEventListener("click",beginPickerCursor);
  input.addEventListener("change",refreshPickerCursor);
  input.addEventListener("cancel",refreshPickerCursor);
 }
@@ -638,7 +654,9 @@ function renderPhotos(){
   const remove=button("×","subtle photo-remove",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除第 "+(i+1)+" 張照片");
   tools.append(remove);
   if(portrait){
-   // Reset stays directly below the remove button; the crop surface is a separate sibling.
+   const handle=button("⠿","subtle photo-sort-handle",()=>{});
+   handle.dataset.photoSortHandle="";handle.setAttribute("aria-label","拖曳第 "+(i+1)+" 張照片調整順序");handle.title="拖曳排序";handle.disabled=editPhotos.length<2;
+   frame.append(handle);
    mountPhotoFrame(preview,thumbnailFrame(p),tools,()=>{dirty=true;});
   }else{
    const controls=make("div","photo-control"),caption=make("input");
