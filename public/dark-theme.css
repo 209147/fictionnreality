@@ -373,3 +373,24 @@ body:has(.archive-shell.is-welcome) dialog:not(.viewer) .form-actions{background
 body:has(.archive-shell:not(.is-welcome)) .sidebar .nav-link.active{
   border:0;box-shadow:none
 }
+
+/* Bilingual title lockup: Chinese wordmark on the left, two English lines
+   on the right. The entire title remains a link back to the welcome page. */
+body .brand .brand-lockup{
+  display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;
+}
+body .brand .brand-lockup strong{display:block;flex:none;white-space:nowrap;line-height:1.15}
+body .brand .brand-lockup small{
+  display:flex;flex-direction:column;justify-content:center;gap:0;
+  min-width:0;font-size:10px;line-height:1.15;letter-spacing:0;white-space:nowrap
+}
+body .brand .brand-lockup small span{display:block;white-space:nowrap}
+@media(max-width:760px){
+  body .brand .brand-lockup{gap:6px}
+  body .brand .brand-lockup small{font-size:8px}
+}
+@media(max-width:340px){
+  body .brand .brand-lockup{gap:4px}
+  body:has(.archive-shell:not(.is-welcome)) .brand .brand-lockup strong{font-size:15px}
+  body .brand .brand-lockup small{font-size:7px}
+}
