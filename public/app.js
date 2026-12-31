@@ -279,7 +279,7 @@ function directory(){
  const label=cgLabel(work?.title)||(searchAll?"搜尋結果":CATEGORIES[kind].label);
  const header=make("div","page-header"),text=make("div"),actions=make("div","page-actions");
  if(work)text.append(button("‹ 返回","subtle",back));
- text.append(make("h1",showWorks?"cg-label":"",label));header.append(text);
+ text.append(make("h1",showWorks?"cg-label":work?"cg-work-heading":"",label));header.append(text);
  if(authorized&&!searchAll){
   if(showWorks)actions.append(button("新增作品","subtle",()=>openWorkDialog()));
   if(work?.id)actions.append(button("編輯","subtle",()=>openWorkDialog(null,work.id)));
@@ -312,10 +312,6 @@ function appendCharacterHeading(meta,r){
  meta.append(make("h1","character-heading",name));
  if(info)meta.append(make("p","character-heading-extra",info));
 }
-function worldHeading(r){
- const h=recordTitle("h1",r),subtitle=(r.fields.subtitle||"").trim();h.classList.add("world-heading");
- if(subtitle)h.append(make("span","world-heading-extra","．"+subtitle));return h;
-}
 function detail(r){if(r.kind==="cg"){cgDetail(r);return;}const head=make("div","page-header"),actions=make("div","page-actions");head.append(button("‹ 返回","subtle",back));
  if(authorized)actions.append(button("編輯資料","primary",()=>editor(r.kind,r)));
  head.append(actions);content.append(head);
@@ -323,7 +319,11 @@ function detail(r){if(r.kind==="cg"){cgDetail(r);return;}const head=make("div","
  const wrap=make("article","detail"+(r.kind==="characters"?" character-detail":scene?" scene-detail":"")),hero=make("div","detail-hero"+(hasCover?"":" single")),meta=make("div",r.kind==="characters"?"character-hero-meta":"");
  if(r.title){
   if(r.kind==="characters")appendCharacterHeading(meta,r);
-  else meta.append(r.kind==="world"?worldHeading(r):recordTitle("h1",r));
+  else meta.append(recordTitle("h1",r));
+ }
+ if(r.kind==="world"){
+  const subtitle=(r.fields.subtitle||"").trim();
+  if(subtitle)meta.append(make("p","world-heading-extra",subtitle));
  }
  if(scene&&r.fields.summary?.trim()){
   const brief=make("div","markdown scene-brief");

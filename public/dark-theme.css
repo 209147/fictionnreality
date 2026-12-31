@@ -414,7 +414,7 @@ body .brand .brand-lockup small span{display:block;white-space:nowrap}
 }
 
 /* Keep the display face out of cards, menus, subtitles and formatted text. */
-body :is(.brand .brand-lockup strong,.welcome-hero-content h1,.page-header h1,.detail h1){
+body :is(.brand .brand-lockup strong,.welcome-hero-content h1,.page-header h1:not(.cg-work-heading),.detail:not(.scene-detail,.cg-detail) h1){
   font-family:var(--serif);
   font-weight:400;
 }
