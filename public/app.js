@@ -208,8 +208,8 @@ function applyPhotoFrame(img,photo){
  const frame=thumbnailFrame(photo);
  img.style.setProperty("--x",(frame.frameX??50)+"%");img.style.setProperty("--y",(frame.frameY??50)+"%");img.style.setProperty("--zoom",(frame.frameZoom??100)/100);
 }
-function cover(photo,glyph){const d=make("div","cover");
- if(photo){const img=make("img");img.src=photo.url;img.alt=photo.caption||"";img.loading="lazy";img.draggable=false;applyPhotoFrame(img,photo);d.append(img);}
+function cover(photo,glyph,framed=true){const d=make("div","cover");
+ if(photo){const img=make("img");img.src=photo.url;img.alt=photo.caption||"";img.loading="lazy";img.draggable=false;if(framed)applyPhotoFrame(img,photo);d.append(img);}
  else d.append(glyphSpan("cover-placeholder",glyph));return d;
 }
 function filtered(k){const q=searchKey(query.trim());let out=records.filter(r=>(k==="home"||r.kind===k)&&(!q||[displayTitle(r),titleFor(r),workTitle(r),...CATEGORIES[r.kind].fields.map(([key])=>r.fields[key]),...(PHOTO_KINDS.has(r.kind)?r.photos.map(p=>p.caption):[])].some(x=>searchKey(x).includes(q))));
@@ -235,7 +235,7 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
  if(TEXT_KINDS.has(r.kind)){
   card.classList.add("text-record");b.append(recordTitle("h2",r));card.append(b);grid.append(card);continue;
  }
- const portrait=cover(r.photos[0],CATEGORIES[r.kind].glyph);b.append(portrait);
+ const framed=r.kind!=="scenes",portrait=cover(r.photos[0],CATEGORIES[r.kind].glyph,framed);b.append(portrait);
  const cgCard=r.kind==="cg"&&kind==="cg";
  if(cgCard){
   card.classList.add("cg-work-card");
@@ -259,7 +259,7 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
   b.append(body);
  }
  card.append(b);grid.append(card);
- if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:applyPhotoFrame});
+ if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:framed?applyPhotoFrame:()=>{}});
  }return grid;
 }
 function workGrid(works){
@@ -631,14 +631,14 @@ function renderPhotos(){
  if(editing.kind==="cg"){renderCGPhotos(target);return;}
  target.classList.remove("cg-single-photo-list");target.classList.add("compact-photo-grid");target.classList.toggle("portrait-photo-grid",portrait);
  editPhotos.forEach((p,i)=>{
-  const tile=make("div","photo-edit"+(portrait?" character-photo-edit":" landscape-photo-edit")),preview=cover(p,""),controls=make("div","photo-control");tile.append(preview,controls);
+  const tile=make("div","photo-edit"+(portrait?" character-photo-edit":" landscape-photo-edit")),preview=cover(p,"",portrait),controls=make("div","photo-control");tile.append(preview,controls);
   if(i===0)preview.append(make("span","photo-cover-label","封面"));
   const caption=make("input");caption.setAttribute("aria-label","第 "+(i+1)+" 張照片說明");caption.className="photo-caption";caption.title="照片說明";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};
   const captionRow=make("label","photo-caption-row");
   captionRow.append(make("span","","照片說明"),caption);controls.append(captionRow);
   const tools=make("div","photo-card-actions");
   controls.append(tools);
-  mountPhotoFrame(preview,thumbnailFrame(p),tools,()=>{dirty=true;});
+  if(portrait)mountPhotoFrame(preview,thumbnailFrame(p),tools,()=>{dirty=true;});
   const remove=button("×","subtle photo-remove",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除第 "+(i+1)+" 張照片");
   tools.append(remove);target.append(tile);
  });

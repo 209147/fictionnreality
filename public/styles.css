@@ -854,3 +854,13 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 .record-card .scene-card-info,.cg-work-card .record-open>.record-body{height:48px;min-height:48px;flex:0 0 48px}
 .record-card .scene-card-info h2,.cg-work-card .record-body h2{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cg-preview-title{height:calc(1.4em + 16px);overflow:auto;scrollbar-width:thin}
+
+/* The character lightbox fits the real photo instead of reserving a tall stage.
+   Its inline-size container supplies the available image width on each device. */
+.viewer.character-viewer{width:min(860px,calc(100% - 24px));container-type:inline-size}
+#viewer.character-viewer .viewer-stage{
+ height:min(calc(100cqw * var(--photo-height-ratio,.75)),54dvh,calc(100dvh - 190px));
+ min-height:110px
+}
+.character-viewer .viewer-head{padding:4px 6px}
+.character-viewer .viewer-foot{padding:5px 6px}
