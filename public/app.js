@@ -425,12 +425,12 @@ function detailGallery(r,compact=false){
  if(compact){gallery.setAttribute("role","group");gallery.setAttribute("aria-label","照片收錄");}
  r.photos.forEach((p,i)=>{
   const b=button("","detail-photo",()=>viewer(r,i));
-  b.setAttribute("aria-label","查看第 "+(i+1)+" 張照片"+(p.caption?"："+p.caption:""));
+  b.setAttribute("aria-label","查看第 "+(i+1)+" 張照片"+(r.kind!=="characters"&&p.caption?"："+p.caption:""));
   if(compact)b.append(cover(p,""));
   else{
    const img=make("img");img.src=p.url;img.alt=p.caption||r.title;img.loading="lazy";b.append(img);
   }
-  if(p.caption)b.append(make("span","",p.caption));gallery.append(b);
+  if(r.kind!=="characters"&&p.caption)b.append(make("span","",p.caption));gallery.append(b);
  });
  return gallery;
 }
@@ -631,16 +631,21 @@ function renderPhotos(){
  if(editing.kind==="cg"){renderCGPhotos(target);return;}
  target.classList.remove("cg-single-photo-list");target.classList.add("compact-photo-grid");target.classList.toggle("portrait-photo-grid",portrait);
  editPhotos.forEach((p,i)=>{
-  const tile=make("div","photo-edit"+(portrait?" character-photo-edit":" landscape-photo-edit")),preview=cover(p,"",portrait),controls=make("div","photo-control");tile.append(preview,controls);
+  const tile=make("div","photo-edit"+(portrait?" character-photo-edit":" landscape-photo-edit")),preview=cover(p,"",portrait);
+  const frame=make("div","photo-preview-stack"),tools=make("div","photo-overlay-actions");
+  frame.append(preview,tools);tile.append(frame);
   if(i===0)preview.append(make("span","photo-cover-label","封面"));
-  const caption=make("input");caption.setAttribute("aria-label","第 "+(i+1)+" 張照片說明");caption.className="photo-caption";caption.title="照片說明";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};
-  const captionRow=make("label","photo-caption-row");
-  captionRow.append(make("span","","照片說明"),caption);controls.append(captionRow);
-  const tools=make("div","photo-card-actions");
-  controls.append(tools);
-  if(portrait)mountPhotoFrame(preview,thumbnailFrame(p),tools,()=>{dirty=true;});
   const remove=button("×","subtle photo-remove",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除第 "+(i+1)+" 張照片");
-  tools.append(remove);target.append(tile);
+  tools.append(remove);
+  if(portrait){
+   // Reset stays directly below the remove button; the crop surface is a separate sibling.
+   mountPhotoFrame(preview,thumbnailFrame(p),tools,()=>{dirty=true;});
+  }else{
+   const controls=make("div","photo-control"),caption=make("input");
+   caption.setAttribute("aria-label","第 "+(i+1)+" 張照片說明");caption.className="photo-caption";caption.placeholder="照片說明";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};
+   controls.append(caption);tile.append(controls);
+  }
+  target.append(tile);
  });
  photoSorter=mountPhotoCardSort(target,editPhotos,()=>{dirty=true;renderPhotos();},{canSort:()=>!busy});
 }
@@ -714,7 +719,7 @@ function showPhoto(){
  const p=viewerPhotos[viewerIndex];if(!p)return;
  const image=$("#viewer-image");if(image.getAttribute("src")!==p.url)image.src=p.url;
  image.alt=p.caption||viewerTitle||"ＣＧ";$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;
- const caption=$("#viewer-caption");caption.textContent=p.caption||"";caption.hidden=!caption.textContent;photoNav.setCount(viewerPhotos.length);
+ const caption=$("#viewer-caption");caption.textContent=$("#viewer").classList.contains("character-viewer")?"":p.caption||"";caption.hidden=!caption.textContent;photoNav.setCount(viewerPhotos.length);
  $("#download-photo").textContent="下載原圖";selectThumbnail($("#viewer-thumbnails"),viewerIndex);
 }
 function step(delta){if(viewerPhotos.length<2)return;viewerIndex=wrapPhotoIndex(viewerIndex,delta,viewerPhotos.length);showPhoto();}

@@ -378,7 +378,7 @@ html,body,*{scrollbar-width:none!important}
 
 /* Character artwork is portrait-oriented; scene and CG artwork retain their landscape frames. */
 .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,166px),1fr));gap:clamp(10px,1.4vw,16px)}
-.character-record .cover,.character-detail .detail-hero .detail-photo .cover{aspect-ratio:2/3}
+.character-record .cover,.character-detail .detail-hero .detail-photo .cover{aspect-ratio:5/6}
 .character-record .record-body{padding:12px 13px}
 .character-record .record-body h2{font-size:19px}
 .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,205px);gap:clamp(14px,2.5vw,28px)}
@@ -387,7 +387,7 @@ html,body,*{scrollbar-width:none!important}
 .character-detail .detail-images .detail-photo{max-width:185px;justify-self:start}
 .character-detail .detail-images .detail-photo img{aspect-ratio:2/3;object-fit:contain;background:#f1edf5}
 .photo-edit.character-photo-edit{grid-template-columns:clamp(108px,27vw,150px) minmax(0,1fr);gap:12px;align-items:start}
-.photo-edit.character-photo-edit .cover{width:100%;max-width:150px;aspect-ratio:2/3}
+.photo-edit.character-photo-edit .cover{width:100%;max-width:150px;aspect-ratio:5/6}
 @container archive-content (max-width:640px){
  .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr))}
  .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,clamp(108px,32vw,165px));gap:12px}
@@ -450,7 +450,7 @@ html,body,*{scrollbar-width:none!important}
 /* Compact multi-column character-photo editing, scoped to this editor. */
 #photo-list.compact-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,144px),1fr));gap:9px;align-items:start}
 #photo-list.compact-photo-grid .character-photo-edit{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;padding:8px;min-width:0}
-#photo-list.compact-photo-grid .character-photo-edit .cover{width:min(100%,84px);max-width:84px;aspect-ratio:2/3;justify-self:center}
+#photo-list.compact-photo-grid .character-photo-edit .cover{width:min(100%,84px);max-width:84px;aspect-ratio:5/6;justify-self:center}
 .photo-cover-label{position:absolute;top:4px;left:4px;padding:2px 5px;border-radius:4px;background:#30273fba;color:#fff;font-size:11px;pointer-events:none;z-index:1}
 #photo-list.compact-photo-grid .photo-control{gap:5px;min-width:0}
 #photo-list.compact-photo-grid .photo-caption{width:100%;min-width:0;height:32px;padding:5px 7px;font-size:12px}
@@ -677,8 +677,8 @@ button,.button,a{transition:background-color .2s ease,color .2s ease,border-colo
 /* One portrait crop per character photo, including the viewer previews. */
 .detail-gallery-strip{display:flex;flex-wrap:nowrap;gap:10px;margin-top:16px;overflow-x:auto;scrollbar-width:thin;padding:3px;scroll-padding-inline:3px}
 .detail-gallery-strip .detail-photo{display:block;flex:0 0 84px;min-width:0;white-space:normal}
-.character-detail .detail-gallery-strip .cover{width:100%;max-width:none;aspect-ratio:2/3;border-radius:8px}
-.portrait-thumbnails .viewer-thumbnail{aspect-ratio:2/3;position:relative}
+.character-detail .detail-gallery-strip .cover{width:100%;max-width:none;aspect-ratio:5/6;border-radius:8px}
+.portrait-thumbnails .viewer-thumbnail{aspect-ratio:5/6;position:relative}
 .portrait-thumbnails .viewer-thumbnail img{transform-origin:var(--x,50%) var(--y,50%);object-position:var(--x,50%) var(--y,50%);transform:scale(var(--zoom,1))}
 .detail-gallery-strip .cover img,.photo-edit .cover img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
 .detail-gallery-strip .detail-photo span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:4px 0 0;font-size:12px;line-height:1.5}
@@ -801,7 +801,7 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 @media(max-width:620px){.cg-category-tabs{gap:5px;margin-bottom:13px}.cg-category-tab{padding:7px 12px;font-size:13px}}
 /* Wider, shorter directory-only character cards. */
 .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),225px))}
-.character-record .cover{aspect-ratio:4/5}
+.character-record .cover{aspect-ratio:5/6}
 @media(max-width:620px){.character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr))}}
 
 #cg-work-dialog .cg-work-actions{position:static;display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;padding:12px 0 0;border-top:1px solid var(--line)}
@@ -872,3 +872,20 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
  #viewer.viewer{width:min(460px,calc(100vw - 28px));padding:8px}
  #viewer.viewer .viewer-stage{height:min(calc(100cqw * var(--photo-height-ratio,.75)),50dvh,calc(100dvh - 170px))}
 }
+
+/* Overlay controls are siblings of the crop surface, so clicking them never
+   starts a pan gesture. Scene captions have the full card width. */
+#photo-list .photo-preview-stack{position:relative;width:100%;min-width:0;justify-self:center}
+#photo-list.compact-photo-grid .character-photo-edit .photo-preview-stack{width:min(100%,84px)}
+#photo-list .photo-overlay-actions{
+ position:absolute;top:4px;right:4px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+#photo-list .photo-overlay-actions .subtle{
+ display:grid;place-items:center;box-sizing:border-box;width:23px;height:23px;min-width:23px;min-height:23px;
+ padding:0;font-size:16px;line-height:1;color:#f2ebf6;background:#211c2bc9;border:1px solid #e6dcee77;
+ border-radius:5px;backdrop-filter:blur(5px);
+}
+#photo-list .photo-overlay-actions .subtle:hover{background:#44384aeb;border-color:#f0e8f7b0}
+#photo-list .landscape-photo-edit .photo-control{width:100%;min-width:0}
+#photo-list .landscape-photo-edit .photo-caption{width:100%;min-width:0}
+#photo-list .landscape-photo-edit .photo-caption::placeholder{color:#91889e;opacity:1}

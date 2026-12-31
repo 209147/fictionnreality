@@ -530,9 +530,10 @@ body:has(.archive-shell:not(.is-welcome)) .detail h1{color:var(--cg-symbol-color
  #editor-dialog .scene-brief-field .markdown-editor{height:32px;min-height:32px}
  #editor-dialog .cg-symbol-single{height:32px;min-height:32px;max-height:32px}
  /* Short fields stay at their existing height; only their contents shrink. */
- #editor-dialog :is(input:not([type=range],[type=file],[type=checkbox],[type=radio],[type=hidden]),select,.archive-select-trigger),
- #editor-dialog :is(.cg-symbol-single,.scene-brief-field .markdown-editor),
- #cg-work-dialog input:not([type=file],[type=range],[type=checkbox],[type=radio],[type=hidden]){
+ #editor-dialog #fields :is(input:not([type=range],[type=file],[type=checkbox],[type=radio],[type=hidden]),select,.archive-select-trigger),
+ #editor-dialog #fields :is(.cg-symbol-single,.scene-brief-field .markdown-editor),
+ #editor-dialog #photo-list input.photo-caption,
+ #cg-work-dialog #cg-work-form input:not([type=file],[type=range],[type=checkbox],[type=radio],[type=hidden]){
   font-size:11px;line-height:1.4;-webkit-text-size-adjust:100%;text-size-adjust:100%;
  }
 }
