@@ -1,0 +1,5 @@
+/* Disable the iOS/WebKit image-saving callout without intercepting touch scrolling or gestures. */
+html,body{-webkit-touch-callout:none}
+img,picture,video,canvas,svg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* Preserve normal selection and paste controls for editable fields. */
+input,textarea,[contenteditable="true"]{-webkit-touch-callout:default}
