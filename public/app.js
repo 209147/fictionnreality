@@ -191,8 +191,17 @@ function md(target,value,highlight=false){target.replaceChildren();for(const lin
 }}
 function recordTitle(tag,r){const title=make(tag,"",displayTitle(r));if(r.kind==="cg")renderCGSymbolText(title,displayTitle(r).trim());return title;}
 function paintCGPreviewTitle(target,value){
- const title=String(value??"").trim();target.hidden=!title;
+ const title=String(value??"").trim();target.hidden=false;
+ target.setAttribute("aria-hidden",String(!title));
  renderCGSymbolText(target,title);
+}
+function galleryTitle(r){
+ const title=recordTitle("h1",r);
+ title.classList.add("gallery-title");
+ const name=displayTitle(r).trim();
+ if(name){title.title=name;title.tabIndex=0;}
+ else title.setAttribute("aria-hidden","true");
+ return title;
 }
 function thumbnailFrame(photo){return photo.galleryFrame??photo;}
 function applyPhotoFrame(img,photo){
@@ -322,7 +331,8 @@ function detail(r){if(r.kind==="cg"){cgDetail(r);return;}const head=make("div","
  head.append(actions);content.append(head);
  const scene=r.kind==="scenes",hasCover=r.photos.length&&r.kind==="characters";
  const wrap=make("article","detail"+(r.kind==="characters"?" character-detail":scene?" scene-detail":"")),hero=make("div","detail-hero"+(hasCover?"":" single")),meta=make("div",r.kind==="characters"?"character-hero-meta":"");
- if(r.title){
+ if(scene)meta.append(galleryTitle(r));
+ else if(r.title){
   if(r.kind==="characters")appendCharacterHeading(meta,r);
   else meta.append(recordTitle("h1",r));
  }
@@ -330,9 +340,11 @@ function detail(r){if(r.kind==="cg"){cgDetail(r);return;}const head=make("div","
   const subtitle=(r.fields.subtitle||"").trim();
   if(subtitle)meta.append(make("p","world-heading-extra",subtitle));
  }
- if(scene&&r.fields.summary?.trim()){
+ if(scene){
   const brief=make("div","markdown scene-brief");
-  md(brief,r.fields.summary);meta.append(brief);
+  if(r.fields.summary?.trim()){md(brief,r.fields.summary);brief.tabIndex=0;}
+  else brief.setAttribute("aria-hidden","true");
+  meta.append(brief);
  }
  const table=make("dl","detail-meta"),tabs=[];
  for(const [key,label,long] of CATEGORIES[r.kind].fields){
@@ -353,7 +365,7 @@ function detail(r){if(r.kind==="cg"){cgDetail(r);return;}const head=make("div","
  hero.append(meta);
  if(hasCover){const b=button("","detail-photo",()=>viewer(r,0));b.setAttribute("aria-label",r.title);b.append(cover(r.photos[0],CATEGORIES[r.kind].glyph));hero.append(b);}
  wrap.append(hero);
- if(scene&&r.photos.length)wrap.append(sceneGallery(r));
+ if(scene)wrap.append(sceneGallery(r));
  if(r.kind==="characters"&&r.photos.length)wrap.append(detailGallery(r,true));
  if(tabs.length)mountReadingSections(wrap,tabs,titleFor(r)+"內容分頁");
  const related=records.filter(x=>r.links.includes(x.id)||x.links.includes(r.id));
@@ -393,7 +405,7 @@ function cgDetail(r){
   index=i;const {record,photo}=entries[index];
   detailId=record.id;activeWork=group?.id??record.workId;updateHash();
   meta.replaceChildren();
-  if(record.title)meta.append(recordTitle("h1",record));
+  meta.append(galleryTitle(record));
   image.hidden=!photo;emptyImage.hidden=!!photo;download.hidden=!photo;
   if(photo){if(image.getAttribute("src")!==photo.url)image.src=photo.url;image.alt=photo.caption||displayTitle(record)||"ＣＧ";download.textContent="下載原圖";}
   else{image.removeAttribute("src");image.alt="";}
@@ -427,6 +439,10 @@ function sceneGallery(r){
  gallery.setAttribute("aria-label","場景圖片");
  const strip=make("div","viewer-thumbnails"),foot=make("div","scene-photo-foot"),caption=make("div","scene-caption");
  caption.setAttribute("aria-live","polite");
+ if(!r.photos.length){
+  stage.append(make("div","cg-no-image"));gallery.append(stage,caption,strip,foot);
+  return gallery;
+ }
  let index=0;
  const step=delta=>select(wrapPhotoIndex(index,delta,r.photos.length));
  const arrow=label=>{

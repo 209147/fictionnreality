@@ -473,3 +473,6 @@ body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:disabled{
 body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button[aria-selected=true]::after{
   background:#b6a6bf;
 }
+
+/* Detail names use the archive's existing cream-apricot accent. */
+body:has(.archive-shell:not(.is-welcome)) .detail h1{color:var(--cg-symbol-color)}
