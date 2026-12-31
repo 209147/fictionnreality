@@ -1134,3 +1134,17 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
   .image-directory-grid{width:calc(100% + 10px);margin-inline:-5px}
  }
 }
+
+/* A geometric search icon avoids Han font baseline offsets on every device. */
+.search>span{
+ position:relative;display:block;flex:0 0 16px;width:16px;height:16px;
+ align-self:center;margin:0;font-size:0;line-height:0;color:var(--accent);
+}
+.search>span::before{
+ content:"";position:absolute;width:11px;height:11px;right:1px;top:1px;
+ border:1.7px solid currentColor;border-radius:50%;box-sizing:border-box;
+}
+.search>span::after{
+ content:"";position:absolute;left:1px;bottom:2px;width:6px;height:1.7px;
+ border-radius:2px;background:currentColor;transform:rotate(-45deg);
+}
