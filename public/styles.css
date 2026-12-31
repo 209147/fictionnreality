@@ -855,12 +855,20 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 .record-card .scene-card-info h2,.cg-work-card .record-body h2{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cg-preview-title{height:calc(1.4em + 16px);overflow:auto;scrollbar-width:thin}
 
-/* The character lightbox fits the real photo instead of reserving a tall stage.
-   Its inline-size container supplies the available image width on each device. */
-.viewer.character-viewer{width:min(860px,calc(100% - 24px));container-type:inline-size}
-#viewer.character-viewer .viewer-stage{
- height:min(calc(100cqw * var(--photo-height-ratio,.75)),54dvh,calc(100dvh - 190px));
- min-height:110px
+/* The photo dialog is compact at every viewport size. Give it an explicit
+   responsive width, then fit the stage to the photo and available height. */
+#viewer.viewer{
+ width:min(clamp(520px,58vw,900px),calc(100vw - 32px));
+ max-width:none;max-height:calc(100dvh - 24px);container-type:inline-size;
+ padding:clamp(8px,1vw,12px);
 }
-.character-viewer .viewer-head{padding:4px 6px}
-.character-viewer .viewer-foot{padding:5px 6px}
+#viewer.viewer .viewer-stage{
+ height:min(calc(100cqw * var(--photo-height-ratio,.75)),48dvh,calc(100dvh - 180px));
+ min-height:90px;
+}
+#viewer .viewer-head{padding:2px 4px 6px}
+#viewer .viewer-foot{padding:5px 4px 2px;justify-content:flex-end}
+@media(max-width:760px){
+ #viewer.viewer{width:min(460px,calc(100vw - 28px));padding:8px}
+ #viewer.viewer .viewer-stage{height:min(calc(100cqw * var(--photo-height-ratio,.75)),50dvh,calc(100dvh - 170px))}
+}

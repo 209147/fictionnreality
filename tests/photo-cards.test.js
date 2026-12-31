@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {movePhotoRecord,swapPhotoRecord,photoSortScrollSpeed} from "../public/photo-sort.js";
 import {createCardCarousel} from "../public/card-carousel.js";
-import {wrapPhotoIndex,swipePhotoStep,photoEdge,createWheelPager,installThumbnailDrag,installPhotoNavigation} from "../public/photo-viewer.js";
+import {wrapPhotoIndex,swipePhotoStep,photoEdge,createWheelPager,pointInContainedPhoto,bindPhotoWheel,installThumbnailDrag,installPhotoNavigation} from "../public/photo-viewer.js";
 
 test("click exchange and drag insert preserve whole photo records and their cover frames",()=>{
  const a={id:"a",caption:"A",frameX:20},b={id:"b",caption:"B",frameZoom:140},c={id:"c",caption:"C"};
@@ -37,6 +37,18 @@ test("photo viewer wraps, supports swipes and edges, and throttles wheel events"
  const event=(delta,timeStamp)=>({deltaY:delta,deltaX:0,timeStamp,preventDefault(){prevented++;}});
  wheel.handle(event(2,0));wheel.handle(event(2,40));wheel.handle(event(-2,230));
  assert.deepEqual(steps,[1,-1]);assert.equal(prevented,3);
+});
+
+test("wheel paging is attached to the photo and ignores letterbox margins or single-photo albums",()=>{
+ const handlers={},image={naturalWidth:1600,naturalHeight:900,hidden:false,getBoundingClientRect:()=>({left:10,top:20,width:400,height:400}),addEventListener:(k,fn)=>handlers[k]=fn};
+ assert.equal(pointInContainedPhoto(image,200,30),false);
+ assert.equal(pointInContainedPhoto(image,200,200),true);
+ assert.equal(pointInContainedPhoto(image,5,200),false);
+ let count=2,steps=[],prevented=0;
+ bindPhotoWheel(image,createWheelPager(n=>steps.push(n)),()=>count>1);
+ const event=(clientY,timeStamp)=>({clientX:200,clientY,timeStamp,deltaY:1,deltaX:0,preventDefault(){prevented++;}});
+ handlers.wheel(event(30,0));handlers.wheel(event(200,300));count=1;handlers.wheel(event(200,600));
+ assert.deepEqual(steps,[1]);assert.equal(prevented,1);
 });
 
 test("dragging the preview strip scrolls without selecting a photo; clicking still selects",()=>{

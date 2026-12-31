@@ -8,7 +8,7 @@ import {mountEditorTextTabs,mountReadingSections} from "./editor-tabs.js?v=reade
 import {characterMultiField,formatCharacterField,characterHeadingParts} from "./character-fields.js?v=profile-heading-39";
 import {mountPhotoFrame} from "./photo-frame.js?v=gallery-41";
 import {prepareCharacterPhoto,photoExtension} from "./character-photo.js?v=r2-original-57";
-import {wrapPhotoIndex,createWheelPager,installPhotoNavigation,installThumbnailDrag} from "./photo-viewer.js?v=portrait-43";
+import {wrapPhotoIndex,createWheelPager,bindPhotoWheel,installPhotoNavigation,installThumbnailDrag} from "./photo-viewer.js?v=portrait-44";
 import {installCardCarousel} from "./card-carousel.js?v=photo-cards-34";
 import {mountPhotoCardSort} from "./photo-sort.js?v=photo-cards-34";
 
@@ -417,7 +417,7 @@ function cgDetail(r){
   if(related.length){const section=make("section","detail-section"),list=make("div","relation-links");section.append(make("h2","","關聯資料"));for(const x of related)list.append(button([displayTitle(x),titleFor(x)].filter(Boolean).join(" · "),"",()=>openRecord(x.id)));section.append(list);info.append(section);}
  }
  const nav=installPhotoNavigation(image,step,{keyboardTarget:gallery,autoHint:false});nav.setCount(entries.length);
- if(entries.length>1){const pager=createWheelPager(step);stage.addEventListener("wheel",e=>pager.handle(e),{passive:false});installThumbnailDrag(strip);}
+ if(entries.length>1){const pager=createWheelPager(step);bindPhotoWheel(image,pager);installThumbnailDrag(strip);}
  select(index);
 }
 function detailGallery(r,compact=false){
@@ -461,7 +461,7 @@ function sceneGallery(r){
  nav.setCount(r.photos.length);
  if(r.photos.length>1){
   const pager=createWheelPager(step);
-  stage.addEventListener("wheel",e=>pager.handle(e),{passive:false});
+  bindPhotoWheel(image,pager);
   installThumbnailDrag(strip);
  }
  return gallery;
@@ -714,12 +714,12 @@ function showPhoto(){
  const p=viewerPhotos[viewerIndex];if(!p)return;
  const image=$("#viewer-image");if(image.getAttribute("src")!==p.url)image.src=p.url;
  image.alt=p.caption||viewerTitle||"ＣＧ";$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;
- const caption=$("#viewer-caption");caption.textContent=p.caption||viewerTitle;caption.hidden=!caption.textContent;photoNav.setCount(viewerPhotos.length);
+ const caption=$("#viewer-caption");caption.textContent=p.caption||"";caption.hidden=!caption.textContent;photoNav.setCount(viewerPhotos.length);
  $("#download-photo").textContent="下載原圖";selectThumbnail($("#viewer-thumbnails"),viewerIndex);
 }
 function step(delta){if(viewerPhotos.length<2)return;viewerIndex=wrapPhotoIndex(viewerIndex,delta,viewerPhotos.length);showPhoto();}
 const wheel=createWheelPager(step),photoNav=installPhotoNavigation($("#viewer-image"),step);
-$("#viewer").addEventListener("wheel",e=>wheel.handle(e),{passive:false});
+bindPhotoWheel($("#viewer-image"),wheel,()=>$("#viewer").open&&viewerPhotos.length>1);
 $("#viewer").addEventListener("close",()=>{if(!$("#viewer").open){$("#viewer-thumbnails").replaceChildren();$("#viewer-thumbnails").hidden=true;}});
 $("#download-photo").onclick=()=>downloadImage(viewerPhotos[viewerIndex],$("#viewer-image"),viewerTitle);
 function downloadImage(p,img,title){

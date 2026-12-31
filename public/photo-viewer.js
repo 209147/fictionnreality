@@ -20,6 +20,22 @@ export function createWheelPager(onStep,interval=220){
   };
 }
 
+// Only the painted photo receives wheel paging. Empty letterbox margins,
+// thumbnail strips, captions and dialog chrome keep normal scrolling.
+export function pointInContainedPhoto(image,x,y){
+  const {left,top,width,height}=image.getBoundingClientRect();
+  if(image.hidden||!image.naturalWidth||!image.naturalHeight||width<=0||height<=0)return false;
+  const scale=Math.min(width/image.naturalWidth,height/image.naturalHeight);
+  const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+  const l=left+(width-w)/2,t=top+(height-h)/2;
+  return x>=l&&x<=l+w&&y>=t&&y<=t+h;
+}
+export function bindPhotoWheel(image,pager,enabled=()=>true){
+  image.addEventListener("wheel",event=>{
+    if(enabled()&&pointInContainedPhoto(image,event.clientX,event.clientY))pager.handle(event);
+  },{passive:false});
+}
+
 // A contained photo should fill the stage vertically, even in a tall window.
 // The stage follows the image's own aspect ratio as soon as its dimensions are known.
 export function fitPhotoStage(image){
