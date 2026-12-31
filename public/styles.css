@@ -1102,3 +1102,14 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 }
 .character-records .character-name-strip h2{line-height:1.2}
 .character-records .character-name-strip small{font-size:12px;line-height:1.25}
+
+/* More breathing space between the directory card edge and its artwork. */
+.character-records .character-record:not(.text-record) .record-open{
+ padding:16px 16px 5px;
+}
+@media(min-width:761px){
+ .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),260px))}
+}
+@media(max-width:760px){
+ .character-records .character-record:not(.text-record) .record-open{padding:11px 11px 4px}
+}
