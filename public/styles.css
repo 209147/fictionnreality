@@ -475,7 +475,8 @@ html,body,*{scrollbar-width:none!important}
    editors, drag/zoom handles, buttons, disabled controls and dialog backdrops.
    This changes the pointer image only, not selection, keyboard or drag behavior. */
 @media(any-pointer:fine){
- :root,:root *,:root *::before,:root *::after,dialog::backdrop{cursor:var(--feather-cursor),auto !important}
+ :root.picker-returned{--feather-fallback:var(--feather-active),auto}
+ :root,:root *,:root *::before,:root *::after,dialog::backdrop{cursor:var(--feather-cursor),var(--feather-fallback,auto) !important}
 }
 
 /* A shared floating layer: the form's field positions never change on open. */

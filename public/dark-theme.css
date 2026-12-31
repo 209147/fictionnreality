@@ -220,7 +220,7 @@ body .character-detail .character-heading{font-size:40px}
     -webkit-text-size-adjust:100%;
     text-size-adjust:100%;
   }
-  body:has(.archive-shell:not(.is-welcome)) .brand strong{font-size:20px}
+  body:has(.archive-shell:not(.is-welcome)) .brand strong{font-size:18px}
   body:has(.archive-shell:not(.is-welcome)) .brand small{font-size:8px}
   body:has(.archive-shell:not(.is-welcome)) .page-header h1{font-size:24px}
   body:has(.archive-shell:not(.is-welcome)) .detail h1{font-size:24px}
@@ -394,8 +394,8 @@ body:has(.archive-shell:not(.is-welcome)) .sidebar .nav-link.active{
 body .brand .brand-lockup{
   display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;
 }
-body .brand .brand-lockup strong{display:block;flex:none;white-space:nowrap;line-height:1.15;font-size:28px}
-@media(max-width:1100px){body .brand .brand-lockup strong{font-size:24px}}
+body .brand .brand-lockup strong{display:block;flex:none;white-space:nowrap;line-height:1.15;font-size:24px}
+@media(max-width:1100px){body .brand .brand-lockup strong{font-size:21px}}
 body .brand .brand-lockup small{
   display:flex;flex-direction:column;justify-content:center;gap:0;
   min-width:0;font-size:10px;line-height:1.15;letter-spacing:0;white-space:nowrap
@@ -436,6 +436,12 @@ body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.mar
 body :is(.markdown,.markdown-editor) :is(strong,b,.markdown-editor-inline-strong,.markdown-editor-inline-strong-em){
   font-family:var(--sans);
   font-weight:700;
+  font-size:calc(1em - 1px);
+}
+/* Match the card scale rather than inheriting the oversized detail heading. */
+.cg-detail-meta h1 .cg-text-symbol{font-size:min(1em,20px)}
+@media(max-width:760px){
+  .cg-detail-meta h1 .cg-text-symbol{font-size:min(1em,16px)}
 }
 body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.8}
 body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.8em}

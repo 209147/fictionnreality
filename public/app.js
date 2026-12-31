@@ -503,6 +503,16 @@ function openWorkDialog(select=null,workId=null){
  $("#cg-work-dialog").showModal();
 }
 $("#cg-work-delete").onclick=()=>{if(editingWork)deleteWork(editingWork,$("#cg-work-delete"));};
+// The OS picker can leave the browser showing its default pointer. Refresh the
+// cursor list on return without changing the primary feather or moving focus.
+function refreshPickerCursor(){
+ if(!window.matchMedia("(any-pointer:fine)").matches)return;
+ requestAnimationFrame(()=>document.documentElement.classList.toggle("picker-returned"));
+}
+for(const input of [$("#photo-input"),$("#cg-work-image")]){
+ input.addEventListener("change",refreshPickerCursor);
+ input.addEventListener("cancel",refreshPickerCursor);
+}
 $("#cg-work-image").onchange=e=>{
  const file=e.target.files[0];if(!file)return;
  const src=URL.createObjectURL(file),preview=$("#cg-work-preview"),image=cover({url:src},"");
