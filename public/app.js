@@ -269,8 +269,11 @@ function personaGrid(list){
   const photos=r.personaPhotos||[],card=make("article","record-card character-record persona-record"),b=button("","record-open",()=>viewer({...r,photos},0,true));
   const image=cover(photos[0],"",false);image.classList.add("persona-cover");
   const body=make("div","record-body character-name-strip");
-  body.append(make("h2","persona-name",String(r.fields.persona||"").trim()||"未設定人素名"),make("small","persona-label",displayTitle(r)));
-  if(photos.length>1)body.append(make("small","",photos.length+" 張人素"));
+  const personaName=String(r.fields.persona||"").trim()||"未設定人素名",characterName=displayTitle(r);
+  const name=make("h2","persona-name",personaName),character=make("small","persona-label",characterName);
+  name.title=personaName;character.title=characterName;
+  body.append(name,character);
+  b.setAttribute("aria-label","查看人素 "+personaName+"，人物 "+characterName+"，"+photos.length+" 張圖片");
   b.append(image,body);card.append(b);grid.append(card);
   // GIFs retain their original frame and animation; no portrait crop.
   if(photos.length>1)installCardCarousel(b,image,photos,{prepareImage:()=>{}});

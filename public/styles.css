@@ -930,7 +930,8 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 }
 
 /* Persona artwork is separate from the portrait directory and never cropped. */
-.persona-record .cover,.persona-photo-edit .persona-cover{aspect-ratio:1;background:#282333}
+.persona-record .cover{aspect-ratio:5/6;background:#282333}
+.persona-photo-edit .persona-cover{aspect-ratio:1;background:#282333}
 .persona-cover img,.persona-record .cover .card-carousel-image{object-fit:contain;transform:none}
 .persona-record .record-body{gap:3px}
 .persona-record .persona-label{overflow-wrap:anywhere;white-space:normal}
@@ -1089,3 +1090,15 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
   bottom:4px;right:3px;color:#eee6f3;background:#211c2bd9;border-radius:4px;
  }
 }
+
+/* Both directory modes share the same 5:6 photo slot and fixed name strip.
+   The persona editor's square upload preview remains unchanged. */
+.character-records .character-record .character-name-strip{
+ height:48px;min-height:48px;box-sizing:border-box;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:2px;padding:4px 3px;text-align:center;overflow:hidden;
+}
+.character-records .character-name-strip h2,.character-records .character-name-strip small{
+ display:block;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.character-records .character-name-strip h2{line-height:1.2}
+.character-records .character-name-strip small{font-size:12px;line-height:1.25}
