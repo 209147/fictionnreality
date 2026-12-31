@@ -9,7 +9,7 @@ import {characterMultiField,formatCharacterField,characterHeadingParts} from "./
 import {mountPhotoFrame} from "./photo-frame.js?v=gallery-41";
 import {prepareCharacterPhoto,photoExtension} from "./character-photo.js?v=r2-original-57";
 import {wrapPhotoIndex,createWheelPager,bindPhotoWheel,installPhotoNavigation,installThumbnailDrag} from "./photo-viewer.js?v=portrait-44";
-import {installCardCarousel} from "./card-carousel.js?v=photo-cards-106";
+import {installCardCarousel} from "./card-carousel.js?v=photo-cards-108";
 import {mountPhotoCardSort} from "./photo-sort.js?v=photo-cards-96";
 
 const CATEGORIES={
@@ -261,7 +261,7 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
   b.append(body);
  }
  card.append(b);grid.append(card);
- if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:framed?applyPhotoFrame:()=>{},exclusive:r.kind==="characters"});
+ if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:framed?applyPhotoFrame:()=>{}});
  }return grid;
 }
 function personaGrid(list){

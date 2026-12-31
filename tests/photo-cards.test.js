@@ -80,18 +80,37 @@ test("in-page scene controls reveal only the approached arrow and support swipes
  assert.deepEqual(steps,[1,-1]);nav.setCount(1);assert.equal(prev.hidden,true);assert.equal(next.hidden,true);
 });
 
-test("exclusive carousel never stacks transparent artwork and restores the base",async()=>{
- const evt=()=>({events:{},addEventListener(k,f){this.events[k]=f},classList:{add(){},remove(){}},isConnected:true});
- const base={hidden:false,classList:{add(){},remove(){}}};
- const card=evt(),portrait=evt(),children=[base],created=[];
+function exclusiveFixture(){
+ const evt=()=>({events:{},addEventListener(k,f){this.events[k]=f},classList:new Set(),isConnected:true});
+ const node=()=>{const n=evt();n.classList.remove=n.classList.delete.bind(n.classList);n.getBoundingClientRect=()=>({});return n};
+ const base=node();base.hidden=false;
+ const card=node(),portrait=node(),children=[base],created=[];
  card.closest=()=>null;portrait.querySelector=()=>base;portrait.append=n=>children.push(n);
- const doc={hidden:false,querySelector:()=>null,createElement(){const n=evt();n.setAttribute=()=>{};n.getBoundingClientRect=()=>({});n.remove=()=>{const i=children.indexOf(n);if(i>=0)children.splice(i,1)};created.push(n);return n;}};
- let timer=0;const timers=new Map(),win={setInterval(fn){timers.set(++timer,fn);return timer},clearInterval(id){timers.delete(id)},setTimeout(fn){fn()},matchMedia:()=>({matches:true})};
+ const doc={hidden:false,querySelector:()=>null,createElement(){const n=node();n.setAttribute=()=>{};n.remove=()=>{const i=children.indexOf(n);if(i>=0)children.splice(i,1)};created.push(n);return n;}};
+ let timer=0,timeout=0;const timers=new Map(),timeouts=new Map(),win={
+  setInterval(fn){timers.set(++timer,fn);return timer},clearInterval(id){timers.delete(id)},
+  setTimeout(fn,ms){assert.equal(ms,320);timeouts.set(++timeout,fn);return timeout},clearTimeout(id){timeouts.delete(id)},
+  matchMedia:q=>({matches:q.includes("any-hover")})
+ };
+ const finishFade=()=>{const [id,fn]=timeouts.entries().next().value;timeouts.delete(id);fn()};
  installCardCarousel(card,portrait,[{url:"a"},{url:"b"},{url:"c"}],{exclusive:true,prepareImage:()=>{},win,doc});
  card.events.pointerenter({pointerType:"mouse"});
+ return {base,card,children,created,timers,timeouts,finishFade};
+}
+test("exclusive transparent carousel fades out before bringing in the next photo",async()=>{
+ const {base,children,created,timers,finishFade}=exclusiveFixture();
  created[0].events.load();timers.get(1)();await Promise.resolve();
- assert.equal(base.hidden,true);assert.deepEqual(children,[base,created[0]]);
+ assert.equal(base.hidden,false);assert.equal(base.classList.has("carousel-fading-out"),true);assert.deepEqual(children,[base]);
+ finishFade();assert.equal(base.hidden,true);assert.deepEqual(children,[base,created[0]]);
  created[1].events.load();timers.get(2)();await Promise.resolve();
- assert.equal(base.hidden,true);assert.deepEqual(children,[base,created[1]]);
- timers.get(2)();assert.equal(base.hidden,false);assert.deepEqual(children,[base]);
+ assert.equal(created[0].classList.has("carousel-fading-out"),true);assert.deepEqual(children,[base,created[0]]);
+ finishFade();assert.equal(base.hidden,true);assert.deepEqual(children,[base,created[1]]);
+ timers.get(2)();assert.equal(created[1].classList.has("carousel-fading-out"),true);assert.deepEqual(children,[base,created[1]]);
+ finishFade();assert.equal(base.hidden,false);assert.deepEqual(children,[base]);
+});
+test("leaving a card during a pending fade cancels the slide and restores its base",async()=>{
+ const {base,card,children,created,timers,timeouts}=exclusiveFixture();
+ created[0].events.load();timers.get(1)();await Promise.resolve();
+ assert.equal(timeouts.size,1);card.events.mouseleave();
+ assert.equal(timeouts.size,0);assert.equal(base.hidden,false);assert.equal(base.classList.has("carousel-fading-out"),false);assert.deepEqual(children,[base]);
 });

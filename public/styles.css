@@ -584,7 +584,7 @@ html,body,*{scrollbar-width:none!important}
 .character-name-strip h2{line-height:1.35;margin:0}
 /* Two Cities photo navigation behavior; retain Fiction & Reality's colors. */
 .card-carousel{touch-action:pan-y pinch-zoom}
-.card-carousel .card-carousel-image{position:absolute;z-index:1;inset:0;width:100%;height:100%;background:#e9e1ef;opacity:0;transition:opacity .32s ease;pointer-events:none}
+.card-carousel .card-carousel-image{position:absolute;z-index:1;inset:0;width:100%;height:100%;background:#e9e1ef;opacity:0;transition:opacity .6s ease-in-out;pointer-events:none}
 .card-carousel .card-carousel-image.is-visible{opacity:1}
 .viewer-stage,.viewer-stage:has(#prev-photo[hidden]){position:relative;container-type:size;display:flex;align-items:center;justify-content:center;width:100%;height:min(65dvh,calc(100dvh - 204px));min-height:110px;--photo-width:min(100cqw,calc(100cqh / var(--photo-height-ratio,1)));--photo-inset:max(5px,calc((100cqw - var(--photo-width)) / 2 + 5px))}
 .viewer-stage #viewer-image{width:var(--photo-width);height:100%;max-height:none;max-width:100%;min-width:0;min-height:0;display:block;object-fit:contain;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
@@ -1116,9 +1116,9 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 
 /* Directory cards: a single visible portrait, including transparent persona art. */
 .card-carousel-exclusive .card-carousel-image{background:transparent!important}
-.card-carousel-exclusive .carousel-base-returning{animation:directory-photo-in .32s ease both}
-@keyframes directory-photo-in{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.card-carousel-exclusive .carousel-base-returning{animation:none}}
+.card-carousel.card-carousel-exclusive>img{transition:opacity .32s ease-in-out}
+.card-carousel.card-carousel-exclusive>img.carousel-fading-out{opacity:0;transition:opacity .32s ease-in-out}
+@media(prefers-reduced-motion:reduce){.card-carousel.card-carousel-exclusive>img,.card-carousel.card-carousel-exclusive>img.carousel-fading-out{transition:none}}
 .directory-photo-count{
  position:absolute;right:6px;bottom:6px;z-index:3;pointer-events:none;
  padding:3px 7px;border-radius:5px;background:#211c2bc9;color:#f4eef6;

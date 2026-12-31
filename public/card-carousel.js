@@ -34,10 +34,12 @@ export function installCardCarousel(card,portrait,photos,{prepareImage,excludeGi
   portrait.classList.add("card-carousel");
   const baseImage=exclusive?portrait.querySelector("img"):null;
   if(exclusive)portrait.classList.add("card-carousel-exclusive");
+  let fadeTimer=null;
+  const reducedMotion=()=>win.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const retire=(img,fade=false)=>{
     if(!img)return;
     if(fade)img.classList.remove("is-visible");
-    win.setTimeout(()=>img.remove(),350);
+    win.setTimeout(()=>img.remove(),650);
   };
   function prepare(index){
     if(index===0)return null;
@@ -53,24 +55,60 @@ export function installCardCarousel(card,portrait,photos,{prepareImage,excludeGi
     prepared={index,img,ready};
     return prepared;
   }
+  // Transparent artwork must never overlap: fade the outgoing image to
+  // zero before revealing the already loaded next image on the same backdrop.
+  function cancelExclusiveFade(){
+    if(fadeTimer!==null){win.clearTimeout(fadeTimer);fadeTimer=null;}
+    (overlay||baseImage)?.classList.remove("carousel-fading-out");
+  }
+  function swapExclusive(next,token,index){
+    const current=overlay||baseImage;
+    const after=()=>{
+      fadeTimer=null;
+      if(token!==revision||!portrait.isConnected)return;
+      if(current===overlay)overlay?.remove();
+      if(baseImage){
+        baseImage.hidden=next!==baseImage;
+        baseImage.classList.remove("carousel-fading-out");
+      }
+      overlay=next===baseImage?null:next;
+      if(overlay){
+        portrait.append(overlay);
+        overlay.getBoundingClientRect();overlay.classList.add("is-visible");
+      }else if(baseImage&&!reducedMotion()){
+        baseImage.classList.add("carousel-fading-out");
+        baseImage.getBoundingClientRect();
+        baseImage.classList.remove("carousel-fading-out");
+      }
+      loading=false;
+      if(hovering)prepare(wrapPhotoIndex(index,1,photos.length));
+    };
+    if(current===next){loading=false;return;}
+    if(!current||reducedMotion()){after();return;}
+    loading=true;
+    current.classList.add("carousel-fading-out");
+    fadeTimer=win.setTimeout(after,320);
+  }
   const display=index=>{
     const token=++revision;loading=false;
+    if(exclusive)cancelExclusiveFade();
     if(index===0){
-      if(exclusive){overlay?.remove();if(baseImage){baseImage.hidden=false;baseImage.classList.add("carousel-base-returning");}}
-      else retire(overlay,true);
-      overlay=null;if(hovering)prepare(1);return;
+      if(exclusive)swapExclusive(baseImage,token,0);
+      else{retire(overlay,true);overlay=null;if(hovering)prepare(1);}
+      return;
     }
     const item=prepare(index);prepared=null;loading=true;
     item.ready.then(ok=>{
       if(token!==revision)return;
       loading=false;
       if(!portrait.isConnected||!ok)return;
+      if(exclusive){swapExclusive(item.img,token,index);return;}
       const previous=overlay;overlay=item.img;
-      if(exclusive){previous?.remove();if(baseImage){baseImage.classList.remove("carousel-base-returning");baseImage.hidden=true;}}
       portrait.append(overlay);
-      // Commit the initial opacity before fading in the loaded photograph.
+      // Opaque photos crossfade: the outgoing photo stays underneath until
+      // the new one has reached full opacity, with no empty frame.
       overlay.getBoundingClientRect();overlay.classList.add("is-visible");
-      if(!exclusive)retire(previous);
+      retire(previous);
       if(hovering)prepare(wrapPhotoIndex(index,1,photos.length));
     });
   };
