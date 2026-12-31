@@ -1,0 +1,203 @@
+/* Inner archive only. The illustrated opening page keeps its original palette. */
+body:has(.archive-shell:not(.is-welcome)){
+  color-scheme:dark;
+  --ink:#e1dce9;
+  --heading:#e7d9ee;
+  --sub:#c1b5cc;
+  --muted:#a99db6;
+  --accent:#c7a9df;
+  --accent-dark:#d4b9e7;
+  --line:#494354;
+  --paper:#211e2b;
+  --surface:#2c2838;
+  --shadow:0 12px 35px #0d0b1350;
+  --dark-field:#252230;
+  --dark-hover:#3b334b;
+  --dark-selected:#493c5b;
+  --dark-error:#f2a7ba;
+  --dark-error-surface:#3c2636;
+  --cg-symbol-color:#d4b6ee;
+  --cg-symbol-hover:#463951;
+  --cg-symbol-border:#806b92;
+  color:var(--ink);
+  background:radial-gradient(ellipse at 90% 0%,#342a4260,transparent 42%),
+             radial-gradient(ellipse at 18% 70%,#29253a55,transparent 65%),var(--paper);
+  accent-color:var(--accent);
+}
+body:has(.archive-shell:not(.is-welcome)) ::selection{
+  background:transparent;color:#d0a8ee;text-shadow:none
+}
+
+/* Navigation, search and directories. */
+body:has(.archive-shell:not(.is-welcome)) .sidebar{
+  background:linear-gradient(150deg,#2c2838,#252230);
+  border-color:var(--line)
+}
+body:has(.archive-shell:not(.is-welcome)) .brand-mark i{
+  border-color:#b6a1c9;background:#343041
+}
+body:has(.archive-shell:not(.is-welcome)) .brand-mark i+i{
+  background:linear-gradient(150deg,#51455f,#382e48)
+}
+body:has(.archive-shell:not(.is-welcome)) .nav-link:hover{
+  background:var(--dark-hover)
+}
+body:has(.archive-shell:not(.is-welcome)) .nav-link.active{
+  background:linear-gradient(100deg,#4b3c60,#3a324c);
+  color:var(--heading);box-shadow:inset 2px 0 #bea1dc
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.account,.search){
+  background:var(--dark-field);border-color:var(--line);color:var(--accent-dark)
+}
+body:has(.archive-shell:not(.is-welcome)) .search input{background:transparent;color:var(--ink)}
+body:has(.archive-shell:not(.is-welcome)) .sidebar-bottom,
+body:has(.archive-shell:not(.is-welcome)) .toolbar{border-color:var(--line)}
+body:has(.archive-shell:not(.is-welcome)) .nav-glyph{color:var(--accent)}
+body:has(.archive-shell:not(.is-welcome)) .record-card,
+body:has(.archive-shell:not(.is-welcome)) .detail,
+body:has(.archive-shell:not(.is-welcome)) .home-card{
+  background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.record-card,.home-card):hover{
+  border-color:#846e98;box-shadow:0 12px 34px #120e1b70
+}
+body:has(.archive-shell:not(.is-welcome)) .home-icon{
+  color:var(--accent);background:var(--dark-hover);border-color:var(--line)
+}
+body:has(.archive-shell:not(.is-welcome)) .empty{
+  border-color:#544b64;background:#292634;color:var(--sub)
+}
+body:has(.archive-shell:not(.is-welcome)) footer{color:var(--muted)}
+
+/* Buttons, text fields and focus visibility. */
+body:has(.archive-shell:not(.is-welcome)) :where(button:not(:disabled):not(.record-open):not(.detail-photo):not(.photo-nav):not(.viewer-thumbnail)):hover{
+  background-color:var(--dark-hover)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.subtle,.account,.pagination button,.relation-links button,.cg-category-tab,.page-scroll-controls button){
+  background:var(--dark-field);color:var(--accent-dark);border-color:#554961
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.subtle,.account,.pagination button,.relation-links button,.cg-category-tab,.page-scroll-controls button):hover{
+  background:var(--dark-hover);border-color:#806c94
+}
+body:has(.archive-shell:not(.is-welcome)) .primary,
+body:has(.archive-shell:not(.is-welcome)) .pagination button.active{
+  background:#765e8d;color:#fff;box-shadow:0 4px 12px #15102055
+}
+body:has(.archive-shell:not(.is-welcome)) .primary:hover{
+  background:#876ba0
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.danger,.notice.error){
+  color:var(--dark-error);background:var(--dark-error-surface);border-color:#71475f
+}
+body:has(.archive-shell:not(.is-welcome)) .danger:hover{
+  background:#503044;border-color:#a66785
+}
+body:has(.archive-shell:not(.is-welcome)) .notice{
+  background:#342b44;border-color:#6a527f;color:var(--ink)
+}
+body:has(.archive-shell:not(.is-welcome)) .form-error{color:var(--dark-error)}
+body:has(.archive-shell:not(.is-welcome)) :is(input,select,textarea,.markdown-editor,.archive-select-trigger){
+  color:var(--ink);background:var(--dark-field);border-color:var(--line)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(input,textarea)::placeholder{
+  color:var(--muted);opacity:1
+}
+body:has(.archive-shell:not(.is-welcome)) :is(button,a,input,textarea,select,[tabindex],.markdown-editor):focus-visible,
+body:has(.archive-shell:not(.is-welcome)) .search:focus-within{
+  outline-color:var(--accent)
+}
+
+/* Record content, image placeholders and tabs; never tint actual photos. */
+body:has(.archive-shell:not(.is-welcome)) .cover{
+  background:radial-gradient(ellipse at 70% 24%,#4b415d,transparent 65%),linear-gradient(140deg,#3b3448,#2b2737)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.cover-placeholder,.cg-empty-thumb){color:#b7a0ce}
+body:has(.archive-shell:not(.is-welcome)) :is(.card-carousel .card-carousel-image,.character-detail .detail-images .detail-photo img,.cg-no-image){
+  background:var(--dark-field)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.markdown blockquote,.markdown-editor-quote){
+  border-color:#9d81b4;background:#352d43;color:#c8b5d9
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.markdown code,.markdown-editor-inline-code){
+  background:#3b324c;color:#e6ccef
+}
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist{
+  background:var(--dark-field);border-color:var(--line)
+}
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:hover{
+  background:var(--dark-hover)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.editor-text-tablist button[aria-selected="true"],.cg-category-tab[aria-pressed=true]){
+  color:var(--heading);background:var(--dark-selected);border-color:#88729c;box-shadow:none
+}
+body:has(.archive-shell:not(.is-welcome)) .scene-gallery .viewer-thumbnail{
+  background:var(--dark-field);border-color:var(--line)
+}
+body:has(.archive-shell:not(.is-welcome)) .scene-gallery .viewer-thumbnail[aria-pressed="true"]{
+  border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)
+}
+
+/* Editors, multi-value fields, floating selectors and symbol menus. */
+body:has(.archive-shell:not(.is-welcome)) dialog:not(.viewer){
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 24px 80px #0d0b13a0
+}
+body:has(.archive-shell:not(.is-welcome)) dialog::backdrop{
+  background:#17132099
+}
+body:has(.archive-shell:not(.is-welcome)) .form-actions{background:var(--surface);border-color:var(--line)}
+body:has(.archive-shell:not(.is-welcome)) .close:hover{background:var(--dark-hover)}
+body:has(.archive-shell:not(.is-welcome)) :is(.preview,.relation-option,.photo-edit,.archive-select-menu,.cg-symbol-picker){
+  background:var(--dark-field);border-color:var(--line);color:var(--ink)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.archive-select-menu,.cg-symbol-picker.floating-menu){
+  box-shadow:0 10px 28px #110d1a99
+}
+body:has(.archive-shell:not(.is-welcome)) .archive-select-trigger:hover{
+  background:var(--dark-hover);border-color:#806c94
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.archive-select-option[aria-selected=true],.archive-select-option.is-active,.archive-select-option:hover,.cg-symbol-tab[aria-selected=true]){
+  background:var(--dark-selected);color:var(--heading);border-color:#806c94
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.cg-symbol-toggle,.cg-symbol-option){
+  background:var(--dark-field);border-color:var(--line);color:var(--cg-symbol-color)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.cg-symbol-toggle[aria-expanded=true],.cg-symbol-option:hover,.cg-symbol-option:focus-visible){
+  background:var(--cg-symbol-hover);border-color:var(--cg-symbol-border)
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.cg-symbol-status,.photo-card-actions .photo-remove,#photo-list.compact-photo-grid .tools button[aria-label="移除"]){
+  color:var(--dark-error)
+}
+body:has(.archive-shell:not(.is-welcome)) .photo-card-actions .photo-remove:hover{
+  background:var(--dark-error-surface);border-color:#71475f
+}
+body:has(.archive-shell:not(.is-welcome)) #photo-list .photo-sort-selected{
+  background:#352d43;border-color:#9e82b6;box-shadow:0 0 0 2px #9d81b44f
+}
+body:has(.archive-shell:not(.is-welcome)) #photo-list .photo-sort-target{
+  background:var(--dark-selected);border-color:var(--accent);box-shadow:0 0 0 2px #bda0d670
+}
+body:has(.archive-shell:not(.is-welcome)) .cg-single-photo-section #photo-upload{
+  background:var(--dark-field);color:var(--accent-dark);border-color:#554961
+}
+body:has(.archive-shell:not(.is-welcome)) .cg-single-photo-section #photo-upload:hover{
+  background:var(--dark-hover);border-color:#806c94
+}
+body:has(.archive-shell:not(.is-welcome)) .page-scroll-controls button{
+  box-shadow:0 5px 16px #110d1a75
+}
+/* Keep the existing dark photo viewer and native mobile menu usable. */
+body:has(.archive-shell:not(.is-welcome)) .viewer .close:hover{background:#ffffff24;color:#fff}
+@media(max-width:760px){
+  body:has(.archive-shell:not(.is-welcome)) .sidebar nav{
+    background:#302b3d;border-color:var(--line);box-shadow:0 10px 30px #100d1a85
+  }
+  body:has(.archive-shell:not(.is-welcome)) #nav-toggle[aria-expanded=true]{
+    background:var(--dark-selected)
+  }
+  body:has(.archive-shell:not(.is-welcome)) .sidebar nav .nav-link.active{box-shadow:none}
+}
+
+/* Search has a transparent input inside its own framed surface. */
+body:has(.archive-shell:not(.is-welcome)) .search input{
+  background:transparent;border:0;color:var(--ink)
+}

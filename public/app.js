@@ -146,7 +146,7 @@ function nav(){
   const n=categoryNav,top=n.scrollTop;n.replaceChildren();
   const welcome=kind==="home"&&!detailId&&!query.trim();
   $(".archive-shell").classList.toggle("is-welcome",welcome);
-  $('meta[name="theme-color"]').content=welcome?"#282838":"#f2eef7";
+  $('meta[name="theme-color"]').content=welcome?"#282838":"#211e2b";
   for(const [k,v] of Object.entries(CATEGORIES).filter(([k])=>k!=="home")){
     const b=button("","nav-link"+(kind===k?" active":""),()=>{closeCategories();navigate(k);});
     b.append(make("span","nav-glyph",v.glyph),make("span","",v.label));if(kind===k)b.setAttribute("aria-current","page");n.append(b);
