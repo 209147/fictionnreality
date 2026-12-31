@@ -196,25 +196,15 @@ body:has(.archive-shell:not(.is-welcome)) .search input{
   background:transparent;border:0;color:var(--ink)
 }
 
-/* ChenYuluoyan 2.0 Thin (辰宇落雁體), SIL OFL 1.1.
-   Fixed upstream revision: all pages use the same handwriting type.
-   Swap immediately from system type to the webfont when it is ready. */
-@font-face{
-  font-family:"ChenYuluoyan";
-  src:local("ChenYuluoyan 2.0 Thin"),local("辰宇落雁體 細體"),
-      url("https://cdn.jsdelivr.net/gh/Chenyu-otf/chenyuluoyan_thin@6e36815b0bec9f4f948298698d00b27a5f0b65c1/ChenYuluoyan-2.0-Thin.ttf") format("truetype");
-  font-style:normal;
-  font-weight:400;
-  font-display:swap;
-  /* The original glyphs occupy a small part of the em square. */
-  size-adjust:130%;
-}
+/* Yozai (悠哉字體) 0.868, SIL OFL 1.1. Loaded as split webfonts so
+   mobile browsers only retrieve the character ranges in use. System fonts
+   remain available for glyphs outside the font's repertoire. */
 body{
-  --sans:"ChenYuluoyan","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
-  --serif:"ChenYuluoyan","Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Yozai","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --serif:"Yozai","Noto Serif TC","Songti TC","PMingLiU",serif;
   font-family:var(--sans);
-  letter-spacing:-.065em;
-  word-spacing:-.025em;
+  letter-spacing:-.015em;
+  word-spacing:normal;
   font-kerning:normal;
 }
 
@@ -247,14 +237,13 @@ body{
   body:has(.archive-shell:not(.is-welcome)) :is(.editor input:not([type=range]),.editor textarea,.editor select,.markdown-editor,#login-dialog input,#cg-work-dialog input:not([type=file])){font-size:16px}
 }
 
-/* Handwritten type has naturally generous advance widths. Override the
-   previous spaced-out heading treatments, including the illustrated entry. */
+/* Keep the new handwriting font at its natural, compact spacing. */
 body :is(button,input,select,textarea){letter-spacing:inherit;word-spacing:inherit}
 body :is(.brand strong,.page-header h1,.section-head h2,.home-card h3,.hero h1,
-  .character-heading-extra,.character-heading-aliases,.world-heading-extra){letter-spacing:-.055em}
-body :is(.brand small,footer,.archive-shell.is-welcome footer){letter-spacing:-.025em}
+  .character-heading-extra,.character-heading-aliases,.world-heading-extra){letter-spacing:-.015em}
+body :is(.brand small,footer,.archive-shell.is-welcome footer){letter-spacing:0}
 body .welcome-hero-content h1{letter-spacing:0;margin-left:0}
-body .welcome-hero-content p{letter-spacing:-.045em;line-height:1.75}
+body .welcome-hero-content p{letter-spacing:-.015em;line-height:1.75}
 body :is(.welcome-eyebrow,.welcome-category-label,.welcome-enter,.welcome-manage){letter-spacing:0;text-indent:0}
 body:has(.archive-shell:not(.is-welcome)) .detail-meta{gap:5px}
 body:has(.archive-shell:not(.is-welcome)) .detail-meta :is(dt,dd){line-height:1.55}
@@ -264,11 +253,11 @@ body:has(.archive-shell:not(.is-welcome)) .markdown :is(h3,h4,h5){margin-top:10p
 body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.75em}
 body :is(.cg-symbol-option,.nav-glyph,.welcome-icon){letter-spacing:normal;word-spacing:normal}
 
-/* Frosted plum glass. The existing welcome illustration is reused only as an
-   atmospheric, out-of-focus inner background. Never blur or tint record images. */
+/* Frosted glass over a dark-to-light atmospheric gradient. The illustrated
+   welcome page is unchanged. Never blur or tint record images. */
 body:has(.archive-shell:not(.is-welcome)){
   isolation:isolate;
-  background:#181722;
+  background:#191a28;
   --line:#b6a3d038;
   --surface:#2c2838a8;
   --dark-field:#211e2e80;
@@ -277,16 +266,25 @@ body:has(.archive-shell:not(.is-welcome)){
   --glass-edge:#c3b0df45;
   --glass-glint:#e8dafa16;
   --glass-shadow:0 16px 48px #100d1c57,inset 0 1px 0 var(--glass-glint);
-  --glass-panel:linear-gradient(145deg,#bcb0d81c 0%,#6c5d9520 48%,#342a4a29 100%),#2824358c;
+  --glass-panel:linear-gradient(145deg,#a99ccc14 0%,#5e507b16 48%,#30283d24 100%),#211e2d9c;
   --glass-field:linear-gradient(145deg,#a797c019,#3b315720),#221e2dc4;
 }
 body:has(.archive-shell:not(.is-welcome))::before{
-  content:"";position:fixed;inset:-30px;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse at 16% 4%,#77699162,transparent 53%),
-             radial-gradient(ellipse at 88% 74%,#7b5b9e54,transparent 50%),
-             linear-gradient(160deg,#1e1c2dc9,#252033a6 48%,#181623c4),
-             url("/welcome-art.webp") center/cover no-repeat;
-  filter:blur(22px);
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 24% 70%,#61588926,transparent 58%),
+             radial-gradient(ellipse at 80% 90%,#77649d22,transparent 56%),
+             linear-gradient(180deg,#191b29 0%,#252639 46%,#383247 100%);
+  background-repeat:no-repeat;
+  background-size:140% 140%,140% 140%,100% 100%;
+  background-position:0% 100%,100% 100%,center;
+  animation:archive-glow-flow 26s ease-in-out infinite alternate;
+}
+@keyframes archive-glow-flow{
+  0%{background-position:0% 100%,100% 100%,center}
+  100%{background-position:100% 85%,0% 95%,center}
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(.archive-shell:not(.is-welcome))::before{animation:none}
 }
 body:has(.archive-shell:not(.is-welcome)) :is(.sidebar,.detail,.record-card,.home-card,dialog:not(.viewer)){
   background:var(--glass-panel);
@@ -296,7 +294,7 @@ body:has(.archive-shell:not(.is-welcome)) :is(.sidebar,.detail,.record-card,.hom
   backdrop-filter:blur(18px) saturate(125%);
 }
 body:has(.archive-shell:not(.is-welcome)) .sidebar{
-  background:linear-gradient(160deg,#9d8bb42b,#64527614 65%),#262235a8;
+  background:linear-gradient(160deg,#8e7ca51a,#64527612 65%),#222133b8;
 }
 body:has(.archive-shell:not(.is-welcome)) :is(.record-card,.home-card):hover{
   border-color:#bc9fde80;
