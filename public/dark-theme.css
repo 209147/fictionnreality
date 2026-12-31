@@ -418,3 +418,50 @@ body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.mar
 }
 body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.8}
 body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.8em}
+
+/* Detail reading tabs resemble individual bookmarks rather than a boxed
+   segmented control. Editor tabs retain their more functional appearance. */
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist{
+  position:relative;
+  gap:clamp(4px,1.3vw,16px);
+  padding:2px 0 8px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist::after{
+  content:"";position:absolute;bottom:0;left:0;right:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#b8a1d337 12%,#b8a1d337 88%,transparent);
+}
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button{
+  position:relative;isolation:isolate;
+  min-height:48px;padding:8px 3px 12px;
+  background:transparent;border:0;box-shadow:none;border-radius:4px;
+  font-family:var(--sans);font-weight:400;color:var(--muted);
+  transition:color .2s ease;
+}
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:1px;bottom:0;left:50%;width:min(calc(100% - 6px),126px);
+  transform:translateX(-50%);
+  border-radius:5px 5px 0 0;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);
+  background:linear-gradient(165deg,#b49ad260,#77639735 72%,#51406350);
+  opacity:0;transition:opacity .2s ease;
+}
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button:hover{
+  color:var(--heading);background:transparent;
+}
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button:hover::before{opacity:.38}
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button[aria-selected=true]{
+  background:transparent;color:#f0e4fb;font-weight:600;border:0;box-shadow:none;
+}
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button[aria-selected=true]::before{opacity:1}
+body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-panel{margin-top:13px}
+@media(max-width:760px){
+  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist{gap:3px;padding-bottom:7px}
+  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button{min-height:44px;padding:7px 1px 11px}
+  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button::before{width:calc(100% - 4px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button,
+  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button::before{transition:none}
+}
