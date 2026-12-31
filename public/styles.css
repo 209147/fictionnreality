@@ -419,8 +419,8 @@ html,body,*{scrollbar-width:none!important}
  .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr)}
  .character-detail .detail-hero>.detail-photo{justify-self:start}
 }
-/* Muted plum matches this archive. Color changes do not affect text or caret metrics. */
-:root{--cg-symbol-color:#79568e;--cg-symbol-hover:#eee6f3;--cg-symbol-border:#bba6cd}
+/* Only the glyphs use the warm accent, not the picker or the toggle. */
+:root{--cg-symbol-color:#e5cba8;--cg-symbol-hover:#eee6f3;--cg-symbol-border:#bba6cd}
 .cg-symbol-field{position:relative;min-width:0}
 .cg-text-symbol{color:var(--cg-symbol-color);font-variant-emoji:text;-webkit-text-fill-color:currentColor}
 .cg-symbol-input-wrap{position:relative;min-width:0}
@@ -428,7 +428,7 @@ html,body,*{scrollbar-width:none!important}
 .cg-symbol-editor .cg-text-symbol{font:inherit;letter-spacing:inherit;line-height:inherit}
 .cg-symbol-single{height:47px;min-height:47px;max-height:47px;resize:none;white-space:pre;overflow-x:auto;overflow-y:hidden;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
 .cg-symbol-single .markdown-editor-line{white-space:pre;overflow-wrap:normal}
-.cg-symbol-toggle{position:absolute;right:8px;top:8px;width:32px;height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--cg-symbol-color);font-size:18px;line-height:1}
+.cg-symbol-toggle{position:absolute;right:8px;top:8px;width:32px;height:31px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--accent-dark);font-size:18px;line-height:1}
 .cg-symbol-toggle[aria-expanded=true]{background:var(--cg-symbol-hover);border-color:var(--cg-symbol-border)}
 .cg-symbol-picker{display:flex;flex-direction:column;gap:8px;padding:9px;margin-top:2px;border:1px solid var(--line);border-radius:8px;background:#fdfbfe;max-height:min(260px,40dvh);overflow:hidden;box-shadow:0 6px 16px #59476b12}
 .cg-symbol-tabs{display:flex;gap:4px;overflow-x:auto;flex:0 0 auto;scrollbar-width:thin}
@@ -651,7 +651,6 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .cg-frame-preview{width:min(520px,100%,78dvh);aspect-ratio:1600/980;margin-inline:auto;border:1px solid var(--line);border-radius:8px;touch-action:none}
 .cg-frame-preview img{pointer-events:none;user-select:none}
 .cg-photo-title{position:absolute;inset:auto 0 0;z-index:3;width:100%;max-height:100%;overflow:hidden;background:#2f2543a8;backdrop-filter:blur(8px);border-top:1px solid #ffffff24;color:#f7effb;text-shadow:0 1px 3px #251d36a0;text-align:center;padding:5px 8px;font:600 16px/1.4 var(--serif);overflow-wrap:anywhere;pointer-events:none}
-.cg-photo-title .cg-text-symbol{color:#e5c8ff}
 @media(max-width:620px){.cg-photo-title{font-size:14px;padding:3px 6px}}
 
 /* Keep the portrait inside the card rather than flush with its outer edge. */
@@ -695,6 +694,11 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 }
 
 /* Scenes use a full-width in-page stage, with a single row of previews below. */
+.scene-card-info{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.scene-card-info h2{min-width:0;line-height:1.4}
+.scene-card-info small{flex:none;white-space:nowrap;font-size:12px}
+.scene-brief{margin-top:6px;color:var(--sub);font-size:15px}
+@media(max-width:760px){.scene-brief{font-size:13px}}
 .scene-gallery{margin-top:16px;min-width:0}
 .scene-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
 .scene-image{display:block;width:100%;height:auto;max-height:75dvh;border-radius:10px;object-fit:contain;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
@@ -813,4 +817,15 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 .character-detail .detail-hero:not(.single)>.detail-photo{align-self:end}
 @container archive-content (max-width:300px){
  .character-detail .detail-hero:not(.single)>.character-hero-meta>.detail-meta{margin-top:0}
+}
+
+/* Success feedback must not move the content or cover the scroll controls. */
+.notice.toast{
+ position:fixed;z-index:1300;inset:max(16px,env(safe-area-inset-top)) 0 auto;
+ width:fit-content;max-width:calc(100% - 32px);margin:0 auto;overflow-wrap:anywhere;
+ pointer-events:none;font-weight:500;
+}
+@media(prefers-reduced-motion:no-preference){
+ .notice.toast{animation:toast-fade 2s ease both}
+ @keyframes toast-fade{0%,100%{opacity:0}8%,90%{opacity:1}}
 }
