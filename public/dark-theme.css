@@ -213,7 +213,7 @@ body{
 
 /* Give the thin handwritten titles more space without enlarging body text. */
 body .welcome-hero-content h1{font-size:clamp(40px,min(6.65vw,9.2svh),84px)}
-body .character-name-strip h2{font-size:22px}
+body .character-record .character-name-strip h2{font-size:22px}
 body .character-detail .character-heading{font-size:40px}
 body :is(.character-heading-extra,.character-heading-aliases){font-size:clamp(19px,1.9vw,23px)}
 
@@ -238,7 +238,7 @@ body :is(.markdown h5,.markdown-editor-h3){font-size:20px}
   body:has(.archive-shell:not(.is-welcome)) .world-heading-extra{font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) :is(.detail-meta dt,.detail-meta dd){font-size:13px;line-height:1.65}
   body:has(.archive-shell:not(.is-welcome)) :is(.record-body h2,.text-record h2,.cg-work-card h2){font-size:16px}
-  body:has(.archive-shell:not(.is-welcome)) .character-name-strip h2{font-size:19px}
+  body .character-record .character-name-strip h2{font-size:19px}
   body:has(.archive-shell:not(.is-welcome)) :is(.section-head h2,.detail-section h2,.dialog-head h2){font-size:19px}
   body:has(.archive-shell:not(.is-welcome)) .sidebar nav .nav-link{font-size:13px}
   body:has(.archive-shell:not(.is-welcome)) :is(.primary,.subtle,.danger,.button,.account,.cg-category-tab){font-size:12px}
