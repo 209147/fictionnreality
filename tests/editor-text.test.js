@@ -77,7 +77,7 @@ test("profile tabs show one text panel and allow keyboard navigation",()=>{
  assert.equal(panels[3].children[0],entries[3].wrapper);
  assert.equal(mountEditorTextTabs(container,[]),null);
 });
-import {CG_SYMBOL_GROUPS,cgTextParts,cgSymbolInsertion} from "../public/cg-symbols.js";
+import {CG_SYMBOL_GROUPS,cgTextParts,cgSymbolClass,cgSymbolInsertion} from "../public/cg-symbols.js";
 test("CG symbols include the current Two Cities palette and preserve the complete source",()=>{
  const faces=CG_SYMBOL_GROUPS.find(g=>g.name==="顏文字").symbols;
  for(const face of ["♡(ӦｖӦ｡)","(҂ `з´ )","ଘ(੭ˊᵕˋ)੭","(づ♡ ᵕ ♡)づ","(*´艸`*)"]){
@@ -94,6 +94,8 @@ test("CG symbols include the current Two Cities palette and preserve the complet
  assert.equal(cgSymbolInsertion("甲乙",1,1,"♡",2),null);
 });
 test("faces and decorations keep the same symbol treatment in bold captions",()=>{
+ assert.equal(cgSymbolClass({face:true}),"cg-text-symbol");
+ assert.equal(cgSymbolClass({face:false}),"cg-text-symbol");
  const face="｡ﾟ(ﾟ´ω`ﾟ)ﾟ｡",text="TEST "+face+" ♡ ✧";
  const parts=cgTextParts(text).filter(p=>p.symbol);
  assert.deepEqual(parts.map(p=>p.text),[face,"♡","✧"]);

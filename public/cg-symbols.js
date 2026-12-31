@@ -305,12 +305,14 @@ export function cgTextParts(text){
   if(last<source.length)parts.push({text:source.slice(last),symbol:false});
   return parts;
 }
+// Older cached readers import this helper. All symbols now share one style.
+export function cgSymbolClass(){return "cg-text-symbol";}
 // Unrelated punctuation remains ordinary caption text; decorations use the existing warm-gold span.
 export function renderCGSymbolText(target,text){
   const doc=target.ownerDocument;
   target.replaceChildren(...cgTextParts(text).map(part=>{
     if(!part.symbol)return doc.createTextNode(part.text);
-    const span=doc.createElement("span");span.className="cg-text-symbol";span.textContent=part.text;return span;
+    const span=doc.createElement("span");span.className=cgSymbolClass();span.textContent=part.text;return span;
   }));
 }
 
