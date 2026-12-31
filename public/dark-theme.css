@@ -201,3 +201,50 @@ body:has(.archive-shell:not(.is-welcome)) .viewer .close:hover{background:#fffff
 body:has(.archive-shell:not(.is-welcome)) .search input{
   background:transparent;border:0;color:var(--ink)
 }
+
+/* ChenYuluoyan 2.0 Thin (辰宇落雁體), SIL OFL 1.1.
+   Fixed upstream revision; the welcome screen retains its existing type.
+   Swap immediately from system type to the webfont when it is ready. */
+@font-face{
+  font-family:"ChenYuluoyan";
+  src:local("ChenYuluoyan 2.0 Thin"),local("辰宇落雁體 細體"),
+      url("https://cdn.jsdelivr.net/gh/Chenyu-otf/chenyuluoyan_thin@6e36815b0bec9f4f948298698d00b27a5f0b65c1/ChenYuluoyan-2.0-Thin.ttf") format("truetype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+body:has(.archive-shell:not(.is-welcome)){
+  --sans:"ChenYuluoyan","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --serif:"ChenYuluoyan","Noto Serif TC","Songti TC","PMingLiU",serif;
+  font-family:var(--sans);
+}
+
+/* Keep tap targets and input sizes comfortable while reducing mobile
+   display typography. No changes to desktop dimensions or welcome page. */
+@media(max-width:760px){
+  body:has(.archive-shell:not(.is-welcome)){
+    font-size:13px;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+  }
+  body:has(.archive-shell:not(.is-welcome)) .brand strong{font-size:17px}
+  body:has(.archive-shell:not(.is-welcome)) .brand small{font-size:8px}
+  body:has(.archive-shell:not(.is-welcome)) .page-header h1{font-size:24px}
+  body:has(.archive-shell:not(.is-welcome)) .detail h1{font-size:24px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.character-heading-extra,.character-heading-aliases,.world-heading-extra){font-size:13px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.detail-meta dt,.detail-meta dd){font-size:13px;line-height:1.65}
+  body:has(.archive-shell:not(.is-welcome)) :is(.record-body h2,.text-record h2,.cg-work-card h2){font-size:16px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.section-head h2,.detail-section h2,.dialog-head h2){font-size:19px}
+  body:has(.archive-shell:not(.is-welcome)) .sidebar nav .nav-link{font-size:13px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.primary,.subtle,.danger,.button,.account,.cg-category-tab){font-size:12px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.scene-caption,.cg-photo-title){font-size:13px}
+  body:has(.archive-shell:not(.is-welcome)) .detail .markdown{font-size:13px;line-height:1.9}
+  body:has(.archive-shell:not(.is-welcome)) .markdown h3{font-size:18px}
+  body:has(.archive-shell:not(.is-welcome)) .markdown h4{font-size:16px}
+  body:has(.archive-shell:not(.is-welcome)) .markdown h5{font-size:14px}
+  body:has(.archive-shell:not(.is-welcome)) footer{font-size:10px}
+  /* Preserve icon-only actions and 16px editable inputs (iOS zoom prevention). */
+  body:has(.archive-shell:not(.is-welcome)) :is(.primary.add-record,.cg-work-add,.character-multi-add){font-size:23px}
+  body:has(.archive-shell:not(.is-welcome)) .primary.add-record{font-size:23px}
+  body:has(.archive-shell:not(.is-welcome)) :is(.editor input:not([type=range]),.editor textarea,.editor select,.markdown-editor,#login-dialog input,#cg-work-dialog input:not([type=file])){font-size:16px}
+}
