@@ -963,3 +963,49 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
  #viewer.viewer .viewer-stage{height:min(calc(100cqw * var(--photo-height-ratio,.75)),58dvh,calc(100dvh - 190px))}
  #viewer .viewer-thumbnail{flex-basis:76px}
 }
+
+/* Every image section has clear breathing room around its upload control. */
+#editor-photos:not(.cg-single-photo-section)>.section-head,#editor-persona-photos>.section-head{
+ margin-bottom:12px;gap:8px;
+}
+#editor-photos.cg-single-photo-section{gap:12px}
+.cg-single-photo-section #photo-upload{margin-top:2px}
+#cg-work-preview{margin-bottom:14px}
+#editor-photos:not(.cg-single-photo-section) #photo-upload,#editor-persona-photos #persona-upload{
+ flex:none;align-self:center;
+}
+#photo-list .photo-cover-label{
+ top:auto;left:auto;right:0;bottom:0;writing-mode:vertical-rl;text-orientation:upright;
+ font-size:10px;line-height:1.25;letter-spacing:.08em;padding:3px 2px;
+ color:var(--sub);background:transparent;border:0;pointer-events:none;
+}
+#photo-list .landscape-photo-edit .photo-sort-handle{display:none}
+#photo-list .landscape-photo-edit .scene-photo-reset{display:none}
+#photo-list .landscape-photo-edit .cover img{object-fit:contain}
+#photo-list .landscape-photo-edit .photo-cover-label{background:#211c2bd9;color:#eee6f3;right:4px;bottom:4px}
+@media(max-width:760px){
+ #photo-list.compact-photo-grid :is(.character-photo-edit,.landscape-photo-edit) .photo-preview-stack{
+  display:grid;grid-template-columns:23px minmax(0,1fr) 23px;grid-template-rows:minmax(84px,auto);align-items:start;gap:4px;
+ }
+ #photo-list.compact-photo-grid :is(.character-photo-edit,.landscape-photo-edit) .cover{
+  grid-column:2;grid-row:1;align-self:center;justify-self:center;
+ }
+ #photo-list .landscape-photo-edit .photo-overlay-actions{
+  position:static;grid-column:3;grid-row:1;flex-direction:column;align-items:center;gap:4px;
+ }
+ #photo-list .landscape-photo-edit .photo-overlay-actions .subtle{
+  width:23px;height:23px;min-width:23px;min-height:23px;font-size:15px;
+  background:#302c3a;border-color:var(--line);backdrop-filter:none;
+ }
+ #photo-list .landscape-photo-edit .scene-photo-reset{display:grid}
+ #photo-list .landscape-photo-edit .scene-photo-reset:disabled{opacity:.4}
+ #photo-list .landscape-photo-edit .photo-remove{color:#dbb4c0}
+ #photo-list .landscape-photo-edit .photo-sort-handle{
+  grid-column:1;grid-row:1;display:grid;place-items:center;box-sizing:border-box;
+  width:23px;height:23px;min-width:23px;min-height:23px;padding:0;line-height:1;
+  font-size:14px;border-radius:5px;touch-action:none;user-select:none;cursor:grab;
+ }
+ #photo-list :is(.character-photo-edit,.landscape-photo-edit) .photo-cover-label{
+  right:4px;bottom:0;background:transparent;color:var(--sub);
+ }
+}

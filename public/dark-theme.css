@@ -434,7 +434,7 @@ body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.mar
 body :is(.markdown,.markdown-editor) :is(strong,b,.markdown-editor-inline-strong,.markdown-editor-inline-strong-em){
   font-family:var(--sans);
   font-weight:700;
-  font-size:calc(1em - 2px);
+  font-size:inherit;
 }
 /* Keep Markdown heading levels distinct, each one pixel smaller. */
 @media(min-width:761px){
@@ -555,4 +555,16 @@ body .detail .markdown .subtext{font-size:14px}
  body .detail .markdown h3{font-size:19px}
  body .detail .markdown h4{font-size:17px}
  body .detail .markdown h5{font-size:15px}
+}
+
+/* A strong descendant uses the same size as its own line, not a smaller one.
+   The mobile native input-size guard must not enlarge the long rich editor. */
+@media(max-width:760px){
+ #editor-dialog #fields :is(.editor-text-panel .markdown-editor,.cg-symbol-editor:not(.cg-symbol-single)){
+  font-size:13px;line-height:1.55;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ }
+ #editor-dialog #fields .markdown-editor-h1{font-size:17px}
+ #editor-dialog #fields .markdown-editor-h2{font-size:15px}
+ #editor-dialog #fields .markdown-editor-h3{font-size:14px}
+ #editor-dialog #fields .markdown-editor-subtext{font-size:12px}
 }

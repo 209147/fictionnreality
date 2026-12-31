@@ -677,15 +677,21 @@ function renderPhotos(){
   const tile=make("div","photo-edit"+(portrait?" character-photo-edit":" landscape-photo-edit")),preview=cover(p,"",portrait);
   const frame=make("div","photo-preview-stack"),tools=make("div","photo-overlay-actions");
   frame.append(preview,tools);tile.append(frame);
-  if(i===0)preview.append(make("span","photo-cover-label","封面"));
+  if(i===0)frame.append(make("span","photo-cover-label","封面"));
   const remove=button("×","subtle photo-remove",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除第 "+(i+1)+" 張照片");
   tools.append(remove);
+  const handle=button("⠿","subtle photo-sort-handle",()=>{});
+  handle.dataset.photoSortHandle="";handle.setAttribute("aria-label","拖曳第 "+(i+1)+" 張照片調整順序");handle.title="拖曳排序";handle.disabled=editPhotos.length<2;
+  frame.append(handle);
   if(portrait){
-   const handle=button("⠿","subtle photo-sort-handle",()=>{});
-   handle.dataset.photoSortHandle="";handle.setAttribute("aria-label","拖曳第 "+(i+1)+" 張照片調整順序");handle.title="拖曳排序";handle.disabled=editPhotos.length<2;
-   frame.append(handle);
    mountPhotoFrame(preview,thumbnailFrame(p),tools,()=>{dirty=true;});
   }else{
+   // Scenes have no crop interaction. A matching reset control only resets
+   // a non-default frame left over from previous data.
+   const reset=button("↻","subtle scene-photo-reset",()=>{if(busy)return;p.frameX=50;p.frameY=50;p.frameZoom=100;delete p.galleryFrame;dirty=true;renderPhotos();});
+   reset.setAttribute("aria-label","恢復預設");reset.title="恢復預設";
+   reset.disabled=(p.frameX??50)===50&&(p.frameY??50)===50&&(p.frameZoom??100)===100;
+   tools.append(reset);
    const controls=make("div","photo-control"),caption=make("input");
    caption.setAttribute("aria-label","第 "+(i+1)+" 張照片說明");caption.className="photo-caption";caption.placeholder="照片說明";caption.maxLength=300;caption.spellcheck=false;caption.value=p.caption||"";caption.oninput=()=>{p.caption=caption.value;dirty=true;};
    controls.append(caption);tile.append(controls);
