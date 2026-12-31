@@ -538,21 +538,21 @@ body:has(.archive-shell:not(.is-welcome)) .detail h1{color:var(--cg-symbol-color
  }
 }
 
-/* Reading prose gets one extra pixel at every level, independently of
+/* Reading prose gets two extra pixels at every level, independently of
    editing controls, page titles, navigation and metadata. */
-body .detail .markdown .subtext{font-size:13px}
+body .detail .markdown .subtext{font-size:14px}
 @media(min-width:761px){
- body .detail .markdown:not(.scene-brief,.scene-caption){font-size:15px}
- body .detail .scene-brief{font-size:16px}
- body .detail .scene-caption{font-size:18px}
- body .detail .markdown h3{font-size:23px}
- body .detail .markdown h4{font-size:19px}
- body .detail .markdown h5{font-size:16px}
+ body .detail .markdown:not(.scene-brief,.scene-caption){font-size:16px}
+ body .detail .scene-brief{font-size:17px}
+ body .detail .scene-caption{font-size:19px}
+ body .detail .markdown h3{font-size:24px}
+ body .detail .markdown h4{font-size:20px}
+ body .detail .markdown h5{font-size:17px}
 }
 @media(max-width:760px){
  body:has(.archive-shell:not(.is-welcome)) .detail .markdown,
- body:has(.archive-shell:not(.is-welcome)) .detail .scene-caption{font-size:14px}
- body .detail .markdown h3{font-size:18px}
- body .detail .markdown h4{font-size:16px}
- body .detail .markdown h5{font-size:14px}
+ body:has(.archive-shell:not(.is-welcome)) .detail .scene-caption{font-size:15px}
+ body .detail .markdown h3{font-size:19px}
+ body .detail .markdown h4{font-size:17px}
+ body .detail .markdown h5{font-size:15px}
 }
