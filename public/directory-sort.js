@@ -12,6 +12,7 @@ export function createDirectoryDraft(all){
  const original=[...all];let ids=[...all];
  return {
   get ids(){return [...ids];},
+  get originalIds(){return [...original];},
   get changed(){return ids.some((id,i)=>id!==original[i]);},
   move(visible,from,to,swap=false){ids=reorderVisible(ids,visible,from,to,swap);},
   ordered(items){
@@ -20,10 +21,18 @@ export function createDirectoryDraft(all){
   }
  };
 }
+export function reorderCardElements(grid,byId,items){
+ items.forEach((item,i)=>{const card=byId.get(item.id);if(card&&grid.children[i]!==card)grid.insertBefore(card,grid.children[i]||null);});
+}
 // The directory retains its original cards; only their actions change in sort mode.
 export function mountDirectorySort(grid,items,onChange,{isBusy=()=>false}={}){
  let selected=null,dragged=null;
- const cards=[...grid.children],ids=items.map(item=>item.id);
+ const cards=[...grid.children],ids=items.map(item=>item.id),byId=new Map(ids.map((id,i)=>[id,cards[i]]));
+ let current=[...items];
+ function change(from,to,swap){
+  const next=onChange(from,to,swap,current);if(!next)return;
+  current=next;reorderCardElements(grid,byId,next);
+ }
  grid.classList.add("directory-sorting");
  function select(id){
   selected=id;
@@ -43,7 +52,7 @@ export function mountDirectorySort(grid,items,onChange,{isBusy=()=>false}={}){
    e.preventDefault();e.stopImmediatePropagation();
    if(isBusy()||dragged!==null)return;
    if(selected===null||selected===id)select(selected===id?null:id);
-   else{const from=selected;select(null);onChange(from,id,true);}
+   else{const from=selected;select(null);change(from,id,true);}
   },true);
   card.addEventListener("dragstart",e=>{
    if(isBusy()){e.preventDefault();return;}
@@ -60,7 +69,7 @@ export function mountDirectorySort(grid,items,onChange,{isBusy=()=>false}={}){
    if(dragged===null)return;
    e.preventDefault();e.stopPropagation();
    const from=dragged;clearDrag();
-   if(from!==id&&!isBusy())onChange(from,id,false);
+   if(from!==id&&!isBusy())change(from,id,false);
   });
   card.addEventListener("dragend",clearDrag);
  });

@@ -1,4 +1,6 @@
-import {createDirectoryDraft,mountDirectorySort} from "./directory-sort.js?v=manual-order-2";
+import {createOriginalImageLoader,neighboringOriginals} from "./original-image.js?v=1";
+import {uploadInOrder} from "./upload-progress.js?v=1";
+import {createDirectoryDraft,mountDirectorySort} from "./directory-sort.js?v=performance-3";
 import {groupCGWorks,findCGWorks,cgLabel,searchKey,cgCategory,cgCategories,filterCGCategory,cgGalleryEntries,workImageCount} from "./cg-works.js?v=cg-56";
 import {initScrollButtons} from "./page-scroll.js?v=work-50";
 import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30";
@@ -49,9 +51,9 @@ function sortButton(){
  b.title=active?"儲存排序":"調整排序";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(active));b.disabled=sortSaving;return b;
 }
 function moveDirectoryDraft(results,from,to,swap){
- if(sortSaving||!sortDraft||sortScope!==directoryScope())return;
+ if(sortSaving||!sortDraft||sortScope!==directoryScope())return null;
  sortDraft.move(results.map(r=>r.id).filter(Boolean),from,to,swap);
- render();
+ return sortDraft.ordered(results);
 }
 async function saveDirectoryOrder(){
  if(sortSaving||!authorized||sortScope!==directoryScope())return;
@@ -62,7 +64,7 @@ async function saveDirectoryOrder(){
  content.querySelector(".directory-sort-button")?.setAttribute("disabled","");
  content.querySelector(".directory-sort-cancel")?.setAttribute("disabled","");
  try{
-  await api("/api/order","POST",{kind:orderKind,ids});
+  await api("/api/order","POST",{kind:orderKind,ids,expectedIds:draft.originalIds});
   const rank=new Map(ids.map((id,i)=>[id,i]));
   if(orderKind==="cg-work")cgWorks.sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));
   else{
@@ -147,10 +149,11 @@ const flipClasses=["flip-scene","flip-content","flip-forward","flip-backward"];
 function transitionPage(update,direction=1,whole=false){
  exitDirectorySort();
  const serial=++transitionSerial,root=document.documentElement;
+ const interrupted=!!activeTransition||pageTurn?.playState==="running";
  if(activeTransition){activeTransition.skipTransition();activeTransition=null;}
  if(pageTurn){pageTurn.cancel();pageTurn=null;}
  root.classList.remove(...flipClasses);
- if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){update();return;}
+ if(interrupted||window.matchMedia("(prefers-reduced-motion: reduce)").matches){update();return;}
  const side=direction<0?-1:1,origin=side===1?"left center":"right center";
  // Mobile view-transition snapshots can morph between differently sized pages.
  // Use the live outgoing element on touch/narrow screens instead, so its height never interpolates.
@@ -414,7 +417,7 @@ function directory(){
   hint.append(make("span","","拖曳或點選兩張卡片換位，按 ✓ 儲存。"),button("取消","subtle directory-sort-cancel",cancelDirectorySort));
   if(sortSaving)hint.querySelector("button").disabled=true;
   content.append(hint);
-  mountDirectorySort(grid,items,(from,to,swap)=>moveDirectoryDraft(results,from,to,swap),{isBusy:()=>sortSaving||sortScope!==directoryScope()});
+  mountDirectorySort(grid,items,(from,to,swap,current)=>moveDirectoryDraft(current,from,to,swap),{isBusy:()=>sortSaving||sortScope!==directoryScope()});
  }
  content.append(grid);
  if(!sorting&&pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1)goToPage(page-1)}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{goToPage(i)}));}pager.append(button("›","",()=>{if(page<pages)goToPage(page+1)}));content.append(pager);}
@@ -486,6 +489,7 @@ function cgDetail(r){
  strip.setAttribute("role","group");strip.setAttribute("aria-label","ＣＧ 預覽");
  const arrow=label=>{const b=button("","photo-nav",null);b.setAttribute("aria-label",label);return b;};
  stage.append(arrow("上一張"),image,emptyImage,arrow("下一張"));
+ const originalLoader=createOriginalImageLoader(image);
  const download=button("","subtle",()=>{const {record,photo}=entries[index];if(photo)downloadImage(photo,image,displayTitle(record));});
  const count=make("span","cg-gallery-count"),caption=make("div","markdown scene-caption");count.setAttribute("aria-live","polite");caption.setAttribute("aria-live","polite");
  foot.append(count,download);gallery.append(stage,caption,strip,foot);
@@ -505,8 +509,8 @@ function cgDetail(r){
   meta.replaceChildren();
   meta.append(galleryTitle(record));
   image.hidden=!photo;emptyImage.hidden=!!photo;download.hidden=!photo;
-  if(photo){if(image.getAttribute("src")!==photo.url)image.src=photo.url;image.alt=photo.caption||displayTitle(record)||"ＣＧ";updateDownloadButton(download,photo);}
-  else{image.removeAttribute("src");image.alt="";}
+  if(photo){originalLoader.show(photo.url,photo.caption||displayTitle(record)||"ＣＧ",neighboringOriginals(entries.map(e=>e.photo),index));updateDownloadButton(download,photo);}
+  else{originalLoader.clear();image.alt="";}
   count.textContent=(index+1)+" / "+entries.length;
   selectThumbnail(strip,index);
   info.replaceChildren();
@@ -547,10 +551,11 @@ function sceneGallery(r){
   const b=button("","photo-nav",null);b.setAttribute("aria-label",label);return b;
  };
  image.draggable=false;stage.append(arrow("上一張"),image,arrow("下一張"));
+ const originalLoader=createOriginalImageLoader(image);
  const download=button("","subtle",()=>downloadImage(r.photos[index],image,displayTitle(r)));
  foot.append(download);gallery.append(stage,caption,strip,foot);
  function select(i){
-  index=i;const p=r.photos[index];image.src=p.url;image.alt=p.caption||displayTitle(r);
+  index=i;const p=r.photos[index];originalLoader.show(p.url,p.caption||displayTitle(r),neighboringOriginals(r.photos,index));
   caption.textContent=p.caption||"";caption.scrollTop=0;caption.tabIndex=caption.scrollHeight>caption.clientHeight?0:-1;updateDownloadButton(download,p);
   selectThumbnail(strip,index);
  }
@@ -655,12 +660,30 @@ $("#cg-work-image").onchange=e=>{
  const img=image.querySelector("img");img.loading="eager";img.onload=img.onerror=()=>URL.revokeObjectURL(src);
  preview.replaceChildren(image);preview.hidden=false;
 };
-async function uploadOriginal(file){
+async function uploadOriginal(file,onProgress=()=>{}){
  const original=await prepareCharacterPhoto(file);
- const res=await fetch("/api/photos",{method:"POST",headers:{"X-Archive-Client":"1","Content-Type":original.type},credentials:"same-origin",body:original});
- let out;try{out=await res.json();}catch{throw Error("伺服器回應異常。");}
- if(!res.ok)throw Error(out.error||"圖片上傳失敗。");
- return out;
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();
+  xhr.open("POST","/api/photos");xhr.setRequestHeader("X-Archive-Client","1");xhr.setRequestHeader("Content-Type",original.type);
+  xhr.upload.onprogress=e=>onProgress(e.loaded);
+  xhr.onload=()=>{try{const out=JSON.parse(xhr.responseText);if(xhr.status<200||xhr.status>=300)throw Error(out.error||"圖片上傳失敗。");onProgress(original.size);resolve(out);}catch(err){reject(err);}};
+  xhr.onerror=xhr.onabort=()=>reject(Error("圖片上傳中斷，請再試一次。"));
+  xhr.send(original);
+ });
+}
+function updateUploadProgress(id,loaded,total,completed=0,count=1){
+ const el=$(id);el.hidden=false;
+ const percent=total?Math.min(100,Math.floor(loaded/total*100)):0;
+ el.querySelector("progress").value=percent;
+ el.querySelector("span").textContent=percent===100&&completed<count?"傳輸完成，正在儲存…":"上傳 "+completed+" / "+count+" 張 · "+percent+"%";
+}
+function clearUploadProgress(id){$(id).hidden=true;}
+async function uploadSelected(files,onBatch){
+ updateUploadProgress("#editor-upload-progress",0,files.reduce((n,f)=>n+f.size,0),0,files.length);
+ try{
+  const failures=await uploadInOrder(files,uploadOriginal,onBatch,(...progress)=>updateUploadProgress("#editor-upload-progress",...progress));
+  if(failures.length)throw Error(failures.map(f=>f.name+"："+f.error).join("；"));
+ }finally{clearUploadProgress("#editor-upload-progress");}
 }
 $("#cg-work-form").onsubmit=async e=>{
  e.preventDefault();if(workDialogBusy)return;
@@ -668,7 +691,7 @@ $("#cg-work-form").onsubmit=async e=>{
  workDialogBusy=true;const controls=e.target.querySelectorAll("button, input");controls.forEach(b=>b.disabled=true);
  $("#cg-work-error").textContent="";
  try{
-  const cover=file?{id:(await uploadOriginal(file)).id}:null;
+  const cover=file?{id:(await uploadOriginal(file,loaded=>updateUploadProgress("#work-upload-progress",loaded,file.size))).id}:null;
   let created;
   if(editingWork)await api("/api/cg-works/"+editingWork.id,"PUT",{title,...(file?{cover}:{})});
   else created=await api("/api/cg-works","POST",{title,cover});
@@ -681,7 +704,7 @@ $("#cg-work-form").onsubmit=async e=>{
   }
   notify(created?"已建立作品。":"作品已儲存。");
  }catch(err){$("#cg-work-error").textContent=err.message||"儲存失敗。";}
- finally{workDialogBusy=false;controls.forEach(b=>b.disabled=false);}
+ finally{clearUploadProgress("#work-upload-progress");workDialogBusy=false;controls.forEach(b=>b.disabled=false);}
 };
 function editor(k,r=null){
  if(!authorized)return;
@@ -752,7 +775,7 @@ function renderPhotos(){
   const frame=make("div","photo-preview-stack"),tools=make("div","photo-overlay-actions");
   frame.append(preview,tools);tile.append(frame);
   if(i===0)frame.append(make("span","photo-cover-label","封面"));
-  const remove=button("×","subtle photo-remove",()=>{editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除第 "+(i+1)+" 張照片");
+  const remove=button("×","subtle photo-remove",()=>{if(busy)return;editPhotos.splice(i,1);dirty=true;renderPhotos();});remove.setAttribute("aria-label","移除第 "+(i+1)+" 張照片");
   tools.append(remove);
   const handle=button("⠿","subtle photo-sort-handle",()=>{});
   handle.dataset.photoSortHandle="";handle.setAttribute("aria-label","拖曳第 "+(i+1)+" 張照片調整順序");handle.title="拖曳排序";handle.disabled=editPhotos.length<2;
@@ -792,7 +815,7 @@ $("#persona-input").onchange=async e=>{
  if(editPersonaPhotos.length+files.length>2){$("#editor-error").textContent="人素照片最多 2 張。";return;}
  if(files.some(f=>!["image/gif","image/png"].includes(f.type)||f.size>100*1024||!f.size)){$("#editor-error").textContent="請選擇 100 KB 以內的 GIF 或 PNG 人素照片。";return;}
  setBusy(true);$("#editor-error").textContent="";
- try{for(const f of files){editPersonaPhotos.push(await uploadOriginal(f));dirty=true;renderPersonaPhotos();}}
+ try{await uploadSelected(files,batch=>{editPersonaPhotos.push(...batch);dirty=true;renderPersonaPhotos();});}
  catch(err){$("#editor-error").textContent=err.message||"人素照片上傳失敗。";}
  finally{setBusy(false);}
 };
@@ -803,8 +826,7 @@ $("#photo-input").onchange=async e=>{if(busy||!editing){e.target.value="";return
  if(single&&(files.length!==1||editPhotos.length>1)){$("#editor-error").textContent=editPhotos.length>1?"請先將舊 ＣＧ 照片移除至一張，再更換圖片。":"每筆 ＣＧ 限選一張照片。";return;}
  if(!single&&editPhotos.length+files.length>20){$("#editor-error").textContent="每筆最多 20 張圖片。";return;}
  setBusy(true);$("#editor-error").textContent="";
- try{for(const f of files){const p=await uploadOriginal(f);if(single)editPhotos=[p];else editPhotos.push(p);dirty=true;renderPhotos();
- }}catch(err){$("#editor-error").textContent=err.message||"圖片上傳失敗。";}finally{setBusy(false);}
+ try{await uploadSelected(files,batch=>{if(single)editPhotos=batch;else editPhotos.push(...batch);dirty=true;renderPhotos();});}catch(err){$("#editor-error").textContent=err.message||"圖片上傳失敗。";}finally{setBusy(false);}
 };
 $("#editor-form").onsubmit=async e=>{e.preventDefault();if(busy)return;const fd=new FormData(e.target),fields={...editing.originalFields};for(const [key] of CATEGORIES[editing.kind].fields)fields[key]=String(fd.get(key)||"");if(editing.kind==="cg"&&fields.subtitle==="__custom__")fields.subtitle=cgLabel(fd.get("subtitleCustom")).trim();
  if(editing.kind==="cg"&&cgLabel(editing.originalFields.subtitle)===fields.subtitle&&editing.originalFields.subtitle!==undefined)fields.subtitle=editing.originalFields.subtitle;
@@ -836,7 +858,7 @@ for(const dialog of document.querySelectorAll("dialog")){
  });
  dialog.addEventListener("close",()=>{startedOutside=false;});
 }
-$("#editor-dialog").addEventListener("close",()=>{symbolController?.abort();symbolController=null;photoSorter?.cancel();photoSorter=null;});
+$("#editor-dialog").addEventListener("close",()=>{symbolController?.abort();symbolController=null;photoSorter?.cancel();photoSorter=null;personaSorter?.cancel();personaSorter=null;});
 $("#editor-dialog").addEventListener("cancel",e=>{e.preventDefault();closeDialog(e.target);});
 $("#cg-work-dialog").addEventListener("cancel",e=>{e.preventDefault();closeDialog(e.target);});
 
@@ -857,6 +879,7 @@ function selectThumbnail(strip,index){
  if(rect.left<bounds.left)strip.scrollLeft+=rect.left-bounds.left-3;
  else if(rect.right>bounds.right)strip.scrollLeft+=rect.right-bounds.right+3;
 }
+const viewerOriginalLoader=createOriginalImageLoader($("#viewer-image"));
 function viewer(r,i,persona=false){
  if(!r.photos.length)return;viewerPhotos=r.photos;viewerIndex=i;viewerTitle=displayTitle(r);wheel.reset();photoNav.reset();
  $("#viewer").classList.toggle("character-viewer",r.kind==="characters");$("#viewer").classList.toggle("persona-viewer",persona);
@@ -864,15 +887,14 @@ function viewer(r,i,persona=false){
 }
 function showPhoto(){
  const p=viewerPhotos[viewerIndex];if(!p)return;
- const image=$("#viewer-image");if(image.getAttribute("src")!==p.url)image.src=p.url;
- image.alt=p.caption||viewerTitle||"ＣＧ";$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;
+ viewerOriginalLoader.show(p.url,p.caption||viewerTitle||"ＣＧ",neighboringOriginals(viewerPhotos,viewerIndex));$("#viewer-count").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;
  const caption=$("#viewer-caption");caption.textContent=$("#viewer").classList.contains("character-viewer")?"":p.caption||"";caption.hidden=!caption.textContent;photoNav.setCount(viewerPhotos.length);
  updateDownloadButton($("#download-photo"),p);selectThumbnail($("#viewer-thumbnails"),viewerIndex);
 }
 function step(delta){if(viewerPhotos.length<2)return;viewerIndex=wrapPhotoIndex(viewerIndex,delta,viewerPhotos.length);showPhoto();}
 const wheel=createWheelPager(step),photoNav=installPhotoNavigation($("#viewer-image"),step);
 bindPhotoWheel($("#viewer-image"),wheel,()=>$("#viewer").open&&viewerPhotos.length>1);
-$("#viewer").addEventListener("close",()=>{if(!$("#viewer").open){$("#viewer-thumbnails").replaceChildren();$("#viewer-thumbnails").hidden=true;}});
+$("#viewer").addEventListener("close",()=>{if(!$("#viewer").open){viewerOriginalLoader.clear();$("#viewer-thumbnails").replaceChildren();$("#viewer-thumbnails").hidden=true;}});
 $("#download-photo").onclick=()=>downloadImage(viewerPhotos[viewerIndex],$("#viewer-image"),viewerTitle);
 function updateDownloadButton(control,p){
  const available=p?.originalAvailable===true;

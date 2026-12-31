@@ -1164,3 +1164,17 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 
 .directory-sort-hint{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .directory-sort-hint .directory-sort-cancel{flex:none;padding:3px 10px;font-size:12px}
+
+/* The native snapshot layer must not intercept rapid subsequent navigation. */
+html::view-transition{pointer-events:none}
+html::view-transition-group(*),html::view-transition-image-pair(*){pointer-events:none}
+/* Keep original image geometry steady while removing old pixels immediately. */
+.original-image-pending{opacity:0!important;transition:none!important}
+.original-image-ready{animation:original-photo-reveal .15s ease-out both}
+@keyframes original-photo-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.original-image-ready{animation:none}}
+.original-image-status{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--muted);font-size:12px;text-align:center}
+.original-image-status[hidden],.upload-progress[hidden]{display:none!important}
+.upload-progress{display:flex;align-items:center;gap:8px;padding:5px 6px;font-size:11px;color:var(--sub)}
+.upload-progress progress{flex:1;min-width:40px;height:6px;accent-color:#aa97bd}
+.upload-progress span{white-space:nowrap}

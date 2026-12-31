@@ -21,3 +21,11 @@ test("draft movement never mutates the committed order, and can be discarded or 
  assert.equal(draft.changed,false);
  assert.deepEqual(draft.ids,original);
 });
+
+test("reorders existing card nodes without replacing or re-creating images",async()=>{
+ const {reorderCardElements}=await import("../public/directory-sort.js");
+ const a={name:"a"},b={name:"b"},c={name:"c"};
+ const grid={children:[a,b,c],insertBefore(node,before){this.children.splice(this.children.indexOf(node),1);this.children.splice(before?this.children.indexOf(before):this.children.length,0,node);}};
+ reorderCardElements(grid,new Map([["a",a],["b",b],["c",c]]),[{id:"c"},{id:"a"},{id:"b"}]);
+ assert.deepEqual(grid.children,[c,a,b]);assert.equal(grid.children[1],a);
+});

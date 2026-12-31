@@ -228,20 +228,30 @@ async function getPhoto(req,env,pid,download=false){
   if(p.payload===R2_MARKER){
     const object=await originalBucket(env).get(objectKey(pid));
     if(!object)fail(404,"找不到圖片檔案。");
-    return new Response(object.body,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(object.size),...(download?{"Content-Disposition":originalDisposition(req,p.mime)}:{})})});
+    return new Response(object.body,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(object.size),...(download?{"Content-Disposition":originalDisposition(req,p.mime)}:p.record_id?{"Cache-Control":"private, max-age=300, must-revalidate"}:{})})});
   }
   if(download)fail(404,"此圖片沒有 R2 原檔，請重新上傳原圖。");
   // Existing uploads remain readable; older compression cannot be undone.
   const bytes=Uint8Array.from(atob(p.payload),c=>c.charCodeAt(0));
-  return new Response(bytes,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(bytes.length)})});
+  return new Response(bytes,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(bytes.length),...(p.record_id?{"Cache-Control":"private, max-age=300, must-revalidate"}:{})})});
 }
 async function reorder(db,body){
   const works=body?.kind==="cg-work";
-  if((!works&&!KINDS.has(body?.kind))||!Array.isArray(body.ids)||body.ids.length>500)fail(400,"排序資料不正確。");
-  const ids=body.ids.map(id);if(new Set(ids).size!==ids.length)fail(400,"排序重複。");
-  const current=(await (works?db.prepare("SELECT w.id FROM fiction_records w WHERE "+CG_WORK_FILTER):db.prepare("SELECT id FROM fiction_records WHERE kind=?").bind(body.kind)).all()).results.map(r=>r.id);
-  if(ids.length!==current.length||current.some(x=>!ids.includes(x)))fail(409,"資料已更新，請重新整理。");
-  if(ids.length)await db.batch(ids.map((v,i)=>works?db.prepare("UPDATE fiction_records SET position=? WHERE id=? AND kind IN ('cg-work','works')").bind(i,v):db.prepare("UPDATE fiction_records SET position=? WHERE id=? AND kind=?").bind(i,v,body.kind)));
+  if((!works&&!KINDS.has(body?.kind))||!Array.isArray(body.ids)||body.ids.length>5000)fail(400,"排序資料不正確。");
+  const ids=body.ids.map(id),requested=new Set(ids);if(requested.size!==ids.length)fail(400,"排序重複。");
+  const rows=(await (works?db.prepare("SELECT w.id,w.position FROM fiction_records w WHERE "+CG_WORK_FILTER+" ORDER BY w.position,w.title,w.id"):db.prepare("SELECT id,position FROM fiction_records WHERE kind=? ORDER BY position,created_at,id").bind(body.kind)).all()).results;
+  if(ids.length!==rows.length||rows.some(x=>!requested.has(x.id)))fail(409,"資料已更新，請重新整理。");
+  if(body.expectedIds!==undefined&&(!Array.isArray(body.expectedIds)||body.expectedIds.length!==rows.length||rows.some((row,i)=>row.id!==body.expectedIds[i])))fail(409,"排序已由其他操作更新，請重新整理。");
+  const positions=new Map(rows.map(r=>[r.id,r.position]));
+  const changes=ids.flatMap((v,i)=>positions.get(v)===i?[]:[[v,i]]),statements=[];
+  // Group changed rows into small CASE updates; at most 91 bind variables per
+  // statement, regardless of directory size, and one transactional batch.
+  for(let i=0;i<changes.length;i+=30){
+    const chunk=changes.slice(i,i+30),params=chunk.flat();
+    const sql="UPDATE fiction_records SET position=CASE id "+chunk.map(()=> "WHEN ? THEN ?").join(" ")+" END WHERE id IN ("+chunk.map(()=>"?").join(",")+") AND "+(works?"kind IN ('cg-work','works')":"kind=?");
+    statements.push(db.prepare(sql).bind(...params,...chunk.map(([v])=>v),...(works?[]:[body.kind])));
+  }
+  if(statements.length)await db.batch(statements);
   return json({success:true});
 }
 async function api(req,env,path){
