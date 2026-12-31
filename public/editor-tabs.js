@@ -1,3 +1,17 @@
+// A single populated reading section needs a heading, not a tab switcher.
+export function mountReadingSections(container,entries,label){
+ if(!entries.length)return null;
+ if(entries.length===1){
+  const doc=container.ownerDocument,section=doc.createElement("section"),heading=doc.createElement("h2");
+  section.className="detail-single";heading.textContent=entries[0].label;
+  section.append(heading,entries[0].wrapper);container.append(section);
+  return section;
+ }
+ const {section}=mountEditorTextTabs(container,entries,label);
+ section.classList.add("detail-tabs");
+ return section;
+}
+
 // Keep all panels mounted so switching tabs preserves form values and text content.
 let sequence=0;
 export function mountEditorTextTabs(container,entries,label="文字內容分頁"){

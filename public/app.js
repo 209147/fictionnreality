@@ -4,7 +4,7 @@ import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30"
 import {parseInline} from "./format.js";
 import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=floating-30";
 import {createMarkdownEditor} from "./markdown-editor.js?v=detail-52";
-import {mountEditorTextTabs} from "./editor-tabs.js?v=gallery-41";
+import {mountEditorTextTabs,mountReadingSections} from "./editor-tabs.js?v=type-tabs-42";
 import {characterMultiField,formatCharacterField,splitCharacterField} from "./character-fields.js?v=profile-heading-38";
 import {mountPhotoFrame} from "./photo-frame.js?v=gallery-41";
 import {prepareCharacterPhoto,photoExtension} from "./character-photo.js?v=r2-original-57";
@@ -344,7 +344,7 @@ function detail(r){if(r.kind==="cg"){cgDetail(r);return;}const head=make("div","
   }
  }
  if(tabs){
-  mountEditorTextTabs(wrap,tabs,titleFor(r)+"內容分頁")?.section.classList.add("detail-tabs");
+  mountReadingSections(wrap,tabs,titleFor(r)+"內容分頁");
  }
  const related=records.filter(x=>r.links.includes(x.id)||x.links.includes(r.id));
  if(related.length){const sec=make("section","detail-section"),list=make("div","relation-links");sec.append(make("h2","","關聯資料"));for(const x of related)list.append(button([displayTitle(x),titleFor(x)].filter(Boolean).join(" · "),"",()=>openRecord(x.id)));sec.append(list);wrap.append(sec);}

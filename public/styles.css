@@ -282,10 +282,18 @@ html,body,*{scrollbar-width:none!important}
 
 /* Long text fields use the same tabbed, inline Markdown editing pattern as the archive. */
 .editor-text-tabs{margin-top:16px;min-width:0}
-.editor-text-tablist{display:flex;flex-wrap:wrap;gap:5px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#f1edf5}
-.editor-text-tablist button{flex:1 1 105px;min-width:0;min-height:40px;padding:7px 9px;border:0;border-radius:7px;color:var(--sub);font-size:13px;line-height:1.4;text-align:center;white-space:normal;overflow-wrap:normal;transition:background .15s,color .15s}
-.editor-text-tablist button:hover{background:#eae2f1}
-.editor-text-tablist button[aria-selected="true"]{background:#dfd5eb;color:#574268;font-weight:650}
+.editor-text-tablist{display:flex;gap:clamp(2px,1vw,12px);border-bottom:1px solid var(--line)}
+.editor-text-tablist button{
+ position:relative;flex:1 1 0;min-width:0;min-height:44px;padding:8px 2px;
+ color:var(--sub);font-size:14px;line-height:1.4;text-align:center;white-space:normal;
+ text-wrap:balance;overflow-wrap:anywhere;transition:color .15s;
+}
+.editor-text-tablist button:hover,.editor-text-tablist button[aria-selected=true]{color:var(--heading,var(--ink))}
+.editor-text-tablist button[aria-selected=true]::after{
+ content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
+ width:min(78%,5em);height:2px;border-radius:2px;background:var(--accent);
+}
+.editor-text-tablist button:focus-visible,.detail-tabs [role="tabpanel"]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .editor-text-panel{min-width:0;margin-top:12px}
 .editor-text-panel .field{margin:0}
 .markdown-editor{width:100%;min-width:0;min-height:150px;height:350px;overflow:auto;resize:vertical;border:1px solid var(--line);border-radius:9px;background:#fff9;color:var(--ink);font:14px/1.9 var(--sans);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;outline:none;position:relative}
@@ -307,8 +315,7 @@ html,body,*{scrollbar-width:none!important}
 .markdown-editor-inline-code{font-family:monospace;background:#f0e9f5;border-radius:3px;padding:1px 3px}
 .markdown-editor-marker{font-size:0;line-height:0;color:transparent;opacity:0;letter-spacing:0;user-select:none}
 @media(max-width:760px){
- .editor-text-tablist{flex-wrap:nowrap;gap:2px;padding:3px}
- .editor-text-tablist button{flex:1 1 0;min-width:0;min-height:44px;font-size:12px;padding:7px 1px;text-wrap:balance}
+ .editor-text-tablist button{font-size:13px;padding-inline:1px}
  .markdown-editor{height:clamp(150px,42svh,350px);min-height:140px;font-size:16px}
 }
 @media(max-height:700px){.markdown-editor{height:clamp(150px,42svh,350px);min-height:140px}}
@@ -657,14 +664,12 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 .character-record .record-open{padding:9px 9px 0}
 .character-record .cover{border-radius:9px}
 .character-record .character-name-strip{min-height:48px;padding:8px 0}
-.detail-tabs .editor-text-tablist{flex-wrap:nowrap}
-.detail-tabs .editor-text-tablist button{flex:1 1 0;min-width:0;white-space:normal;word-break:keep-all;padding-inline:4px}
-.detail-tabs .editor-text-panel{margin-top:16px}
-.detail-tabs [role="tab"]:focus-visible,.detail-tabs [role="tabpanel"]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.detail-single{margin-top:18px;min-width:0}
+.detail-single>h2{font-size:20px;line-height:1.35;margin:0 0 8px}
+.detail-tabs .editor-text-panel{margin-top:14px}
 @media(max-width:620px){
  .character-record .record-open{padding:6px 6px 0}
- .detail-tabs .editor-text-tablist{gap:2px;padding:3px}
- .detail-tabs .editor-text-tablist button{padding-inline:2px;font-size:12px;min-height:44px}
+ .detail-single>h2{font-size:18px;margin-bottom:6px}
 }
 
 
@@ -687,10 +692,9 @@ button,.button{transition:background-color .2s ease,color .2s ease,border-color 
 @media(max-width:620px){
  .detail-gallery-strip{margin-top:12px;gap:8px}
  .detail-gallery-strip .detail-photo{flex-basis:68px}
- .detail-tabs .editor-text-tablist button{word-break:normal;text-wrap:balance}
 }
 @container archive-content (max-width:365px){
- .detail-tabs .editor-text-tablist button{font-size:12px;padding-inline:1px;line-height:1.35;text-wrap:balance;word-break:normal}
+ .editor-text-tablist button{font-size:12px;padding-inline:1px;line-height:1.35}
 }
 
 /* Scenes use a full-width in-page stage, with a single row of previews below. */

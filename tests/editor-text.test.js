@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {markdownBlock,markdownInlineParts,markdownInlineRaw} from "../public/markdown-editor.js";
-import {mountEditorTextTabs} from "../public/editor-tabs.js";
+import {mountEditorTextTabs,mountReadingSections} from "../public/editor-tabs.js";
 test("inline Markdown block rendering preserves prefixes and blank lines",()=>{
  for(const [raw,kind,visible] of [["# 標題","h1","標題"],["## 次標","h2","次標"],["### 小標","h3","小標"],["> 引用","quote","引用"],["-# 小字","subtext","小字"],["- 清單","list","清單"],["#人物","plain","#人物"],["","plain",""]]){
   const b=markdownBlock(raw);assert.equal(b.kind,kind);assert.equal(b.text,visible);assert.equal(b.prefix+b.text,raw);
@@ -17,6 +17,7 @@ test("inline styles round-trip exact source, even nested and escaped markers",()
 });
 class El {
  constructor(tag,doc){this.tag=tag;this.ownerDocument=doc;this.children=[];this.attrs={};this.events={};this.hidden=false;this.clientWidth=0}
+ get classList(){return {add:name=>{this.className+=" "+name}}}
  append(...items){this.children.push(...items)}
  setAttribute(k,v){this.attrs[k]=v}
  addEventListener(k,v){this.events[k]=v}
@@ -35,10 +36,23 @@ test("all long text fields remain mounted while switching tabs",()=>{
  assert.equal(panels[2].hidden,false);assert.equal(doc.activeElement,list.children[2]);
  result.reset();assert.equal(panels[0].hidden,false);
 });
+test("reading sections omit empty content and show a single populated section as a heading",()=>{
+ const doc={createElement:tag=>new El(tag,doc)},container=doc.createElement("article");
+ assert.equal(mountReadingSections(container,[]),null);
+ assert.equal(container.children.length,0);
+ const wrapper=doc.createElement("div");
+ const section=mountReadingSections(container,[{name:"summary",label:"設定摘要",wrapper,focusable:true}]);
+ assert.equal(section.className,"detail-single");
+ assert.deepEqual(container.children,[section]);
+ assert.equal(section.children[0].tag,"h2");
+ assert.equal(section.children[0].textContent,"設定摘要");
+ assert.equal(section.children[1],wrapper);
+});
 test("profile tabs show one text panel and allow keyboard navigation",()=>{
  const doc={createElement:tag=>new El(tag,doc)},container=doc.createElement("article");
  const entries=["外貌","性格","經歷","關係"].map((label,i)=>({name:"section"+i,label,wrapper:doc.createElement("div"),focusable:true}));
- const {section}=mountEditorTextTabs(container,entries,"人物資料分頁"),[list,...panels]=section.children;
+ const section=mountReadingSections(container,entries,"人物資料分頁"),[list,...panels]=section.children;
+ assert.ok(section.className.includes("detail-tabs"));
  assert.equal(list.attrs["aria-label"],"人物資料分頁");
  assert.equal(panels[0].tabIndex,0);
  assert.equal(list.children.length,4);

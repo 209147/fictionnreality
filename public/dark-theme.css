@@ -137,12 +137,6 @@ body:has(.archive-shell:not(.is-welcome)) :is(.markdown blockquote,.markdown-edi
 body:has(.archive-shell:not(.is-welcome)) :is(.markdown code,.markdown-editor-inline-code){
   background:#37313f;color:#ded5e4
 }
-body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist{
-  background:var(--dark-field);border-color:var(--line)
-}
-body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:hover{
-  background:var(--dark-hover)
-}
 body:has(.archive-shell:not(.is-welcome)) .scene-gallery .viewer-thumbnail{
   background:var(--dark-field);border-color:var(--line)
 }
@@ -207,11 +201,10 @@ body:has(.archive-shell:not(.is-welcome)) .search input{
   background:transparent;border:0;color:var(--ink)
 }
 
-/* Yozai (悠哉字體) for names/headings and Huninn (粉圓) for readable
-   general text. Both are split webfonts released under SIL OFL 1.1. */
+/* ChenYuluoyan for titles and emphasis, Huninn for regular text. */
 body{
   --sans:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --serif:"Yozai","Noto Serif TC","Songti TC","PMingLiU",serif;
+  --serif:"辰宇落雁體 Thin","ChenYuluoyan 2.0 Thin","Noto Serif TC","Songti TC","PMingLiU",serif;
   font-family:var(--sans);
   letter-spacing:0;
   word-spacing:normal;
@@ -312,7 +305,7 @@ body:has(.archive-shell:not(.is-welcome)) :is(.record-card,.home-card):hover{
   border-color:#af9ebd70;
   box-shadow:0 16px 42px #110d1c77,inset 0 1px 0 #e8e2ed18;
 }
-body:has(.archive-shell:not(.is-welcome)) :is(.search,.editor-text-tablist,.archive-select-trigger){
+body:has(.archive-shell:not(.is-welcome)) :is(.search,.archive-select-trigger){
   background:var(--glass-field);
   border-color:var(--glass-edge);
   box-shadow:inset 0 1px 0 #e8e2ed0e;
@@ -326,7 +319,7 @@ body:has(.archive-shell:not(.is-welcome)) .account{
 body:has(.archive-shell:not(.is-welcome)) :is(.account,.subtle,.cg-category-tab,.page-scroll-controls button,.relation-links button,.pagination button:not(.active)):not(:disabled):hover{
   background:#393344;border-color:#655c70;
 }
-body:has(.archive-shell:not(.is-welcome)) :is(.editor-text-tablist button[aria-selected=true],.cg-category-tab[aria-pressed=true],.sidebar .nav-link.active){
+body:has(.archive-shell:not(.is-welcome)) :is(.cg-category-tab[aria-pressed=true],.sidebar .nav-link.active){
   background:var(--dark-selected);color:var(--heading);border-color:#665c70;box-shadow:none;
 }
 body:has(.archive-shell:not(.is-welcome)) :is(.account,.subtle,.pagination button:not(.active),.relation-links button,.cg-category-tab,.page-scroll-controls button):not(:disabled):active{
@@ -421,13 +414,13 @@ body .brand .brand-lockup small span{display:block;white-space:nowrap}
 
 /* The handwritten face is a display accent, not the reading face. No
    synthetic bolding on the wordmark, large titles, or character names. */
-body :is(h1,h2,.brand strong,.home-card h3){
+body :is(h1,h2,h3,.brand strong,.cg-photo-title,.world-heading-extra,.character-heading-extra,.character-heading-aliases){
   font-family:var(--serif);
   font-weight:400;
 }
 body .welcome-hero-content h1,
 body .brand .brand-lockup strong{font-family:var(--serif);font-weight:400}
-body :is(.welcome-hero-content p,.brand small,.detail-meta,.cg-photo-title,.scene-caption){
+body :is(.welcome-hero-content p,.brand small,.detail-meta,.scene-caption){
   font-family:var(--sans);
   letter-spacing:0;
 }
@@ -436,55 +429,26 @@ body :is(.markdown,.markdown-editor){
   letter-spacing:0;
 }
 body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){
-  font-family:var(--sans);
-  font-weight:600;
+  font-family:var(--serif);
+  font-weight:400;
+}
+body :is(.markdown,.markdown-editor) :is(strong,b,.markdown-editor-inline-strong,.markdown-editor-inline-strong-em){
+  font-family:var(--serif);
+  font-weight:700;
 }
 body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.8}
 body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.8em}
 
-/* Detail reading tabs resemble individual bookmarks rather than a boxed
-   segmented control. Editor tabs retain their more functional appearance. */
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist{
-  position:relative;
-  gap:clamp(4px,1.3vw,16px);
-  padding:2px 0 8px;
-  background:transparent;border:0;border-radius:0;box-shadow:none;
+/* Reading and editing share a quiet baseline and a short active underline. */
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist{
+  border-color:#b0a5ba38;
 }
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist::after{
-  content:"";position:absolute;bottom:0;left:0;right:0;height:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,#b0a5ba37 12%,#b0a5ba37 88%,transparent);
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button{
+  color:var(--muted);font-weight:400;
 }
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button{
-  position:relative;isolation:isolate;
-  min-height:48px;padding:8px 3px 12px;
-  background:transparent;border:0;box-shadow:none;border-radius:4px;
-  font-family:var(--sans);font-weight:400;color:var(--muted);
-  transition:color .2s ease;
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button:is(:hover,[aria-selected=true]){
+  color:var(--heading);
 }
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button::before{
-  content:"";position:absolute;z-index:-1;pointer-events:none;
-  top:1px;bottom:0;left:50%;width:min(calc(100% - 6px),126px);
-  transform:translateX(-50%);
-  border-radius:5px 5px 0 0;
-  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);
-  background:linear-gradient(165deg,#94899e50,#75678335 72%,#51485950);
-  opacity:0;transition:opacity .2s ease;
-}
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button:hover{
-  color:var(--heading);background:transparent;
-}
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button:hover::before{opacity:.38}
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button[aria-selected=true]{
-  background:transparent;color:#ded5e4;font-weight:500;border:0;box-shadow:none;
-}
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button[aria-selected=true]::before{opacity:1}
-body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-panel{margin-top:13px}
-@media(max-width:760px){
-  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist{gap:3px;padding-bottom:7px}
-  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button{min-height:44px;padding:7px 1px 11px}
-  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button::before{width:calc(100% - 4px)}
-}
-@media(prefers-reduced-motion:reduce){
-  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button,
-  body:has(.archive-shell:not(.is-welcome)) .detail-tabs .editor-text-tablist button::before{transition:none}
+body:has(.archive-shell:not(.is-welcome)) .editor-text-tablist button[aria-selected=true]::after{
+  background:#b6a6bf;
 }

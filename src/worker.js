@@ -243,7 +243,7 @@ export default {async fetch(req,env){
     const res=await env.ASSETS.fetch(req);
     const headers=new Headers(res.headers);
     for(const [k,v] of Object.entries(secureHeaders()))headers.set(k,v);
-    headers.set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fontsapi.zeoseven.com/192/main/result.css https://fonts.googleapis.com/css2; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' https://fontsapi.zeoseven.com/192/ https://fonts.gstatic.com/s/huninn/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    headers.set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fontsapi.zeoseven.com/96/main/result.css https://fonts.googleapis.com/css2; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' https://fontsapi.zeoseven.com/96/ https://fonts.gstatic.com/s/huninn/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     return new Response(res.body,{status:res.status,headers});
   }catch(e){
     if(e instanceof HTTPError)return json({error:e.message},e.status);
