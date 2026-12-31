@@ -716,7 +716,7 @@ $("#persona-input").onchange=async e=>{
  const files=[...e.target.files];e.target.value="";
  if(busy||editing?.kind!=="characters"||!files.length)return;
  if(editPersonaPhotos.length+files.length>2){$("#editor-error").textContent="人素照片最多 2 張。";return;}
- if(files.some(f=>f.type!=="image/gif"||f.size>100*1024||!f.size)){$("#editor-error").textContent="請選擇 100 KB 以內的 GIF 人素照片。";return;}
+ if(files.some(f=>!["image/gif","image/png"].includes(f.type)||f.size>100*1024||!f.size)){$("#editor-error").textContent="請選擇 100 KB 以內的 GIF 或 PNG 人素照片。";return;}
  setBusy(true);$("#editor-error").textContent="";
  try{for(const f of files){editPersonaPhotos.push(await uploadOriginal(f));dirty=true;renderPersonaPhotos();}}
  catch(err){$("#editor-error").textContent=err.message||"人素照片上傳失敗。";}

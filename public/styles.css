@@ -1009,3 +1009,12 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
   right:4px;bottom:0;background:transparent;color:var(--sub);
  }
 }
+
+/* The original desktop cover chip stays on the upper-left of the image. */
+@media(min-width:761px){
+ #photo-list :is(.character-photo-edit,.landscape-photo-edit) .photo-cover-label{
+  top:4px;left:4px;right:auto;bottom:auto;writing-mode:horizontal-tb;text-orientation:mixed;
+  padding:2px 5px;font-size:11px;line-height:1.4;letter-spacing:0;
+  border-radius:4px;background:#30273fba;color:#fff;
+ }
+}

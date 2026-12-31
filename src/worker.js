@@ -159,7 +159,7 @@ async function save(env,recordId,body){
       const r=stored.get(p.id);
       if(r.record_id!==null&&(p.persona?r.position>-2:r.position<0))fail(400,"人素與一般照片不可混用。");
       if(p.persona){
-        if(r.mime!=="image/gif")fail(400,"人素照片限定 GIF。");
+        if(!["image/gif","image/png"].includes(r.mime))fail(400,"人素照片限定 GIF 或 PNG。");
         let size=Math.ceil(r.payload_length*3/4);
         if(r.in_r2){
           const bucket=originalBucket(env),object=await (typeof bucket.head==="function"?bucket.head(objectKey(p.id)):bucket.get(objectKey(p.id)));
