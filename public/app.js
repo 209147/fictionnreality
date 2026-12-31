@@ -1,4 +1,4 @@
-import {reorderVisible,mountDirectorySort} from "./directory-sort.js?v=directory-order-1";
+import {createDirectoryDraft,mountDirectorySort} from "./directory-sort.js?v=manual-order-2";
 import {groupCGWorks,findCGWorks,cgLabel,searchKey,cgCategory,cgCategories,filterCGCategory,cgGalleryEntries,workImageCount} from "./cg-works.js?v=cg-56";
 import {initScrollButtons} from "./page-scroll.js?v=work-50";
 import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30";
@@ -31,43 +31,52 @@ let cgWorks=[],workDialogBusy=false,activeWork=null,activeCGCategory=null,active
 const CG_CATEGORIES=["劇情ＣＧ","人物ＣＧ","互動ＣＧ","特別ＣＧ"];
 let records=[],authorized=false,configured=false,loaded=false,loadError="",kind="home",query="",page=1,detailId="",navStack=[],editing=null,editPhotos=[],editPersonaPhotos=[],editLinks=new Set(),busy=false,dirty=false,viewerPhotos=[],viewerIndex=0,viewerTitle="";
 const content=$("#content");
-let sortScope=null,sortSaving=false;
+let sortScope=null,sortSaving=false,sortDraft=null,sortKind=null;
 const directoryScope=()=>JSON.stringify([kind,activeWork,activeCGCategory,activePersona,query,detailId]);
-function exitDirectorySort(){sortScope=null;}
+function exitDirectorySort(){sortScope=null;sortDraft=null;sortKind=null;}
+function cancelDirectorySort(){
+ if(sortSaving)return;
+ exitDirectorySort();render();
+ content.querySelector(".directory-sort-button")?.focus({preventScroll:true});
+}
 function sortButton(){
- const active=sortScope===directoryScope(),b=button("⇅","primary directory-sort-button",()=>{
+ const active=sortScope===directoryScope(),b=button(active?"✓":"⇅","primary directory-sort-button",()=>{
   if(sortSaving)return;
-  sortScope=active?null:directoryScope();render();
+  if(active){saveDirectoryOrder();return;}
+  sortScope=directoryScope();render();
   content.querySelector(".directory-sort-button")?.focus({preventScroll:true});
  });
- b.title=active?"結束排序":"調整排序";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(active));b.disabled=sortSaving;return b;
+ b.title=active?"儲存排序":"調整排序";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(active));b.disabled=sortSaving;return b;
 }
-async function saveDirectoryOrder(results,showWorks,from,to,swap){
- if(sortSaving||!authorized)return;
- const scope=sortScope,orderKind=showWorks?"cg-work":kind;
- const all=(showWorks?cgWorks:records.filter(r=>r.kind===kind)).map(r=>r.id);
- const visible=results.map(r=>r.id).filter(Boolean),ids=reorderVisible(all,visible,from,to,swap);
- if(ids.every((id,i)=>id===all[i]))return;
+function moveDirectoryDraft(results,from,to,swap){
+ if(sortSaving||!sortDraft||sortScope!==directoryScope())return;
+ sortDraft.move(results.map(r=>r.id).filter(Boolean),from,to,swap);
+ render();
+}
+async function saveDirectoryOrder(){
+ if(sortSaving||!authorized||sortScope!==directoryScope())return;
+ if(!sortDraft?.changed){cancelDirectorySort();return;}
+ const draft=sortDraft,orderKind=sortKind,ids=draft.ids;
  sortSaving=true;
  content.querySelector(".directory-sorting")?.setAttribute("aria-busy","true");
  content.querySelector(".directory-sort-button")?.setAttribute("disabled","");
+ content.querySelector(".directory-sort-cancel")?.setAttribute("disabled","");
  try{
   await api("/api/order","POST",{kind:orderKind,ids});
-  // Keep local order in sync without re-fetching or touching photos.
   const rank=new Map(ids.map((id,i)=>[id,i]));
-  if(showWorks)cgWorks.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
+  if(orderKind==="cg-work")cgWorks.sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));
   else{
-   const ordered=ids.map(id=>records.find(r=>r.id===id));let i=0;
+   const ordered=records.filter(r=>r.kind===orderKind).sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));let i=0;
    records=records.map(r=>r.kind===orderKind?ordered[i++]:r);
   }
+  if(sortDraft===draft)exitDirectorySort();
   notify("排序已儲存。");
- }catch(err){notify(err.message,true);if(sortScope===scope)exitDirectorySort();try{await refresh();}catch{}}
- finally{sortSaving=false;render();}
+ }catch(err){notify(err.message,true);}
+ finally{sortSaving=false;render();content.querySelector(".directory-sort-button")?.focus({preventScroll:true});}
 }
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"&&sortScope!==null&&!document.querySelector("dialog[open]")){
-  e.preventDefault();exitDirectorySort();render();
-  content.querySelector(".directory-sort-button")?.focus({preventScroll:true});
+  e.preventDefault();cancelDirectorySort();
  }
 });
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -390,13 +399,22 @@ function directory(){
  }
  if(!results.length){content.append(empty(query?"找不到符合的資料":showPersona?"尚未收錄人素照片":work?"尚無 ＣＧ":"尚未收錄資料",""));return;}
  const sorting=authorized&&!searchAll&&sortScope===directoryScope();
+ if(sorting){
+  if(!sortDraft){
+   sortKind=showWorks?"cg-work":kind;
+   sortDraft=createDirectoryDraft((showWorks?cgWorks:records.filter(r=>r.kind===kind)).map(r=>r.id));
+  }
+  results=sortDraft.ordered(results);
+ }
  const pages=Math.ceil(results.length/PAGE_SIZE);page=Math.min(page,pages);
  const items=sorting?results:results.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
  const grid=showWorks?workGrid(items):showPersona?personaGrid(items):recordGrid(items);
  if(sorting){
-  const hint=make("p","directory-sort-hint","拖曳卡片調整順序，或點選兩張卡片交換位置。完成後自動儲存。");
+  const hint=make("div","directory-sort-hint");
+  hint.append(make("span","","拖曳或點選兩張卡片換位，按 ✓ 儲存。"),button("取消","subtle directory-sort-cancel",cancelDirectorySort));
+  if(sortSaving)hint.querySelector("button").disabled=true;
   content.append(hint);
-  mountDirectorySort(grid,items,(from,to,swap)=>saveDirectoryOrder(results,showWorks,from,to,swap),{isBusy:()=>sortSaving||sortScope!==directoryScope()});
+  mountDirectorySort(grid,items,(from,to,swap)=>moveDirectoryDraft(results,from,to,swap),{isBusy:()=>sortSaving||sortScope!==directoryScope()});
  }
  content.append(grid);
  if(!sorting&&pages>1){const pager=make("div","pagination");pager.append(button("‹","",()=>{if(page>1)goToPage(page-1)}));for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-page)<=2)pager.append(button(String(i),page===i?"active":"",()=>{goToPage(i)}));}pager.append(button("›","",()=>{if(page<pages)goToPage(page+1)}));content.append(pager);}
@@ -875,7 +893,7 @@ $("#search").oninput=e=>{query=e.target.value;detailId="";page=1;render();update
 $(".brand").onclick=e=>{e.preventDefault();navigate("home");};
 window.addEventListener("hashchange",()=>{const wasWelcome=$(".archive-shell").classList.contains("is-welcome"),p=new URLSearchParams(location.hash.slice(1)),willWelcome=!p.has("id")&&(!p.has("tab")||p.get("tab")==="home");transitionPage(()=>{parseHash();navStack=[];syncControls();render();window.scrollTo({top:0,behavior:"instant"});},willWelcome?-1:1,wasWelcome||willWelcome);});
 initScrollButtons($("#top-button"),$("#bottom-button"));
-window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+window.addEventListener("beforeunload",e=>{if(dirty||sortDraft?.changed&&!sortSaving){e.preventDefault();e.returnValue="";}});
 async function init(){
  // Reload (F5, Ctrl+R, or the browser refresh button) always opens the entrance.
  // Fresh visits to shared links still open their intended records and the login session is preserved.

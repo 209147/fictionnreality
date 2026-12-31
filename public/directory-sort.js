@@ -7,6 +7,19 @@ export function reorderVisible(all,visible,from,to,swap=false){
  const scope=new Set(visible);let i=0;
  return all.map(id=>scope.has(id)?next[i++]:id);
 }
+// Draft order is isolated from committed records until the caller confirms it.
+export function createDirectoryDraft(all){
+ const original=[...all];let ids=[...all];
+ return {
+  get ids(){return [...ids];},
+  get changed(){return ids.some((id,i)=>id!==original[i]);},
+  move(visible,from,to,swap=false){ids=reorderVisible(ids,visible,from,to,swap);},
+  ordered(items){
+   const rank=new Map(ids.map((id,i)=>[id,i]));
+   return [...items].sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));
+  }
+ };
+}
 // The directory retains its original cards; only their actions change in sort mode.
 export function mountDirectorySort(grid,items,onChange,{isBusy=()=>false}={}){
  let selected=null,dragged=null;

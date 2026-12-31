@@ -1161,3 +1161,6 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 .directory-sorting[aria-busy="true"] .record-card{cursor:wait}
 .directory-sorting .directory-sort-fixed{opacity:.75;cursor:default}
 .directory-sorting .directory-sort-fixed .record-open{cursor:default}
+
+.directory-sort-hint{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.directory-sort-hint .directory-sort-cancel{flex:none;padding:3px 10px;font-size:12px}
