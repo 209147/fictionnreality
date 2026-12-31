@@ -201,17 +201,15 @@ body:has(.archive-shell:not(.is-welcome)) .search input{
   background:transparent;border:0;color:var(--ink)
 }
 
-/* ChenYuluoyan for titles, Huninn for regular and bold text. */
+/* Huninn is the default for the entire archive, including the navigation and editor. */
 body{
-  --sans:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --serif:"辰宇落雁體 Thin","ChenYuluoyan 2.0 Thin","Noto Serif TC","Songti TC","PMingLiU",serif;
   font-family:var(--sans);
   letter-spacing:0;
   word-spacing:normal;
   font-kerning:normal;
 }
 
-/* Only the site name, directory titles and individual record names use handwriting. */
+/* Keep the existing title sizes across screen widths. */
 body .welcome-hero-content h1{font-size:clamp(40px,min(6.65vw,9.2svh),84px)}
 body .character-detail .character-heading{font-size:40px}
 
@@ -244,7 +242,7 @@ body .character-detail .character-heading{font-size:40px}
   body:has(.archive-shell:not(.is-welcome)) :is(.editor input:not([type=range]),.editor textarea,.editor select,.markdown-editor,#login-dialog input,#cg-work-dialog input:not([type=file])){font-size:16px}
 }
 
-/* Keep the new handwriting font at its natural, compact spacing. */
+/* Keep the existing title and control spacing. */
 body :is(button,input,select,textarea){letter-spacing:inherit;word-spacing:inherit}
 body :is(.brand strong,.page-header h1,.detail h1){letter-spacing:-.015em}
 body :is(.brand small,footer,.archive-shell.is-welcome footer){letter-spacing:0}
@@ -413,9 +411,13 @@ body .brand .brand-lockup small span{display:block;white-space:nowrap}
   body .brand .brand-lockup small{font-size:7px}
 }
 
-/* Keep the display face out of cards, menus, subtitles and formatted text. */
-body :is(.brand .brand-lockup strong,.welcome-hero-content h1,.page-header h1:not(.cg-work-heading),.detail:not(.scene-detail,.cg-detail) h1){
-  font-family:var(--serif);
+/* Only the central title on the welcome page uses the handwritten face. */
+.archive-shell.is-welcome .welcome-hero-content h1{
+  font-family:"辰宇落雁體 Thin","ChenYuluoyan 2.0 Thin",var(--sans);
+  font-weight:400;
+}
+body :is(.brand .brand-lockup strong,.page-header h1:not(.cg-work-heading),.detail:not(.scene-detail,.cg-detail) h1){
+  font-family:var(--sans);
   font-weight:400;
 }
 body :is(.welcome-hero-content p,.brand small,.detail-meta,.scene-caption){
