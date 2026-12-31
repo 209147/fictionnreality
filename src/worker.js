@@ -2,7 +2,7 @@ import {HTTPError,secureHeaders,json,fail,configured,validSession,sessionCookie,
 import {R2_MARKER,objectKey,originalBucket,readOriginal,readLegacyUpload,storeOriginal,cleanupPhotos} from "./original-photos.js";
 import {ensureSchema} from "./schema.js";
 
-const LIMIT=20;
+const LIMIT=20,PERSONA_LIMIT=2,PERSONA_MAX_BYTES=100*1024;
 const PHOTO_KINDS=new Set(["characters","scenes","cg"]);
 const KINDS=new Set(["characters","world","script","timeline","scenes","cg"]);
 const FIELD_NAMES=new Set(["subtitle","genre","status","age","persona","residence","alias","role","appearance","personality","originalRole","awakening","trigger","originalFate","desire","actualFate","summary","description","rules","original","actual","time","location","relations","notes"]);
@@ -12,7 +12,7 @@ function text(v,max=24000){
 }
 function id(v){if(typeof v!=="string"||!UUID.test(v))fail(400,"識別碼不正確。");return v;}
 function parse(v, fallback){try{return JSON.parse(v)}catch{return fallback}}
-function serialize(r){return {id:r.id,kind:r.kind,workId:r.work_id||"",title:r.title,fields:parse(r.fields,{}),links:parse(r.links,[]),position:r.position,updatedAt:r.updated_at,photos:[]};}
+function serialize(r){return {id:r.id,kind:r.kind,workId:r.work_id||"",title:r.title,fields:parse(r.fields,{}),links:parse(r.links,[]),position:r.position,updatedAt:r.updated_at,photos:[],...(r.kind==='characters'?{personaPhotos:[]}: {})};}
 function photoMeta(p){
   const photo={id:p.id,caption:p.caption,frameX:p.x,frameY:p.y,frameZoom:p.zoom,mime:p.mime,url:"/api/photos/"+p.id};
   if(p.gx!=null)photo.galleryFrame={frameX:p.gx,frameY:p.gy,frameZoom:p.gz};
@@ -21,13 +21,17 @@ function photoMeta(p){
 async function list(db){
   const [records,photos]=await Promise.all([
     db.prepare("SELECT * FROM fiction_records WHERE kind IN ('characters','world','script','timeline','scenes','cg') ORDER BY position,created_at,id").all(),
-    db.prepare("SELECT p.id,p.record_id,p.mime,p.caption,p.x,p.y,p.zoom,g.x AS gx,g.y AS gy,g.zoom AS gz FROM fiction_photos p LEFT JOIN fiction_gallery_frames g ON p.id=g.photo_id WHERE p.record_id IS NOT NULL AND p.position>=0 ORDER BY p.position,p.id").all()
+    db.prepare("SELECT p.id,p.record_id,p.position,p.mime,p.caption,p.x,p.y,p.zoom,g.x AS gx,g.y AS gy,g.zoom AS gz FROM fiction_photos p LEFT JOIN fiction_gallery_frames g ON p.id=g.photo_id WHERE p.record_id IS NOT NULL AND p.position<>-1 ORDER BY CASE WHEN p.position<=-2 THEN -p.position ELSE p.position END,p.id").all()
   ]);
   const out=records.results.map(serialize), byId=new Map(out.map(r=>[r.id,r]));
-  for(const p of photos.results)byId.get(p.record_id)?.photos.push(photoMeta(p));
+  for(const p of photos.results){
+    const r=byId.get(p.record_id);
+    if(p.position<=-2){if(r?.kind==="characters")r.personaPhotos.push(photoMeta(p));}
+    else if(p.position>=0)r?.photos.push(photoMeta(p));
+  }
   return json({records:out});
 }
-// A negative position is reserved for standalone work covers, not CG photos.
+// Position -1 is reserved for standalone work covers; -2/-3 are character persona GIFs.
 const CG_WORK_FILTER="(w.kind='cg-work' OR (w.kind='works' AND EXISTS(SELECT 1 FROM fiction_records c WHERE c.kind='cg' AND c.work_id=w.id)))";
 async function listCGWorks(db){
   const rows=await db.prepare("SELECT w.id,w.title,p.id AS cover_id,p.mime FROM fiction_records w LEFT JOIN fiction_photos p ON p.record_id=w.id AND p.position=-1 WHERE "+CG_WORK_FILTER+" ORDER BY w.title,w.id").all();
@@ -137,13 +141,41 @@ async function save(env,recordId,body){
     if(gallery!==undefined&&(kind!=="characters"||!gallery||typeof gallery!=="object"||Array.isArray(gallery)))fail(400,"縮圖取景無效。");
     photos.push({id:pid,caption:text(p.caption||"",300),...readFrame(p),gallery:gallery&&readFrame(gallery),position:i});
   }
+  const personaProvided=Object.hasOwn(body,"personaPhotos");
+  if(personaProvided){
+    if(kind!=="characters"||!Array.isArray(body.personaPhotos)||body.personaPhotos.length>PERSONA_LIMIT)fail(400,"人物最多 2 張人素照片。");
+    for(let i=0;i<body.personaPhotos.length;i++){
+      const pid=id(body.personaPhotos[i]?.id);
+      if(seen.has(pid))fail(400,"圖片重複。");seen.add(pid);
+      photos.push({id:pid,caption:"",...readFrame({}),position:-2-i,persona:true});
+    }
+  }
   if(photos.length){
-    const rows=await db.prepare("SELECT id,record_id FROM fiction_photos WHERE id IN ("+photos.map(()=>"?").join(",")+")").bind(...photos.map(p=>p.id)).all();
+    const rows=await db.prepare("SELECT id,record_id,position,mime,LENGTH(payload) AS payload_length,payload='r2:' AS in_r2 FROM fiction_photos WHERE id IN ("+photos.map(()=>"?").join(",")+")").bind(...photos.map(p=>p.id)).all();
     if(rows.results.length!==photos.length||rows.results.some(r=>r.record_id!==null&&r.record_id!==recordId))fail(400,"圖片不存在或已被其他資料使用。");
     if(!PHOTO_KINDS.has(kind)&&rows.results.some(r=>!recordId||r.record_id!==recordId))fail(400,"此分類不支援新增圖片。");
+    const stored=new Map(rows.results.map(r=>[r.id,r]));
+    for(const p of photos){
+      const r=stored.get(p.id);
+      if(r.record_id!==null&&(p.persona?r.position>-2:r.position<0))fail(400,"人素與一般照片不可混用。");
+      if(p.persona){
+        if(r.mime!=="image/gif")fail(400,"人素照片限定 GIF。");
+        let size=Math.ceil(r.payload_length*3/4);
+        if(r.in_r2){
+          const bucket=originalBucket(env),object=await (typeof bucket.head==="function"?bucket.head(objectKey(p.id)):bucket.get(objectKey(p.id)));
+          if(!object)fail(400,"找不到人素圖片檔案。");size=object.size;
+        }
+        if(size>PERSONA_MAX_BYTES)fail(400,"人素照片須小於 100 KB。");
+      }
+    }
     // Older multi-photo CG entries are not truncated. They may retain or remove
     // their already-attached images, but a new CG can attach only one photo.
     if(kind==="cg"&&photos.length>1&&(!old||rows.results.some(r=>r.record_id!==recordId)))fail(400,"每筆 ＣＧ 最多一張照片。");
+  }
+  // Older frontend versions never send personaPhotos; preserve all saved GIFs.
+  if(kind==="characters"&&old&&!personaProvided){
+    const existing=await db.prepare("SELECT id FROM fiction_photos WHERE record_id=? AND position<=-2").bind(recordId).all();
+    for(const p of existing.results)seen.add(p.id);
   }
   const rid=recordId||crypto.randomUUID(),now=new Date().toISOString(),stamp=JSON.stringify(fields),rel=JSON.stringify(links);
   const statements=[old?
@@ -152,7 +184,7 @@ async function save(env,recordId,body){
   const removed=PHOTO_KINDS.has(kind)?await oldPhotos(db,rid):[];
   // Text-only edits must not remove or overwrite photos from earlier versions.
   if(PHOTO_KINDS.has(kind)){
-    const keep=photos.map(p=>p.id);
+    const keep=[...seen];
     statements.push(keep.length?db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND id NOT IN ("+keep.map(()=>"?").join(",")+")").bind(rid,...keep):db.prepare("DELETE FROM fiction_photos WHERE record_id=?").bind(rid));
     for(const p of photos){
       statements.push(db.prepare("UPDATE fiction_photos SET record_id=?,caption=?,position=?,x=?,y=?,zoom=? WHERE id=? AND (record_id IS NULL OR record_id=?)").bind(rid,p.caption,p.position,p.x,p.y,p.zoom,p.id,rid));

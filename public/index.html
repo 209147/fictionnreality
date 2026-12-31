@@ -8,7 +8,7 @@
 <style>html.is-booting,html.is-booting body{background:#282838;color:#f1eaf7}html.is-booting .archive-shell{min-height:100dvh}html.is-booting .sidebar,html.is-booting .toolbar{display:none}html.is-booting .loading{color:#e4daec}</style>
 <link rel="preload" href="/welcome-art.webp" as="image">
 <title>虛實之間 Between Fiction &amp; Reality</title>
-<link rel="stylesheet" href="/styles.css?v=type-96">
+<link rel="stylesheet" href="/styles.css?v=type-97">
 <link rel="stylesheet" href="https://fontsapi.zeoseven.com/96/main/result.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&amp;display=swap" crossorigin="anonymous" referrerpolicy="no-referrer">
 <link rel="stylesheet" href="/dark-theme.css?v=type-95">
@@ -56,6 +56,11 @@
    <div class="section-head"><h3 id="editor-photos-heading">圖片</h3><label id="photo-upload" class="button subtle"><span id="photo-input-label">加入圖片</span><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>
    <div id="photo-list"></div>
   </section>
+  <section class="edit-section" id="editor-persona-photos" hidden>
+   <div class="section-head"><h3>人素照片 <small id="persona-photo-count">0 / 2 張</small></h3><label class="button subtle" id="persona-upload">加入人素<input id="persona-input" type="file" accept="image/gif,.gif" multiple hidden></label></div>
+   <p class="persona-photo-help">最多 2 張 GIF，每張 100 KB 以內。</p>
+   <div id="persona-photo-list"></div>
+  </section>
   </div>
   <p class="form-error" id="editor-error" role="alert"></p>
   <div class="form-actions"><button id="delete-button" type="button" class="danger" hidden>刪除資料</button><button type="submit" class="primary" id="save-button">儲存</button><button type="button" class="subtle" data-close>取消</button></div>
@@ -77,6 +82,6 @@
  <div id="viewer-thumbnails" class="viewer-thumbnails" hidden></div>
  <div class="viewer-foot"><span id="viewer-caption"></span><button id="download-photo" class="subtle">下載原圖</button></div>
 </dialog>
-<script type="module" src="/app.js?v=type-96"></script>
+<script type="module" src="/app.js?v=type-97"></script>
 </body>
 </html>

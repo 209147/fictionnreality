@@ -928,3 +928,38 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
  .character-detail .detail-hero>.detail-photo{max-width:clamp(155px,15vw,225px)}
  .character-detail .detail-gallery-strip .detail-photo{flex-basis:clamp(84px,6.5vw,108px)}
 }
+
+/* Persona artwork is separate from the portrait directory and never cropped. */
+.persona-record .cover,.persona-photo-edit .persona-cover{aspect-ratio:1;background:#282333}
+.persona-cover img,.persona-record .cover .card-carousel-image{object-fit:contain;transform:none}
+.persona-record .record-body{gap:3px}
+.persona-record .persona-label{overflow-wrap:anywhere;white-space:normal}
+#persona-photo-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:8px;align-items:start}
+#persona-photo-list .persona-photo-edit{display:block;margin:0;padding:8px;min-width:0;touch-action:pan-y}
+#persona-photo-list .persona-cover{width:100%;max-width:none;aspect-ratio:1}
+.persona-upload-frame{position:relative}
+.persona-photo-actions{position:absolute;inset:5px 5px auto;display:flex;justify-content:space-between;pointer-events:none}
+.persona-photo-actions button{pointer-events:auto;display:grid;place-items:center;width:26px;height:26px;min-width:26px;padding:0;line-height:1;font-size:15px;background:#211c2bd9;color:#f2ebf6;border-radius:5px}
+.persona-photo-actions .photo-sort-handle{touch-action:none;user-select:none}
+.persona-photo-help,#persona-photo-count{font-size:12px;color:var(--sub);font-weight:400}
+.persona-photo-help{margin:0 0 8px}
+.persona-viewer .viewer-thumbnail img{object-fit:contain}
+@media(min-width:761px){
+ .character-records{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),250px))}
+ .character-detail .detail-hero:not(.single){grid-template-columns:minmax(0,1fr) minmax(0,clamp(185px,16vw,250px))}
+ .character-detail .detail-hero>.detail-photo{max-width:clamp(185px,16vw,250px)}
+ .character-detail .detail-gallery-strip .detail-photo{flex-basis:clamp(100px,8vw,130px)}
+ #photo-list.compact-photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+ #photo-list.portrait-photo-grid,#persona-photo-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,175px),1fr));gap:10px}
+ #photo-list.compact-photo-grid .character-photo-edit .cover{width:100%;max-width:none}
+ #photo-list.compact-photo-grid .character-photo-edit .photo-preview-stack{gap:8px}
+ #photo-list .character-photo-edit .photo-overlay-actions .subtle{width:34px;height:34px;min-width:34px;min-height:34px}
+ #photo-list .landscape-photo-edit .photo-overlay-actions .subtle{width:30px;height:30px;min-width:30px;min-height:30px}
+ .cg-frame-preview{width:min(620px,100%,88dvh)}
+ .scene-stage,.scene-image{max-height:80dvh}
+ .scene-gallery .viewer-thumbnail{flex-basis:116px}
+ .scene-gallery .viewer-thumbnails{min-height:88px}
+ #viewer.viewer{width:min(clamp(540px,64vw,950px),calc(100vw - 32px))}
+ #viewer.viewer .viewer-stage{height:min(calc(100cqw * var(--photo-height-ratio,.75)),58dvh,calc(100dvh - 190px))}
+ #viewer .viewer-thumbnail{flex-basis:76px}
+}

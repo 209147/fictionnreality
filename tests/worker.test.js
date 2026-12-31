@@ -302,3 +302,26 @@ test("existing D1 image bytes remain readable after switching to R2",async()=>{
  assert.equal(resp.status,200);
  assert.deepEqual(Buffer.from(await resp.arrayBuffer()),Buffer.from(data,"base64"));
 });
+
+test("character persona GIFs are separate, ordered, preserved by old clients, and removable",async()=>{
+ const {req,objects}=setup();
+ assert.equal((await req("/api/login","POST",{password:"independent-password"})).status,200);
+ const gif=async (length=64)=>{const bytes=new Uint8Array(length);bytes.set(new TextEncoder().encode("GIF89a"));const r=await req("/api/photos","POST",new Blob([bytes],{type:"image/gif"}));assert.equal(r.status,201);return r.json();};
+ const a=await gif(),b=await gif(),ordinary=await gif(),oversize=await gif(102401);
+ const png=await (await req("/api/photos","POST",{mime:"image/png",data:"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII="})).json();
+ assert.equal((await req("/api/records","POST",payload("scenes","不能加人素",[],{personaPhotos:[a]}))).status,400);
+ assert.equal((await req("/api/records","POST",payload("characters","太大",[],{personaPhotos:[oversize]}))).status,400);
+ assert.equal((await req("/api/records","POST",payload("characters","非 GIF",[],{personaPhotos:[png]}))).status,400);
+ assert.equal((await req("/api/records","POST",payload("characters","重複",[a],{personaPhotos:[a]}))).status,400);
+ const created=await req("/api/records","POST",payload("characters","人素測試",[ordinary],{personaPhotos:[a,b]}));
+ assert.equal(created.status,201);const {id}=await created.json();
+ const read=async()=> (await (await req("/api/records","GET",undefined,false)).json()).records.find(r=>r.id===id);
+ let r=await read();assert.deepEqual(r.photos.map(p=>p.id),[ordinary.id]);assert.deepEqual(r.personaPhotos.map(p=>p.id),[a.id,b.id]);
+ assert.equal((await req(a.url,"GET",undefined,false)).status,200);
+ let res=await req("/api/records/"+id,"PUT",payload("characters","交換",[ordinary],{personaPhotos:[b,a],updatedAt:r.updatedAt}));assert.equal(res.status,200);
+ r=await read();assert.deepEqual(r.personaPhotos.map(p=>p.id),[b.id,a.id]);
+ res=await req("/api/records/"+id,"PUT",payload("characters","舊前端",[ordinary],{updatedAt:r.updatedAt}));assert.equal(res.status,200);
+ r=await read();assert.deepEqual(r.personaPhotos.map(p=>p.id),[b.id,a.id]);assert(objects.has("photos/"+a.id));
+ res=await req("/api/records/"+id,"PUT",payload("characters","刪人素",[ordinary],{personaPhotos:[b],updatedAt:r.updatedAt}));assert.equal(res.status,200);
+ r=await read();assert.deepEqual(r.photos.map(p=>p.id),[ordinary.id]);assert.deepEqual(r.personaPhotos.map(p=>p.id),[b.id]);assert(!objects.has("photos/"+a.id));assert(objects.has("photos/"+ordinary.id));
+});
