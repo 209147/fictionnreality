@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {movePhotoRecord,swapPhotoRecord,photoSortScrollSpeed} from "../public/photo-sort.js";
-import {createCardCarousel} from "../public/card-carousel.js";
+import {createCardCarousel,installCardCarousel} from "../public/card-carousel.js";
 import {wrapPhotoIndex,swipePhotoStep,photoEdge,createWheelPager,pointInContainedPhoto,bindPhotoWheel,installThumbnailDrag,installPhotoNavigation} from "../public/photo-viewer.js";
 
 test("click exchange and drag insert preserve whole photo records and their cover frames",()=>{
@@ -78,4 +78,20 @@ test("in-page scene controls reveal only the approached arrow and support swipes
  const touch={pointerType:"touch",pointerId:1,isPrimary:true,target:image,clientX:220,clientY:50};
  stage.events.pointerdown(touch);stage.events.pointerup({...touch,clientX:390});
  assert.deepEqual(steps,[1,-1]);nav.setCount(1);assert.equal(prev.hidden,true);assert.equal(next.hidden,true);
+});
+
+test("exclusive carousel never stacks transparent artwork and restores the base",async()=>{
+ const evt=()=>({events:{},addEventListener(k,f){this.events[k]=f},classList:{add(){},remove(){}},isConnected:true});
+ const base={hidden:false,classList:{add(){},remove(){}}};
+ const card=evt(),portrait=evt(),children=[base],created=[];
+ card.closest=()=>null;portrait.querySelector=()=>base;portrait.append=n=>children.push(n);
+ const doc={hidden:false,querySelector:()=>null,createElement(){const n=evt();n.setAttribute=()=>{};n.getBoundingClientRect=()=>({});n.remove=()=>{const i=children.indexOf(n);if(i>=0)children.splice(i,1)};created.push(n);return n;}};
+ let timer=0;const timers=new Map(),win={setInterval(fn){timers.set(++timer,fn);return timer},clearInterval(id){timers.delete(id)},setTimeout(fn){fn()},matchMedia:()=>({matches:true})};
+ installCardCarousel(card,portrait,[{url:"a"},{url:"b"},{url:"c"}],{exclusive:true,prepareImage:()=>{},win,doc});
+ card.events.pointerenter({pointerType:"mouse"});
+ created[0].events.load();timers.get(1)();await Promise.resolve();
+ assert.equal(base.hidden,true);assert.deepEqual(children,[base,created[0]]);
+ created[1].events.load();timers.get(2)();await Promise.resolve();
+ assert.equal(base.hidden,true);assert.deepEqual(children,[base,created[1]]);
+ timers.get(2)();assert.equal(base.hidden,false);assert.deepEqual(children,[base]);
 });

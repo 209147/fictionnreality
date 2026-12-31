@@ -9,17 +9,17 @@ import {characterMultiField,formatCharacterField,characterHeadingParts} from "./
 import {mountPhotoFrame} from "./photo-frame.js?v=gallery-41";
 import {prepareCharacterPhoto,photoExtension} from "./character-photo.js?v=r2-original-57";
 import {wrapPhotoIndex,createWheelPager,bindPhotoWheel,installPhotoNavigation,installThumbnailDrag} from "./photo-viewer.js?v=portrait-44";
-import {installCardCarousel} from "./card-carousel.js?v=photo-cards-34";
+import {installCardCarousel} from "./card-carousel.js?v=photo-cards-106";
 import {mountPhotoCardSort} from "./photo-sort.js?v=photo-cards-96";
 
 const CATEGORIES={
   home:{label:"首頁",glyph:"⌂"},
-  characters:{label:"人物名錄",glyph:"person-outline",desc:"收錄人物的基本資料、外貌、性格、經歷與關係。",fields:[["age","年齡"],["persona","人素"],["residence","居住"],["alias","別名"],["role","身分"],["appearance","外貌",1],["personality","性格",1],["description","經歷",1],["relations","關係",1]]},
-  world:{label:"世界設定",glyph:"◉",desc:"故事的世界觀、文化與運行規則。",fields:[["subtitle","副標題"],["summary","設定摘要",1],["description","世界背景",1],["rules","世界規則",1],["notes","其他設定",1]]},
-  script:{label:"原著劇本",glyph:"▱",desc:"記錄原著故事中被預先安排的情節與命運。",fields:[["summary","劇情摘要",1],["original","原著劇情",1],["originalFate","既定結局",1],["notes","補充設定",1]]},
-  timeline:{label:"命運軌跡",glyph:"⌘",desc:"對照原著劇情與實際發展的重要轉折。",fields:[["time","發生時序"],["location","發生地點"],["summary","事件摘要",1],["original","原著發展",1],["actual","實際發展",1],["notes","影響及補充",1]]},
-  scenes:{label:"場景收錄",glyph:"◇",desc:"收錄故事中的場景背景。",fields:[["summary","簡介",1]]},
-  cg:{label:"ＣＧ大賞",glyph:"▧",desc:"收錄重要的劇情畫面與人物互動。",fields:[["subtitle","ＣＧ 分類"],["summary","說明",1]]}
+  characters:{label:"人物名錄",glyph:"person-outline",fields:[["age","年齡"],["persona","人素"],["residence","居住"],["alias","別名"],["role","身分"],["appearance","外貌",1],["personality","性格",1],["description","經歷",1],["relations","關係",1]]},
+  world:{label:"世界設定",glyph:"◉",fields:[["subtitle","副標題"],["summary","設定摘要",1],["description","世界背景",1],["rules","世界規則",1],["notes","其他設定",1]]},
+  script:{label:"原著劇本",glyph:"▱",fields:[["summary","劇情摘要",1],["original","原著劇情",1],["originalFate","既定結局",1],["notes","補充設定",1]]},
+  timeline:{label:"命運軌跡",glyph:"⌘",fields:[["time","發生時序"],["location","發生地點"],["summary","事件摘要",1],["original","原著發展",1],["actual","實際發展",1],["notes","影響及補充",1]]},
+  scenes:{label:"場景收錄",glyph:"◇",fields:[["summary","簡介",1]]},
+  cg:{label:"ＣＧ大賞",glyph:"▧",fields:[["subtitle","ＣＧ 分類"],["summary","說明",1]]}
 };
 const PAGE_SIZE=18;
 const TEXT_KINDS=new Set(["world","script","timeline"]);
@@ -231,12 +231,13 @@ function home(){
  }
  welcome.append(grid);content.append(welcome);
 }
-function recordGrid(list){const grid=make("div","records"+(kind==="characters"?" character-records":""));
+function recordGrid(list){const grid=make("div","records"+(kind==="characters"?" character-records":kind==="scenes"||kind==="cg"?" image-directory-grid":""));
  for(const r of list){const card=make("article","record-card"+(r.kind==="characters"?" character-record":"")),b=button("","record-open",()=>openRecord(r.id));
  if(TEXT_KINDS.has(r.kind)){
   card.classList.add("text-record");b.append(recordTitle("h2",r));card.append(b);grid.append(card);continue;
  }
  const framed=r.kind!=="scenes",portrait=cover(r.photos[0],CATEGORIES[r.kind].glyph,framed);b.append(portrait);
+ if(r.kind==="characters")portrait.append(make("span","directory-photo-count",r.photos.length+" 張照片"));
  const cgCard=r.kind==="cg"&&kind==="cg";
  if(cgCard){
   card.classList.add("cg-work-card");
@@ -255,19 +256,19 @@ function recordGrid(list){const grid=make("div","records"+(kind==="characters"?"
    body.append(make("div","category",titleFor(r)));if(r.kind!=="cg"||r.title.trim())body.append(recordTitle("h2",r));
    if(r.kind==="characters"&&r.fields.role)body.append(make("small","",formatCharacterField("role",r.fields.role)));
    const summary=r.fields.summary||(r.kind!=="cg"&&r.fields.description);if(summary){const p=make("p","");const value=summary.replace(/^[#> -]+/gm,"");if(r.kind==="cg")inline(p,cgLabel(value),true);else p.textContent=value;body.append(p);}
-   if(r.photos.length)body.append(make("small","",r.photos.length+" 張圖片"));
+   if(r.photos.length&&r.kind!=="characters")body.append(make("small","",r.photos.length+" 張圖片"));
   }
   b.append(body);
  }
  card.append(b);grid.append(card);
- if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:framed?applyPhotoFrame:()=>{}});
+ if(r.photos.length>1)installCardCarousel(b,portrait,r.photos,{prepareImage:framed?applyPhotoFrame:()=>{},exclusive:r.kind==="characters"});
  }return grid;
 }
 function personaGrid(list){
  const grid=make("div","records character-records persona-records");
  for(const r of list){
   const photos=r.personaPhotos||[],card=make("article","record-card character-record persona-record"),b=button("","record-open",()=>viewer({...r,photos},0,true));
-  const image=cover(photos[0],"",false);image.classList.add("persona-cover");
+  const image=cover(photos[0],"",false);image.classList.add("persona-cover");image.append(make("span","directory-photo-count",photos.length+" 張照片"));
   const body=make("div","record-body character-name-strip");
   const personaName=String(r.fields.persona||"").trim()||"未設定人素名",characterName=displayTitle(r);
   const name=make("h2","persona-name",personaName),character=make("small","persona-label",characterName);
@@ -276,12 +277,12 @@ function personaGrid(list){
   b.setAttribute("aria-label","查看人素 "+personaName+"，人物 "+characterName+"，"+photos.length+" 張圖片");
   b.append(image,body);card.append(b);grid.append(card);
   // GIFs retain their original frame and animation; no portrait crop.
-  if(photos.length>1)installCardCarousel(b,image,photos,{prepareImage:()=>{}});
+  if(photos.length>1)installCardCarousel(b,image,photos,{prepareImage:()=>{},exclusive:true});
  }
  return grid;
 }
 function workGrid(works){
- const grid=make("div","records cg-work-grid");
+ const grid=make("div","records cg-work-grid image-directory-grid");
  for(const work of works){
   const card=make("article","record-card cg-work-card"),b=button("","record-open",()=>openWork(work.id));
   const image=cover(work.cover,CATEGORIES.cg.glyph),body=make("div","record-body scene-card-info");
@@ -810,7 +811,7 @@ function downloadImage(p,img,title){
  a.href=p.url;a.download=(p.caption||title||"圖鑑圖片").replace(/[\\/:*?"<>|]/g,"_")+(ext?"."+ext:"");
  a.click();
 }
-function loginDialog(){if(!configured)$("#login-note").textContent="尚未設定編輯密碼及工作階段密鑰，請先完成 Cloudflare Secrets 設定。";else $("#login-note").textContent="請輸入編輯密碼。";$("#login-error").textContent="";$("#login-form").reset();$("#login-dialog").showModal();}
+function loginDialog(){if(!configured)$("#login-note").textContent="尚未設定編輯密碼及工作階段密鑰，請先完成 Cloudflare Secrets 設定。";else $("#login-note").textContent="";$("#login-note").hidden=configured;$("#login-error").textContent="";$("#login-form").reset();$("#login-dialog").showModal();}
 $("#manage").onclick=async()=>{if(!authorized){loginDialog();return;}try{await api("/api/logout","POST");authorized=false;syncControls();render();updateHash();notify("已登出管理。");}catch(e){notify(e.message,true)}};
 $("#login-form").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("[type=submit]");b.disabled=true;try{await api("/api/login","POST",{password:new FormData(e.target).get("password")});authorized=true;$("#login-dialog").close();syncControls();render();updateHash();notify("已登入管理模式。");}catch(err){$("#login-error").textContent=err.message;}finally{b.disabled=false;}};
 $("#search").oninput=e=>{query=e.target.value;detailId="";page=1;render();updateHash();};

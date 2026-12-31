@@ -27,11 +27,13 @@ export function createCardCarousel({count,display,active=()=>true,canAdvance=()=
   return {step,start,stop};
 }
 
-export function installCardCarousel(card,portrait,photos,{prepareImage,excludeGif=false,win=window,doc=document}){
+export function installCardCarousel(card,portrait,photos,{prepareImage,excludeGif=false,exclusive=false,win=window,doc=document}){
   if(excludeGif)photos=photos.filter(photo=>photo.mime!=="image/gif");
   if(photos.length<2)return;
   let overlay=null,revision=0,gesture=null,suppressClick=false,loading=false,hovering=false,prepared=null;
   portrait.classList.add("card-carousel");
+  const baseImage=exclusive?portrait.querySelector("img"):null;
+  if(exclusive)portrait.classList.add("card-carousel-exclusive");
   const retire=(img,fade=false)=>{
     if(!img)return;
     if(fade)img.classList.remove("is-visible");
@@ -53,17 +55,22 @@ export function installCardCarousel(card,portrait,photos,{prepareImage,excludeGi
   }
   const display=index=>{
     const token=++revision;loading=false;
-    if(index===0){retire(overlay,true);overlay=null;if(hovering)prepare(1);return;}
+    if(index===0){
+      if(exclusive){overlay?.remove();if(baseImage){baseImage.hidden=false;baseImage.classList.add("carousel-base-returning");}}
+      else retire(overlay,true);
+      overlay=null;if(hovering)prepare(1);return;
+    }
     const item=prepare(index);prepared=null;loading=true;
     item.ready.then(ok=>{
       if(token!==revision)return;
       loading=false;
       if(!portrait.isConnected||!ok)return;
       const previous=overlay;overlay=item.img;
+      if(exclusive){previous?.remove();if(baseImage){baseImage.classList.remove("carousel-base-returning");baseImage.hidden=true;}}
       portrait.append(overlay);
       // Commit the initial opacity before fading in the loaded photograph.
       overlay.getBoundingClientRect();overlay.classList.add("is-visible");
-      retire(previous);
+      if(!exclusive)retire(previous);
       if(hovering)prepare(wrapPhotoIndex(index,1,photos.length));
     });
   };
