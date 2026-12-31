@@ -429,7 +429,7 @@ body :is(.markdown,.markdown-editor){
 body :is(.markdown,.markdown-editor) :is(h1,h2,h3,h4,h5,.markdown-editor-h1,.markdown-editor-h2,.markdown-editor-h3){
   color:var(--cg-symbol-color);
   font-family:var(--sans);
-  font-weight:600;
+  font-weight:700;
 }
 body :is(.markdown,.markdown-editor) :is(strong,b,.markdown-editor-inline-strong,.markdown-editor-inline-strong-em){
   font-family:var(--sans);
@@ -545,16 +545,17 @@ body .detail .markdown .subtext{font-size:14px}
  body .detail .markdown:not(.scene-brief,.scene-caption){font-size:17px}
  body .detail .scene-brief{font-size:18px}
  body .detail .scene-caption{font-size:20px}
- body .detail .markdown h3{font-size:24px}
- body .detail .markdown h4{font-size:21px}
- body .detail .markdown h5{font-size:19px}
+ body .detail .markdown h3{font-size:26px}
+ body .detail .markdown h4{font-size:23px}
+ body .detail .markdown h5{font-size:21px}
 }
 @media(max-width:760px){
  body:has(.archive-shell:not(.is-welcome)) .detail .markdown,
  body:has(.archive-shell:not(.is-welcome)) .detail .scene-caption{font-size:15px}
- body .detail .markdown h3{font-size:19px}
- body .detail .markdown h4{font-size:18px}
- body .detail .markdown h5{font-size:17px}
+ body .detail .markdown h3{font-size:23px}
+ body .detail .markdown h4{font-size:21px}
+ body .detail .markdown h5{font-size:19px}
+ body:has(.archive-shell:not(.is-welcome)) .detail .markdown{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 
 /* A strong descendant uses the same size as its own line, not a smaller one.
@@ -563,9 +564,9 @@ body .detail .markdown .subtext{font-size:14px}
  #editor-dialog #fields :is(.editor-text-panel .markdown-editor,.cg-symbol-editor:not(.cg-symbol-single)){
   font-size:13px;line-height:1.55;-webkit-text-size-adjust:100%;text-size-adjust:100%;
  }
- #editor-dialog #fields .markdown-editor-h1{font-size:17px}
- #editor-dialog #fields .markdown-editor-h2{font-size:16px}
- #editor-dialog #fields .markdown-editor-h3{font-size:15px}
+ #editor-dialog #fields .markdown-editor-h1{font-size:21px}
+ #editor-dialog #fields .markdown-editor-h2{font-size:19px}
+ #editor-dialog #fields .markdown-editor-h3{font-size:17px}
  #editor-dialog #fields .markdown-editor-subtext{font-size:12px}
 }
 
@@ -588,9 +589,9 @@ body .detail .markdown .subtext{font-size:14px}
  #editor-dialog .editor-text-tablist button{font-size:13px;min-height:38px}
  #editor-dialog #fields .markdown-editor{font-size:17px;line-height:1.65;padding:10px 12px}
  #editor-dialog #fields .markdown-editor-line{min-height:1.65em}
- #editor-dialog #fields .markdown-editor-h1{font-size:24px}
- #editor-dialog #fields .markdown-editor-h2{font-size:21px}
- #editor-dialog #fields .markdown-editor-h3{font-size:19px}
+ #editor-dialog #fields .markdown-editor-h1{font-size:26px}
+ #editor-dialog #fields .markdown-editor-h2{font-size:23px}
+ #editor-dialog #fields .markdown-editor-h3{font-size:21px}
  #editor-dialog #fields .markdown-editor-subtext{font-size:15px}
  #editor-dialog #fields .editor-text-panel .markdown-editor{height:clamp(180px,32svh,310px);min-height:180px}
  #editor-dialog #fields :is(.scene-brief-field .markdown-editor,.cg-symbol-single){
