@@ -33,18 +33,12 @@ body:has(.archive-shell:not(.is-welcome)) .sidebar{
   background:linear-gradient(150deg,#2c2838,#252230);
   border-color:var(--line)
 }
-body:has(.archive-shell:not(.is-welcome)) .brand-mark i{
-  border-color:#b6a1c9;background:#343041
-}
-body:has(.archive-shell:not(.is-welcome)) .brand-mark i+i{
-  background:linear-gradient(150deg,#51455f,#382e48)
-}
 body:has(.archive-shell:not(.is-welcome)) .nav-link:hover{
   background:var(--dark-hover)
 }
 body:has(.archive-shell:not(.is-welcome)) .nav-link.active{
   background:linear-gradient(100deg,#4b3c60,#3a324c);
-  color:var(--heading);box-shadow:inset 2px 0 #bea1dc
+  color:var(--heading);border:0;box-shadow:none
 }
 body:has(.archive-shell:not(.is-welcome)) :is(.account,.search){
   background:var(--dark-field);border-color:var(--line);color:var(--accent-dark)
@@ -376,3 +370,8 @@ body:has(.archive-shell.is-welcome) dialog:not(.viewer) :is(input,textarea,selec
   background:#211b2d9c;color:var(--ink);border-color:var(--line)
 }
 body:has(.archive-shell.is-welcome) dialog:not(.viewer) .form-actions{background:#30283de8;border-color:var(--line)}
+
+/* Selected navigation keeps the gradient fill only, without an inset accent or frame. */
+body:has(.archive-shell:not(.is-welcome)) .sidebar .nav-link.active{
+  border:0;box-shadow:none
+}
