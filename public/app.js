@@ -14,7 +14,7 @@ import {mountPhotoCardSort} from "./photo-sort.js?v=photo-cards-34";
 
 const CATEGORIES={
   home:{label:"首頁",glyph:"⌂"},
-  characters:{label:"人物名錄",glyph:"♙",desc:"收錄人物的基本資料、外貌、性格、經歷與關係。",fields:[["age","年齡"],["persona","人素"],["residence","居住"],["alias","別名"],["role","身分"],["appearance","外貌",1],["personality","性格",1],["description","經歷",1],["relations","關係",1]]},
+  characters:{label:"人物名錄",glyph:"person-outline",desc:"收錄人物的基本資料、外貌、性格、經歷與關係。",fields:[["age","年齡"],["persona","人素"],["residence","居住"],["alias","別名"],["role","身分"],["appearance","外貌",1],["personality","性格",1],["description","經歷",1],["relations","關係",1]]},
   world:{label:"世界設定",glyph:"◉",desc:"故事的世界觀、文化與運行規則。",fields:[["subtitle","副標題"],["summary","設定摘要",1],["description","世界背景",1],["rules","世界規則",1],["notes","其他設定",1]]},
   script:{label:"原著劇本",glyph:"▱",desc:"記錄原著故事中被預先安排的情節與命運。",fields:[["summary","劇情摘要",1],["original","原著劇情",1],["originalFate","既定結局",1],["notes","補充設定",1]]},
   timeline:{label:"命運軌跡",glyph:"⌘",desc:"對照原著劇情與實際發展的重要轉折。",fields:[["time","發生時序"],["location","發生地點"],["summary","事件摘要",1],["original","原著發展",1],["actual","實際發展",1],["notes","影響及補充",1]]},
@@ -31,6 +31,11 @@ const CG_CATEGORIES=["劇情ＣＧ","人物ＣＧ","互動ＣＧ","特別ＣＧ"
 let records=[],authorized=false,configured=false,loaded=false,loadError="",kind="home",query="",page=1,detailId="",navStack=[],editing=null,editPhotos=[],editLinks=new Set(),busy=false,dirty=false,viewerPhotos=[],viewerIndex=0,viewerTitle="";
 const content=$("#content");
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+function glyphSpan(cls,glyph){
+ const icon=make("span",cls,glyph==="person-outline"?undefined:glyph);
+ if(glyph==="person-outline")icon.append(make("span","person-outline-glyph"));
+ icon.setAttribute("aria-hidden","true");return icon;
+}
 const button=(text,cls,fn)=>{const b=make("button",cls,text);b.type="button";b.onclick=fn;return b;};
 let noticeTimer,activeNotice;
 function notify(message,error=false){
@@ -165,7 +170,7 @@ function nav(){
   $('meta[name="theme-color"]').content=welcome?"#282838":"#211e2b";
   for(const [k,v] of Object.entries(CATEGORIES).filter(([k])=>k!=="home")){
     const b=button("","nav-link"+(kind===k?" active":""),()=>{closeCategories();navigate(k);});
-    b.append(make("span","nav-glyph",v.glyph),make("span",k==="cg"?"cg-label":"",v.label));if(kind===k)b.setAttribute("aria-current","page");n.append(b);
+    b.append(glyphSpan("nav-glyph",v.glyph),make("span",k==="cg"?"cg-label":"",v.label));if(kind===k)b.setAttribute("aria-current","page");n.append(b);
   }
   // Preserve the desktop sidebar position while a category is selected.
   n.scrollTop=top;
@@ -196,7 +201,7 @@ function applyPhotoFrame(img,photo){
 }
 function cover(photo,glyph){const d=make("div","cover");
  if(photo){const img=make("img");img.src=photo.url;img.alt=photo.caption||"";img.loading="lazy";img.draggable=false;applyPhotoFrame(img,photo);d.append(img);}
- else d.append(make("span","cover-placeholder",glyph));return d;
+ else d.append(glyphSpan("cover-placeholder",glyph));return d;
 }
 function filtered(k){const q=searchKey(query.trim());let out=records.filter(r=>(k==="home"||r.kind===k)&&(!q||[displayTitle(r),titleFor(r),workTitle(r),...CATEGORIES[r.kind].fields.map(([key])=>r.fields[key]),...(PHOTO_KINDS.has(r.kind)?r.photos.map(p=>p.caption):[])].some(x=>searchKey(x).includes(q))));
  return out;
@@ -211,7 +216,7 @@ function home(){
  const grid=make("nav","welcome-grid");grid.setAttribute("aria-label","圖鑑分類");
  for(const [k,v] of Object.entries(CATEGORIES).filter(([k])=>k!=="home")){
    const b=button("","welcome-category",()=>navigate(k));
-   const icon=make("span","welcome-icon welcome-icon-"+k,v.glyph);icon.setAttribute("aria-hidden","true");
+   const icon=glyphSpan("welcome-icon welcome-icon-"+k,v.glyph);icon.setAttribute("aria-hidden","true");
    b.append(icon,make("span","welcome-category-label"+(k==="cg"?" cg-label":""),v.label));grid.append(b);
  }
  welcome.append(grid);content.append(welcome);

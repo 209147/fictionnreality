@@ -836,3 +836,12 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
  .notice.toast{animation:toast-fade 2s ease both}
  @keyframes toast-fade{0%,100%{opacity:0}8%,90%{opacity:1}}
 }
+
+/* A lightweight person icon, shared by the welcome, sidebar and empty portraits. */
+.person-outline-glyph{display:inline-block;position:relative;width:1em;height:1em;vertical-align:-.12em;flex:none}
+.person-outline-glyph::before,.person-outline-glyph::after{
+ content:"";position:absolute;left:50%;transform:translateX(-50%);
+ box-sizing:border-box;border:max(1px,.055em) solid currentColor;
+}
+.person-outline-glyph::before{top:.045em;width:.36em;height:.36em;border-radius:50%}
+.person-outline-glyph::after{top:.48em;width:.83em;height:.45em;border-radius:.42em .42em .10em .10em}
