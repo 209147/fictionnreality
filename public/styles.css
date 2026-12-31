@@ -808,7 +808,7 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
  display:flex;flex-direction:column;align-self:stretch;min-width:0
 }
 .character-detail .detail-hero:not(.single)>.character-hero-meta>.detail-meta{
- margin-top:auto;padding-top:14px
+ margin-top:auto;margin-bottom:0;padding-top:14px
 }
 .character-detail .detail-hero:not(.single)>.detail-photo{align-self:end}
 @container archive-content (max-width:300px){
