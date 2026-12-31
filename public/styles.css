@@ -663,7 +663,7 @@ button,.button,a{transition:background-color .2s ease,color .2s ease,border-colo
 .record-card:not(.text-record) .record-open{padding:9px 9px 0}
 .record-card .cover{border-radius:9px}
 .record-card :is(.scene-card-info,.character-name-strip),.cg-work-card .record-body{min-height:48px;padding:8px 3px}
-.detail-tabs .editor-text-panel{margin-top:14px}
+.detail-tabs .editor-text-panel{margin-top:20px}
 @media(max-width:620px){
  .record-card:not(.text-record) .record-open{padding:6px 6px 0}
 }
@@ -841,7 +841,7 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 .person-outline-glyph{display:inline-block;position:relative;width:1em;height:1em;vertical-align:-.12em;flex:none}
 .person-outline-glyph::before,.person-outline-glyph::after{
  content:"";position:absolute;left:50%;transform:translateX(-50%);
- box-sizing:border-box;border:max(1px,.055em) solid currentColor;
+ box-sizing:border-box;border:max(1.5px,.075em) solid currentColor;
 }
 .person-outline-glyph::before{top:.045em;width:.36em;height:.36em;border-radius:50%}
 .person-outline-glyph::after{top:.48em;width:.83em;height:.45em;border-radius:.42em .42em .10em .10em}
