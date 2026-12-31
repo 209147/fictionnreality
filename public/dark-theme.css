@@ -203,7 +203,7 @@ body:has(.archive-shell:not(.is-welcome)) .search input{
 }
 
 /* ChenYuluoyan 2.0 Thin (辰宇落雁體), SIL OFL 1.1.
-   Fixed upstream revision; the welcome screen retains its existing type.
+   Fixed upstream revision: all pages use the same handwriting type.
    Swap immediately from system type to the webfont when it is ready. */
 @font-face{
   font-family:"ChenYuluoyan";
@@ -215,10 +215,13 @@ body:has(.archive-shell:not(.is-welcome)) .search input{
   /* The original glyphs occupy a small part of the em square. */
   size-adjust:130%;
 }
-body:has(.archive-shell:not(.is-welcome)){
+body{
   --sans:"ChenYuluoyan","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   --serif:"ChenYuluoyan","Noto Serif TC","Songti TC","PMingLiU",serif;
   font-family:var(--sans);
+  letter-spacing:-.065em;
+  word-spacing:-.025em;
+  font-kerning:normal;
 }
 
 /* Keep tap targets and input sizes comfortable while reducing mobile
@@ -249,3 +252,127 @@ body:has(.archive-shell:not(.is-welcome)){
   body:has(.archive-shell:not(.is-welcome)) :is(.primary.add-record,.cg-work-add,.character-multi-add){font-size:23px}
   body:has(.archive-shell:not(.is-welcome)) :is(.editor input:not([type=range]),.editor textarea,.editor select,.markdown-editor,#login-dialog input,#cg-work-dialog input:not([type=file])){font-size:16px}
 }
+
+/* Handwritten type has naturally generous advance widths. Override the
+   previous spaced-out heading treatments, including the illustrated entry. */
+body :is(button,input,select,textarea){letter-spacing:inherit;word-spacing:inherit}
+body :is(.brand strong,.page-header h1,.section-head h2,.home-card h3,.hero h1,
+  .character-heading-extra,.character-heading-aliases,.world-heading-extra){letter-spacing:-.055em}
+body :is(.brand small,footer,.archive-shell.is-welcome footer){letter-spacing:-.025em}
+body .welcome-hero-content h1{letter-spacing:0;margin-left:0}
+body .welcome-hero-content p{letter-spacing:-.045em;line-height:1.75}
+body :is(.welcome-eyebrow,.welcome-category-label,.welcome-enter,.welcome-manage){letter-spacing:0;text-indent:0}
+body:has(.archive-shell:not(.is-welcome)) .detail-meta{gap:5px}
+body:has(.archive-shell:not(.is-welcome)) .detail-meta :is(dt,dd){line-height:1.55}
+body:has(.archive-shell:not(.is-welcome)) .detail-meta>div{gap:7px}
+body:has(.archive-shell:not(.is-welcome)) :is(.markdown,.markdown-editor){line-height:1.75}
+body:has(.archive-shell:not(.is-welcome)) .markdown :is(h3,h4,h5){margin-top:10px}
+body:has(.archive-shell:not(.is-welcome)) .markdown-editor-line{min-height:1.75em}
+body :is(.cg-symbol-option,.nav-glyph,.welcome-icon){letter-spacing:normal;word-spacing:normal}
+
+/* Frosted plum glass. The existing welcome illustration is reused only as an
+   atmospheric, out-of-focus inner background. Never blur or tint record images. */
+body:has(.archive-shell:not(.is-welcome)){
+  isolation:isolate;
+  background:#181722;
+  --line:#b6a3d038;
+  --surface:#2c2838a8;
+  --dark-field:#211e2e80;
+  --dark-hover:#64537c4d;
+  --dark-selected:#856baf55;
+  --glass-edge:#c3b0df45;
+  --glass-glint:#e8dafa16;
+  --glass-shadow:0 16px 48px #100d1c57,inset 0 1px 0 var(--glass-glint);
+  --glass-panel:linear-gradient(145deg,#bcb0d81c 0%,#6c5d9520 48%,#342a4a29 100%),#2824358c;
+  --glass-field:linear-gradient(145deg,#a797c019,#3b315720),#221e2dc4;
+}
+body:has(.archive-shell:not(.is-welcome))::before{
+  content:"";position:fixed;inset:-30px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 16% 4%,#77699162,transparent 53%),
+             radial-gradient(ellipse at 88% 74%,#7b5b9e54,transparent 50%),
+             linear-gradient(160deg,#1e1c2dc9,#252033a6 48%,#181623c4),
+             url("/welcome-art.webp") center/cover no-repeat;
+  filter:blur(22px);
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.sidebar,.detail,.record-card,.home-card,dialog:not(.viewer)){
+  background:var(--glass-panel);
+  border-color:var(--glass-edge);
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(125%);
+  backdrop-filter:blur(18px) saturate(125%);
+}
+body:has(.archive-shell:not(.is-welcome)) .sidebar{
+  background:linear-gradient(160deg,#9d8bb42b,#64527614 65%),#262235a8;
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.record-card,.home-card):hover{
+  border-color:#bc9fde80;
+  box-shadow:0 16px 42px #110d1c77,inset 0 1px 0 #f0ddff2b;
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.account,.search,.subtle,.pagination button,.relation-links button,.cg-category-tab,.page-scroll-controls button,.editor-text-tablist,.archive-select-trigger){
+  background:var(--glass-field);
+  border-color:var(--glass-edge);
+  box-shadow:inset 0 1px 0 #e8dafa0e;
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.account,.subtle,.cg-category-tab,.page-scroll-controls button):hover{
+  background:#76619148;border-color:#bba4d16e;
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.primary,.pagination button.active){
+  background:linear-gradient(145deg,#aa8edb90,#6a518ecc);
+  color:#fbf4ff;
+  border:1px solid #d5b9f03d;
+  box-shadow:0 5px 16px #120c2355,inset 0 1px 0 #f2e1ff20;
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.primary,.pagination button.active):hover{
+  background:linear-gradient(145deg,#ba9ee0aa,#8160a7cc);
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.editor-text-tablist button[aria-selected=true],.cg-category-tab[aria-pressed=true],.sidebar .nav-link.active){
+  background:linear-gradient(145deg,#ad91d755,#69548b64);
+  color:var(--heading);
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.empty,.photo-edit,.preview,.relation-option,.markdown blockquote,.markdown-editor-quote){
+  border-color:var(--glass-edge);
+  background:#a38dc316;
+}
+body:has(.archive-shell:not(.is-welcome)) dialog:not(.viewer){
+  background:linear-gradient(145deg,#6c5d952e,#30264033),#292437db;
+}
+body:has(.archive-shell:not(.is-welcome)) .form-actions{
+  background:#2f293cdb;
+}
+body:has(.archive-shell:not(.is-welcome)) :is(.archive-select-menu,.cg-symbol-picker){
+  background:#322b43f2;border-color:var(--glass-edge);
+}
+@media(max-width:760px){
+  body:has(.archive-shell:not(.is-welcome)) .sidebar nav{
+    background:linear-gradient(150deg,#6e5c9438,#30283d42),#2e283bee;
+    border-color:var(--glass-edge);
+    box-shadow:0 12px 30px #12101d77;
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+  }
+  body:has(.archive-shell:not(.is-welcome)) .detail .markdown{line-height:1.75}
+}
+
+/* Notifications and management dialogs are glass even when opened from the
+   welcome screen; the welcome artwork and menu colours remain intact. */
+body #notice .notice{
+  color:#eee4f7;
+  background:linear-gradient(145deg,#a08dc32c,#59446a36),#302a40cb;
+  border-color:#d6bee852;
+  box-shadow:0 8px 26px #17122250,inset 0 1px 0 #f0e1ff20;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+body #notice .notice.error{
+  color:#ffd1da;background:#523042dc;border-color:#d78ca95f;
+}
+body:has(.archive-shell.is-welcome) dialog:not(.viewer){
+  --ink:#ede1f7;--heading:#efdef9;--sub:#cbb9d9;--muted:#b8a6c5;--line:#c3add342;
+  --accent-dark:#dfc8f5;
+  color-scheme:dark;color:var(--ink);
+  background:linear-gradient(145deg,#ad97d92a,#46365337),#30283de8;
+  border:1px solid var(--line);box-shadow:0 24px 80px #0e0a18b0;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+body:has(.archive-shell.is-welcome) dialog:not(.viewer) :is(input,textarea,select){
+  background:#211b2d9c;color:var(--ink);border-color:var(--line)
+}
+body:has(.archive-shell.is-welcome) dialog:not(.viewer) .form-actions{background:#30283de8;border-color:var(--line)}
