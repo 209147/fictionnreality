@@ -8,11 +8,11 @@ export function serializeCharacterField(kind,values){
  return values.flatMap(v=>splitCharacterField(kind,v)).join(separator[kind]);
 }
 export function formatCharacterField(kind,value){
- return splitCharacterField(kind,value).join(kind==="alias"?" ⸝ ":"．");
+ return splitCharacterField(kind,value).join("．");
 }
 // The profile heading has no delimiters for unfilled optional fields.
 export function characterHeadingParts(title,fields={}){
- const age=String(fields.age??"").trim(),aliases=splitCharacterField("alias",fields.alias).join("⸝");
+ const age=String(fields.age??"").trim(),aliases=formatCharacterField("alias",fields.alias);
  return [String(title??"").trim(),[age,aliases].filter(Boolean).join("．")].filter(Boolean);
 }
 export function characterMultiField(doc,kind,label,value){

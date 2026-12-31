@@ -4,6 +4,7 @@ import {splitCharacterField,serializeCharacterField,formatCharacterField,charact
 import {panFrame,zoomFrame} from "../public/photo-frame.js";
 test("multiple optional alias and role values use the established delimiters",()=>{
  assert.deepEqual(splitCharacterField("alias","甲⸝ 乙"),["甲","乙"]);assert.equal(serializeCharacterField("alias",["甲","乙",""]),"甲⸝乙");
+ assert.equal(formatCharacterField("alias","甲⸝乙"),"甲．乙");
  assert.equal(serializeCharacterField("role",["學生","作者"]), "學生．作者");assert.equal(formatCharacterField("role","學生．作者"),"學生．作者");
 });
 test("drag updates the crop position on the available overflow axis",()=>{
@@ -19,10 +20,10 @@ test("zoom remains anchored and clamps to permitted limits",()=>{
 });
 
 test("character heading combines age and ordered aliases without empty separators",()=>{
- assert.deepEqual(characterHeadingParts("姓名",{age:"24",alias:"別名1⸝別名2⸝別名3⸝別名4"}),["姓名","24．別名1⸝別名2⸝別名3⸝別名4"]);
+ assert.deepEqual(characterHeadingParts("姓名",{age:"24",alias:"別名1⸝別名2⸝別名3⸝別名4"}),["姓名","24．別名1．別名2．別名3．別名4"]);
  assert.deepEqual(characterHeadingParts("姓名",{age:"",alias:""}),["姓名"]);
  assert.deepEqual(characterHeadingParts("姓名",{age:"25"}),["姓名","25"]);
- assert.deepEqual(characterHeadingParts("姓名",{alias:" A ⸝ B 、 C "}),["姓名","A⸝B⸝C"]);
- assert.deepEqual(characterHeadingParts("姓名",{age:" 25 ",alias:"⸝ 阿一 ⸝⸝ 阿二 ⸝"}),["姓名","25．阿一⸝阿二"]);
+ assert.deepEqual(characterHeadingParts("姓名",{alias:" A ⸝ B 、 C "}),["姓名","A．B．C"]);
+ assert.deepEqual(characterHeadingParts("姓名",{age:" 25 ",alias:"⸝ 阿一 ⸝⸝ 阿二 ⸝"}),["姓名","25．阿一．阿二"]);
  assert.deepEqual(characterHeadingParts("姓名",{age:"  ",alias:"別名"}),["姓名","別名"]);
 });

@@ -5,7 +5,7 @@ import {parseInline} from "./format.js";
 import {cgTextParts,renderCGSymbolText,mountCGSymbolPickers} from "./cg-symbols.js?v=type-32";
 import {createMarkdownEditor} from "./markdown-editor.js?v=type-54";
 import {mountEditorTextTabs,mountReadingSections} from "./editor-tabs.js?v=reader-43";
-import {characterMultiField,formatCharacterField,characterHeadingParts} from "./character-fields.js?v=profile-heading-39";
+import {characterMultiField,formatCharacterField,characterHeadingParts} from "./character-fields.js?v=profile-heading-40";
 import {mountPhotoFrame} from "./photo-frame.js?v=gallery-41";
 import {prepareCharacterPhoto,photoExtension} from "./character-photo.js?v=r2-original-57";
 import {wrapPhotoIndex,createWheelPager,bindPhotoWheel,installPhotoNavigation,installThumbnailDrag} from "./photo-viewer.js?v=portrait-44";
