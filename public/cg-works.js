@@ -15,6 +15,9 @@ export function groupCGWorks(works,records){
  }
  return [...groups.values()];
 }
+// Count gallery images only, not the cover or entries without images.
+export function workImageCount(work){return work.entries.reduce((total,record)=>total+record.photos.length,0);}
+
 export function findCGWorks(groups,matching,query){
  const q=searchKey(query.trim());
  if(!q)return groups;

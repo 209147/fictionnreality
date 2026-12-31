@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {groupCGWorks,findCGWorks,cgCategories,filterCGCategory,cgGalleryEntries} from "../public/cg-works.js";
+import {groupCGWorks,findCGWorks,cgCategories,filterCGCategory,cgGalleryEntries,workImageCount} from "../public/cg-works.js";
 import {scrollButtonVisibility,initScrollButtons} from "../public/page-scroll.js";
 
 test("work covers are independent, with a first available CG fallback and a group for unassigned CGs",()=>{
@@ -12,6 +12,8 @@ test("work covers are independent, with a first available CG fallback and a grou
  const groups=groupCGWorks(works,records);
  assert.deepEqual(groups.map(g=>[g.title,g.cover?.id,g.entries.map(e=>e.id)]),[
  ["甲","cover",["1"]],["乙","3p",["2","3","4"]],["空白作品",undefined,[]],["未分類","6p",["5","6"]]]);
+ assert.deepEqual(groups.map(workImageCount),[1,2,0,1]);
+ assert.equal(workImageCount({cover:{id:'cover'},entries:[{photos:[{id:'a'},{id:'b'}]},{photos:[]}]}),2);
  assert.equal(works[1].cover,undefined);
  assert.deepEqual(findCGWorks(groups,[records[2]],"內容"),[groups[1]]);
  assert.deepEqual(findCGWorks(groups,[],"空白作品"),[groups[2]]);

@@ -1,4 +1,4 @@
-import {groupCGWorks,findCGWorks,cgLabel,searchKey,cgCategory,cgCategories,filterCGCategory,cgGalleryEntries} from "./cg-works.js?v=cg-55";
+import {groupCGWorks,findCGWorks,cgLabel,searchKey,cgCategory,cgCategories,filterCGCategory,cgGalleryEntries,workImageCount} from "./cg-works.js?v=cg-56";
 import {initScrollButtons} from "./page-scroll.js?v=work-50";
 import {enhanceSelect,closeFloatingMenu} from "./floating-menu.js?v=floating-30";
 import {parseInline} from "./format.js";
@@ -252,9 +252,9 @@ function workGrid(works){
  const grid=make("div","records cg-work-grid");
  for(const work of works){
   const card=make("article","record-card cg-work-card"),b=button("","record-open",()=>openWork(work.id));
-  const image=cover(work.cover,CATEGORIES.cg.glyph),body=make("div","record-body");
+  const image=cover(work.cover,CATEGORIES.cg.glyph),body=make("div","record-body scene-card-info");
   image.setAttribute("aria-hidden","true");
-  body.append(make("h2","",cgLabel(work.title)));b.append(image,body);card.append(b);grid.append(card);
+  body.append(make("h2","",cgLabel(work.title)),make("small","",workImageCount(work)+"張圖片"));b.append(image,body);card.append(b);grid.append(card);
  }
  return grid;
 }
