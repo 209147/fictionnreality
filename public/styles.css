@@ -802,3 +802,15 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 .primary.add-record,.character-multi-add,.cg-work-add,.field-grid .cg-work-add{box-sizing:border-box;width:var(--action-square);height:var(--action-square);min-width:var(--action-square);min-height:var(--action-square);padding:0;flex:0 0 var(--action-square);align-self:center;display:inline-flex;align-items:center;justify-content:center;font:500 23px/1 var(--sans);border-radius:8px}
 #photo-list .character-photo-edit .photo-card-actions{flex-wrap:wrap}
 #photo-list .character-photo-edit .photo-card-actions :is([aria-label="放大"],[aria-label="縮小"]){width:var(--action-square);height:var(--action-square);min-width:var(--action-square);padding:0;flex:none;font-size:20px}
+
+/* Keep the three identity rows anchored to the portrait's lower edge. */
+.character-detail .detail-hero:not(.single)>.character-hero-meta{
+ display:flex;flex-direction:column;align-self:stretch;min-width:0
+}
+.character-detail .detail-hero:not(.single)>.character-hero-meta>.detail-meta{
+ margin-top:auto;padding-top:14px
+}
+.character-detail .detail-hero:not(.single)>.detail-photo{align-self:end}
+@container archive-content (max-width:300px){
+ .character-detail .detail-hero:not(.single)>.character-hero-meta>.detail-meta{margin-top:0}
+}

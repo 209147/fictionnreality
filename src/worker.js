@@ -1,5 +1,5 @@
 import {HTTPError,secureHeaders,json,fail,configured,validSession,sessionCookie,checkMutation,parseJson,login,UUID} from "./auth.js";
-import {validatePhoto} from "./photos.js";
+import {R2_MARKER,objectKey,originalBucket,readOriginal,readLegacyUpload,storeOriginal,cleanupPhotos} from "./original-photos.js";
 import {ensureSchema} from "./schema.js";
 
 const LIMIT=20;
@@ -33,45 +33,62 @@ async function listCGWorks(db){
   const rows=await db.prepare("SELECT w.id,w.title,p.id AS cover_id,p.mime FROM fiction_records w LEFT JOIN fiction_photos p ON p.record_id=w.id AND p.position=-1 WHERE "+CG_WORK_FILTER+" ORDER BY w.title,w.id").all();
   return json({works:rows.results.map(({id,title,cover_id,mime})=>({id,title,...(cover_id?{cover:{id:cover_id,url:"/api/photos/"+cover_id,mime}}:{})}))});
 }
-function workCoverStatement(db,rid,cover,now){
-  const photo=validatePhoto(cover,{allowOriginal:true});
-  if(!photo.data)fail(400,"請選擇封面圖片。");
-  return db.prepare("INSERT INTO fiction_photos(id,record_id,mime,payload,position,created_at) VALUES(?,?,?,?,-1,?)").bind(photo.id,rid,photo.mime,photo.data,now);
+async function workCoverStatement(env,rid,cover,now){
+  const db=env.DB;
+  if(cover?.id){
+    const pid=id(cover.id),p=await db.prepare("SELECT id,record_id FROM fiction_photos WHERE id=?").bind(pid).first();
+    if(!p||p.record_id!==null)fail(400,"請選擇新的封面圖片。");
+    return db.prepare("UPDATE fiction_photos SET record_id=?,position=-1 WHERE id=? AND record_id IS NULL").bind(rid,pid);
+  }
+  const photo=readLegacyUpload(cover),payload=await storeOriginal(env,photo);
+  // Stage it like a regular upload so failed edits can be retried or collected.
+  try{await db.prepare("INSERT INTO fiction_photos(id,mime,payload,created_at) VALUES(?,?,?,?)").bind(photo.id,photo.mime,payload,now).run();}
+  catch(e){await cleanupPhotos(env,[{id:photo.id,payload}]);throw e;}
+  return db.prepare("UPDATE fiction_photos SET record_id=?,position=-1 WHERE id=? AND record_id IS NULL").bind(rid,photo.id);
 }
-async function createCGWork(db,body){
+async function oldPhotos(db,rid,covers=false){
+  return (await db.prepare("SELECT id,payload FROM fiction_photos WHERE record_id=? AND payload='r2:'"+(covers?" AND position=-1":"")).bind(rid).all()).results;
+}
+async function createCGWork(env,body){
+  const db=env.DB;
   const title=text(body?.title,160);if(!title)fail(400,"請輸入作品名稱。");
   const existing=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.title=? AND "+CG_WORK_FILTER).bind(title).first();
   if(existing)fail(409,"已有同名作品。");
   const rid=crypto.randomUUID(),now=new Date().toISOString();
   const statements=[db.prepare("INSERT INTO fiction_records(id,kind,title,created_at,updated_at) VALUES(?,?,?,?,?)").bind(rid,"cg-work",title,now,now)];
-  if(body.cover!=null)statements.push(workCoverStatement(db,rid,body.cover,now));
+  if(body.cover!=null)statements.push(await workCoverStatement(env,rid,body.cover,now));
   await db.batch(statements);
   return json({id:rid,title},201);
 }
-async function updateCGWork(db,rid,body){
+async function updateCGWork(env,rid,body){
+  const db=env.DB;
   const work=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.id=? AND "+CG_WORK_FILTER).bind(id(rid)).first();
   if(!work)fail(404,"找不到作品。");
   const title=text(body?.title,160);if(!title)fail(400,"請輸入作品名稱。");
   const duplicate=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.title=? AND w.id<>? AND "+CG_WORK_FILTER).bind(title,rid).first();
   if(duplicate)fail(409,"已有同名作品。");
   const now=new Date().toISOString(),statements=[db.prepare("UPDATE fiction_records SET title=?,updated_at=? WHERE id=?").bind(title,now,rid)];
+  const removed=Object.hasOwn(body,"cover")?await oldPhotos(db,rid,true):[];
   if(Object.hasOwn(body,"cover")){
     statements.push(db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND position=-1").bind(rid));
-    if(body.cover!==null)statements.push(workCoverStatement(db,rid,body.cover,now));
+    if(body.cover!==null)statements.push(await workCoverStatement(env,rid,body.cover,now));
   }
-  await db.batch(statements);return json({id:rid,title});
+  await db.batch(statements);await cleanupPhotos(env,removed);return json({id:rid,title});
 }
-async function setCGCover(db,rid,body){
+async function setCGCover(env,rid,body){
+  const db=env.DB;
   const work=await db.prepare("SELECT w.id FROM fiction_records w WHERE w.id=? AND "+CG_WORK_FILTER).bind(id(rid)).first();
   if(!work)fail(404,"找不到作品。");
   if(!body||!Object.hasOwn(body,"cover"))fail(400,"封面資料不正確。");
   const now=new Date().toISOString();
+  const removed=await oldPhotos(db,rid,true);
   const statements=[db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND position=-1").bind(rid)];
-  if(body.cover!==null)statements.push(workCoverStatement(db,rid,body.cover,now));
-  await db.batch(statements);
+  if(body.cover!==null)statements.push(await workCoverStatement(env,rid,body.cover,now));
+  await db.batch(statements);await cleanupPhotos(env,removed);
   return json({success:true});
 }
-async function deleteCGWork(db,rid){
+async function deleteCGWork(env,rid){
+  const db=env.DB;
   const work=await db.prepare("SELECT w.id,w.kind FROM fiction_records w WHERE w.id=? AND "+CG_WORK_FILTER).bind(id(rid)).first();
   if(!work)fail(404,"找不到作品。");
   // Keep every CG and its photos. A legacy work may also be used by other categories.
@@ -79,14 +96,16 @@ async function deleteCGWork(db,rid){
   const remove=work.kind==="cg-work"
     ?db.prepare("DELETE FROM fiction_records WHERE id=? AND kind='cg-work'").bind(rid)
     :db.prepare("DELETE FROM fiction_photos WHERE record_id=? AND position=-1").bind(rid);
-  await db.batch([detach,remove]);
+  const removed=await oldPhotos(db,rid,true);
+  await db.batch([detach,remove]);await cleanupPhotos(env,removed);
   return json({success:true});
 }
 function readFrame(p){
   const frame=(v,min,max,def)=>v===undefined?def:typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max?v:fail(400,"圖片取景無效。");
   return {x:frame(p.frameX,0,100,50),y:frame(p.frameY,0,100,50),zoom:frame(p.frameZoom,100,300,100)};
 }
-async function save(db,recordId,body){
+async function save(env,recordId,body){
+  const db=env.DB;
   if(!body||typeof body!=="object"||Array.isArray(body))fail(400,"資料格式不正確。");
   const old=recordId?await db.prepare("SELECT * FROM fiction_records WHERE id=?").bind(id(recordId)).first():null;
   if(recordId&&!old)fail(404,"找不到資料。");
@@ -130,6 +149,7 @@ async function save(db,recordId,body){
   const statements=[old?
     db.prepare("UPDATE fiction_records SET title=?,work_id=?,fields=?,links=?,updated_at=? WHERE id=?").bind(title,workId,stamp,rel,now,rid):
     db.prepare("INSERT INTO fiction_records(id,kind,work_id,title,fields,links,position,created_at,updated_at) VALUES(?,?,?,?,?,?,COALESCE((SELECT MAX(position)+1 FROM fiction_records WHERE kind=?),0),?,?)").bind(rid,kind,workId,title,stamp,rel,kind,now,now)];
+  const removed=PHOTO_KINDS.has(kind)?await oldPhotos(db,rid):[];
   // Text-only edits must not remove or overwrite photos from earlier versions.
   if(PHOTO_KINDS.has(kind)){
     const keep=photos.map(p=>p.id);
@@ -139,28 +159,40 @@ async function save(db,recordId,body){
       if(p.gallery)statements.push(db.prepare("INSERT INTO fiction_gallery_frames(photo_id,x,y,zoom) VALUES(?,?,?,?) ON CONFLICT(photo_id) DO UPDATE SET x=excluded.x,y=excluded.y,zoom=excluded.zoom").bind(p.id,p.gallery.x,p.gallery.y,p.gallery.zoom));
     }
   }
-  await db.batch(statements);
+  await db.batch(statements);await cleanupPhotos(env,removed.filter(p=>!seen.has(p.id)));
   return json({id:rid},old?200:201);
 }
-async function del(db,rid){
+async function del(env,rid){
+  const db=env.DB;
   const record=await db.prepare("SELECT id,kind FROM fiction_records WHERE id=?").bind(id(rid)).first();
   if(!record||!KINDS.has(record.kind))fail(404,"找不到資料。");
-  await db.batch([db.prepare("DELETE FROM fiction_photos WHERE record_id=?").bind(rid),db.prepare("DELETE FROM fiction_records WHERE id=?").bind(rid)]);
+  const removed=await oldPhotos(db,rid);
+  await db.batch([db.prepare("DELETE FROM fiction_photos WHERE record_id=?").bind(rid),db.prepare("DELETE FROM fiction_records WHERE id=?").bind(rid)]);await cleanupPhotos(env,removed);
   return json({success:true});
 }
-async function upload(db,body){
-  const p=validatePhoto(body,{allowOriginal:true});
-  if(!p.data)fail(400,"請選擇新的圖片。");
-  const now=new Date().toISOString();
-  await db.batch([
-    db.prepare("DELETE FROM fiction_photos WHERE record_id IS NULL AND created_at<?").bind(new Date(Date.now()-86400000).toISOString()),
-    db.prepare("INSERT INTO fiction_photos(id,mime,payload,created_at) VALUES(?,?,?,?)").bind(p.id,p.mime,p.data,now)
-  ]);
+async function upload(env,req){
+  const db=env.DB;
+  const p=req.headers.get("Content-Type")?.startsWith("application/json")?readLegacyUpload(await parseJson(req)):await readOriginal(req);
+  const payload=await storeOriginal(env,p),now=new Date().toISOString(),cutoff=new Date(Date.now()-86400000).toISOString();
+  try{
+    const expired=(await db.prepare("SELECT id,payload FROM fiction_photos WHERE record_id IS NULL AND created_at<? AND payload='r2:'").bind(cutoff).all()).results;
+    await db.batch([
+      db.prepare("DELETE FROM fiction_photos WHERE record_id IS NULL AND created_at<?").bind(cutoff),
+      db.prepare("INSERT INTO fiction_photos(id,mime,payload,created_at) VALUES(?,?,?,?)").bind(p.id,p.mime,payload,now)
+    ]);
+    await cleanupPhotos(env,expired);
+  }catch(e){await cleanupPhotos(env,[{id:p.id,payload}]);throw e;}
   return json({id:p.id,url:"/api/photos/"+p.id,mime:p.mime,caption:"",frameX:50,frameY:50,frameZoom:100},201);
 }
 async function getPhoto(req,env,pid){
   const p=await env.DB.prepare("SELECT mime,payload,record_id FROM fiction_photos WHERE id=?").bind(id(pid)).first();
   if(!p||(!p.record_id&&!await validSession(req,env)))fail(404,"找不到圖片。");
+  if(p.payload===R2_MARKER){
+    const object=await originalBucket(env).get(objectKey(pid));
+    if(!object)fail(404,"找不到圖片檔案。");
+    return new Response(object.body,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(object.size)})});
+  }
+  // Existing uploads are preserved byte-for-byte; older compression cannot be undone.
   const bytes=Uint8Array.from(atob(p.payload),c=>c.charCodeAt(0));
   return new Response(bytes,{headers:secureHeaders({"Content-Type":p.mime,"Content-Length":String(bytes.length)})});
 }
@@ -187,19 +219,19 @@ async function api(req,env,path){
   if(m==="POST"&&path==="/api/login")return login(req,env);
   if(m==="POST"&&path==="/api/logout")return json({authorized:false},200,{"Set-Cookie":sessionCookie(req,"",0)});
   if(!await validSession(req,env))fail(401,"請先登入管理。");
-  if(m==="POST"&&path==="/api/records")return save(env.DB,null,await parseJson(req));
-  if(m==="POST"&&path==="/api/cg-works")return createCGWork(env.DB,await parseJson(req));
+  if(m==="POST"&&path==="/api/records")return save(env,null,await parseJson(req));
+  if(m==="POST"&&path==="/api/cg-works")return createCGWork(env,await parseJson(req));
   const workRoute=path.match(/^\/api\/cg-works\/([^/]+)$/);
-  if(m==="PUT"&&workRoute)return updateCGWork(env.DB,workRoute[1],await parseJson(req));
-  if(m==="DELETE"&&workRoute)return deleteCGWork(env.DB,workRoute[1]);
+  if(m==="PUT"&&workRoute)return updateCGWork(env,workRoute[1],await parseJson(req));
+  if(m==="DELETE"&&workRoute)return deleteCGWork(env,workRoute[1]);
   const coverRoute=path.match(/^\/api\/cg-works\/([^/]+)\/cover$/);
-  if(m==="PUT"&&coverRoute)return setCGCover(env.DB,coverRoute[1],await parseJson(req));
-  if(m==="POST"&&path==="/api/photos")return upload(env.DB,await parseJson(req));
+  if(m==="PUT"&&coverRoute)return setCGCover(env,coverRoute[1],await parseJson(req));
+  if(m==="POST"&&path==="/api/photos")return upload(env,req);
   if(m==="POST"&&path==="/api/order")return reorder(env.DB,await parseJson(req));
   if(path.startsWith("/api/records/")){
     const rid=path.slice(13);
-    if(m==="PUT")return save(env.DB,rid,await parseJson(req));
-    if(m==="DELETE")return del(env.DB,rid);
+    if(m==="PUT")return save(env,rid,await parseJson(req));
+    if(m==="DELETE")return del(env,rid);
   }
   fail(404,"找不到頁面。");
 }

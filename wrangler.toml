@@ -16,3 +16,7 @@ migrations_dir = "migrations"
 
 [observability]
 enabled = false
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "fictionnreality-images"

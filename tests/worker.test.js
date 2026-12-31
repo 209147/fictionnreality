@@ -11,14 +11,20 @@ function mockDB(){
   return {prepare,async batch(queries){sql.exec("BEGIN");try{const results=[];for(const q of queries)results.push(await q.run());sql.exec("COMMIT");return results}catch(e){sql.exec("ROLLBACK");throw e;}}};
 }
 function setup(){
- const env={DB:mockDB(),EDIT_PASSWORD:"independent-password",SESSION_SECRET:"0123456789abcdef0123456789abcdef",ASSETS:{fetch:async()=>new Response("ok")}};
+ const objects=new Map();
+ const IMAGES={
+   async put(key,bytes,opts){objects.set(key,{bytes:new Uint8Array(bytes),opts});},
+   async get(key){const obj=objects.get(key);return obj?{body:obj.bytes,size:obj.bytes.byteLength}:null;},
+   async delete(key){objects.delete(key);}
+ };
+ const env={DB:mockDB(),IMAGES,EDIT_PASSWORD:"independent-password",SESSION_SECRET:"0123456789abcdef0123456789abcdef",ASSETS:{fetch:async()=>new Response("ok")}};
  let cookie="";
  async function req(path,method="GET",data,auth=true,origin="https://fiction.example"){
-  const headers=new Headers();if(method!=="GET"){headers.set("Origin",origin);headers.set("X-Archive-Client","1");if(data!==undefined)headers.set("Content-Type","application/json");}if(auth&&cookie)headers.set("Cookie",cookie);
-  const resp=await worker.fetch(new Request("https://fiction.example"+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data)}),env);
+  const headers=new Headers();if(method!=="GET"){headers.set("Origin",origin);headers.set("X-Archive-Client","1");if(data!==undefined)headers.set("Content-Type",data instanceof Blob?data.type:"application/json");}if(auth&&cookie)headers.set("Cookie",cookie);
+  const resp=await worker.fetch(new Request("https://fiction.example"+path,{method,headers,body:data===undefined?undefined:data instanceof Blob?data:JSON.stringify(data)}),env);
   const set=resp.headers.get("Set-Cookie");if(set)cookie=set.split(";")[0];return resp;
  }
- return {req,env};
+ return {req,env,objects};
 }
 const payload=(kind,title,photos=[],extra={})=>({kind,title,fields:{summary:"測試"},links:[],photos,...extra});
 test("direct records without works: authentication, CRUD, photos, links, sorting",async()=>{
@@ -253,4 +259,46 @@ test("work editor updates title and cover atomically while preserving linked CGs
  assert.deepEqual(await work(),{id,title:"預設封面"});
  const record=(await (await req("/api/records")).json()).records.find(r=>r.id===cg.id);
  assert.equal(record.workId,id);assert.equal(record.photos[0].id,image.id);
+});
+
+
+test("original raw uploads preserve bytes in R2, including large PNG and animated GIF; attached downloads are public",async()=>{
+ const {req,env,objects}=setup();
+ const bytes=new Uint8Array(2_000_001);bytes.set([137,80,78,71,13,10,26,10]);bytes.fill(93,8);
+ const original=new Blob([bytes],{type:"image/png"});
+ assert.equal((await req("/api/photos","POST",original,false)).status,401);
+ await req("/api/login","POST",{password:"independent-password"});
+ assert.equal((await req("/api/photos","POST",new Blob(["invalid file"],{type:"image/png"}))).status,400);
+ const uploaded=await req("/api/photos","POST",original);
+ assert.equal(uploaded.status,201);const p=await uploaded.json();
+ assert.equal((await env.DB.prepare("SELECT payload FROM fiction_photos WHERE id=?").bind(p.id).first()).payload,"r2:");
+ assert.deepEqual(objects.get("photos/"+p.id).bytes,bytes);
+ assert.equal((await req(p.url,"GET",undefined,false)).status,404);
+ const created=await req("/api/records","POST",payload("characters","原圖",[p]));
+ assert.equal(created.status,201);const r=await created.json();
+ const image=await req(p.url,"GET",undefined,false);
+ assert.equal(image.headers.get("Content-Type"),"image/png");
+ assert.deepEqual(new Uint8Array(await image.arrayBuffer()),bytes);
+ assert.equal((await req("/api/records/"+r.id,"DELETE")).status,200);
+ assert.equal(objects.has("photos/"+p.id),false);
+ const gif= new Uint8Array(102401);gif.set(new TextEncoder().encode("GIF89a"));
+ const cover=await (await req("/api/photos","POST",new Blob([gif],{type:"image/gif"}))).json();
+ const work=await req("/api/cg-works","POST",{title:"GIF cover",cover:{id:cover.id}});
+ assert.equal(work.status,201);
+ const gifResponse=await req(cover.url,"GET",undefined,false);
+ assert.equal(gifResponse.headers.get("Content-Type"),"image/gif");
+ assert.deepEqual(new Uint8Array(await gifResponse.arrayBuffer()),gif);
+ const w=await work.json();assert.equal((await req("/api/cg-works/"+w.id,"DELETE")).status,200);
+ assert.equal(objects.has("photos/"+cover.id),false);
+});
+
+test("existing D1 image bytes remain readable after switching to R2",async()=>{
+ const {req,env}=setup();
+ await req("/api/login","POST",{password:"independent-password"});
+ const r=await (await req("/api/records","POST",payload("characters","舊資料"))).json();
+ const pid=crypto.randomUUID(),data="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNOEAAAAASUVORK5CYII=";
+ await env.DB.prepare("INSERT INTO fiction_photos(id,record_id,mime,payload,created_at) VALUES(?,?,?,?,?)").bind(pid,r.id,"image/png",data,new Date().toISOString()).run();
+ const resp=await req("/api/photos/"+pid,"GET",undefined,false);
+ assert.equal(resp.status,200);
+ assert.deepEqual(Buffer.from(await resp.arrayBuffer()),Buffer.from(data,"base64"));
 });
