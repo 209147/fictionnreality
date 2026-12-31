@@ -1050,3 +1050,42 @@ body:has(.page-scroll-controls .is-visible) .archive-shell:not(.is-welcome) foot
 @media(prefers-reduced-motion:reduce){
  .editor-text-tablist button::after{transition:none}
 }
+
+/* Match the persona editor's mobile card footprint, with corner controls
+   instead of side rails that reduce the visible photo. Keep the portrait's
+   5:6 crop surface inside a square outer preview, matching the display crop. */
+@media(max-width:760px){
+ #photo-list.portrait-photo-grid,#persona-photo-list{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:8px;
+ }
+ #photo-list.compact-photo-grid :is(.character-photo-edit,.landscape-photo-edit){
+  padding:8px;
+ }
+ #photo-list.compact-photo-grid :is(.character-photo-edit,.landscape-photo-edit) .photo-preview-stack{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  place-items:center;gap:0;position:relative;width:100%;border-radius:7px;
+ }
+ #photo-list.compact-photo-grid .character-photo-edit .photo-preview-stack{
+  aspect-ratio:1;background:#282333;
+ }
+ #photo-list.compact-photo-grid .character-photo-edit .cover{
+  grid-column:1;grid-row:1;width:83.333%;max-width:none;height:auto;aspect-ratio:5/6;
+ }
+ #photo-list.compact-photo-grid .landscape-photo-edit .cover{
+  grid-column:1;grid-row:1;width:100%;max-width:none;aspect-ratio:1600/980;
+ }
+ #photo-list :is(.character-photo-edit,.landscape-photo-edit) .photo-overlay-actions{
+  position:absolute;top:5px;right:5px;bottom:auto;left:auto;flex-direction:column;gap:4px;
+ }
+ #photo-list :is(.character-photo-edit,.landscape-photo-edit) .photo-overlay-actions .subtle,
+ #photo-list :is(.character-photo-edit,.landscape-photo-edit) .photo-sort-handle{
+  width:26px;height:26px;min-width:26px;min-height:26px;padding:0;
+  font-size:15px;line-height:1;background:#211c2bd9;border-color:var(--line);color:#f2ebf6;border-radius:5px;
+ }
+ #photo-list :is(.character-photo-edit,.landscape-photo-edit) .photo-sort-handle{
+  position:absolute;top:5px;left:5px;z-index:5;
+ }
+ #photo-list :is(.character-photo-edit,.landscape-photo-edit) .photo-cover-label{
+  bottom:4px;right:3px;color:#eee6f3;background:#211c2bd9;border-radius:4px;
+ }
+}
