@@ -1,4 +1,4 @@
-# 虛實之間｜圖鑑 — Between Fiction & Reality
+# 禁止入戲｜圖鑑 — Beyond the Script
 
 獨立系列世界圖鑑。以《雙城之下》的通用登入、圖片處理、Markdown 格式解析及圖片瀏覽工具為基礎，重新設計適合不同獨立作品的資料結構及霧白灰紫介面。
 

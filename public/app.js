@@ -274,7 +274,7 @@ function empty(title,desc,action,actionLabel="新增資料"){const e=make("div",
 function home(){
  const welcome=make("section","welcome-entry");
  const hero=make("section","welcome-hero"),body=make("div","welcome-hero-content");
- body.append(make("div","welcome-eyebrow","Between Fiction & Reality"),make("h1","","虛實之間"),make("p","","故事可以由作者開始，\n但結局未必由作者決定。"));
+ body.append(make("div","welcome-eyebrow","Beyond the Script"),make("h1","","禁止入戲"),make("p","","故事可以由作者開始，\n但結局未必由作者決定。"));
  hero.append(body);welcome.append(hero);
  const grid=make("nav","welcome-grid");grid.setAttribute("aria-label","圖鑑分類");
  for(const [k,v] of Object.entries(CATEGORIES).filter(([k])=>k!=="home")){
