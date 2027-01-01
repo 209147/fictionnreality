@@ -365,7 +365,9 @@ function directory(){
  const label=cgLabel(work?.title)||(searchAll?"搜尋結果":CATEGORIES[kind].label);
  const header=make("div","page-header"),text=make("div"),actions=make("div","page-actions");
  if(work)text.append(button("‹ 返回","subtle",back));
- text.append(make("h1",showWorks?"cg-label":work?"cg-work-heading":"",label));header.append(text);
+ const heading=make("h1",showWorks?"cg-label":work?"cg-work-heading":"",label);
+ if(!searchAll&&!work)heading.classList.add("category-page-heading");
+ text.append(heading);header.append(text);
  if(authorized&&!searchAll){
   if(showWorks)actions.append(button("新增作品","subtle",()=>openWorkDialog()));
   if(work?.id)actions.append(button("編輯","subtle",()=>openWorkDialog(null,work.id)));

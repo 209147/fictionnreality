@@ -409,12 +409,14 @@ body .brand .brand-lockup small span{display:block;white-space:nowrap}
   body .brand .brand-lockup small{font-size:7px}
 }
 
-/* Only the central title on the welcome page uses the handwritten face. */
-.archive-shell.is-welcome .welcome-hero-content h1{
+/* The welcome title, Chinese wordmark and category directory titles share the handwritten face. */
+.archive-shell.is-welcome .welcome-hero-content h1,
+body .brand .brand-lockup strong,
+body .page-header h1.category-page-heading{
   font-family:"辰宇落雁體 Thin","ChenYuluoyan 2.0 Thin",var(--sans);
   font-weight:400;
 }
-body :is(.brand .brand-lockup strong,.page-header h1:not(.cg-work-heading),.detail:not(.scene-detail,.cg-detail) h1){
+body :is(.page-header h1:not(.cg-work-heading,.category-page-heading),.detail:not(.scene-detail,.cg-detail) h1){
   font-family:var(--sans);
   font-weight:400;
 }
