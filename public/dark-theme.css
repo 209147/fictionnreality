@@ -409,10 +409,11 @@ body .brand .brand-lockup small span{display:block;white-space:nowrap}
   body .brand .brand-lockup small{font-size:7px}
 }
 
-/* The welcome title, Chinese wordmark and category directory titles share the handwritten face. */
+/* The welcome title, Chinese wordmark, category titles and empty-state headings share the handwritten face. */
 .archive-shell.is-welcome .welcome-hero-content h1,
 body .brand .brand-lockup strong,
-body .page-header h1.category-page-heading{
+body .page-header h1.category-page-heading,
+body .empty > h2{
   font-family:"辰宇落雁體 Thin","ChenYuluoyan 2.0 Thin",var(--sans);
   font-weight:400;
 }
