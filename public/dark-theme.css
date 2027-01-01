@@ -417,6 +417,11 @@ body .empty > h2{
   font-family:"辰宇落雁體 Thin","ChenYuluoyan 2.0 Thin",var(--sans);
   font-weight:400;
 }
+/* Compensate for the handwritten face's visually smaller glyphs without resizing other text. */
+body .page-header h1.category-page-heading{font-size:36px}
+@media(max-width:760px){
+  body:has(.archive-shell:not(.is-welcome)) .page-header h1.category-page-heading{font-size:26px}
+}
 body :is(.page-header h1:not(.cg-work-heading,.category-page-heading),.detail:not(.scene-detail,.cg-detail) h1){
   font-family:var(--sans);
   font-weight:400;
